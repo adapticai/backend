@@ -42,6 +42,12 @@ export {
   extractChangedFields,
 } from './audit-logger';
 
+// Export the audit entry's organisation and investor resolution
+export { resolveAuditTenancy, tenancyColumnsOf, modelsWithoutOrganization } from './audit-record-tenancy';
+
+// Export the typed refusals for the approval and dealing invariants
+export { createDecisionInvariantErrorsMiddleware, decisionInvariantOf } from './decision-invariant-errors';
+
 // Export AuditLog write redaction (applied to the server's Prisma client by
 // `withClientGuards` in src/prismaClient.ts)
 export {

@@ -96,7 +96,7 @@ import {
   type MembershipVerdict,
 } from './membership-write-authority';
 import type { BackendPrincipal } from './token-verifier';
-import { ACCESS_MODELS, DESK_MODELS, GOVERNED_MODELS } from './tenancy-scope';
+import { ACCESS_MODELS, DESK_MODELS, GOVERNED_MODELS, ORGANISATION_DECISION_MODELS } from './tenancy-scope';
 
 /** Operating mode of the mutation guard. See the module doc. */
 export type MutationAuthMode = 'off' | 'shadow' | 'enforce';
@@ -197,11 +197,16 @@ export const SERVICE_PRINCIPAL_ONLY_MODELS: ReadonlySet<string> = new Set<string
  * while the would-deny series accumulated. The access models
  * (`RoleAssignment`, `AuditorGrant`, `EntityGroup`) grant authority: held in
  * shadow, any signed-in user could assign themselves a workspace role or an
- * auditor grant and only a log line would record it.
+ * auditor grant and only a log line would record it. The approval and
+ * dealing models (`Approval`, `ApprovalDecision`, `FundDealingState`,
+ * `HolderFreeze`) record who decided what and whether a fund deals: their
+ * writes are the service's (the four-eyes routes), so a user cannot approve
+ * their own request or halt a fund through a generated mutation.
  */
 export const ALWAYS_ENFORCED_MUTATION_MODELS: ReadonlySet<string> = new Set<string>([
   ...DESK_MODELS,
   ...ACCESS_MODELS,
+  ...ORGANISATION_DECISION_MODELS,
   ...TOTP_CUSTOM_MUTATIONS,
 ]);
 

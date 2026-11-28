@@ -32,8 +32,10 @@
  * the engine's server-to-server `adaptic.*` traffic is never scoped.
  */
 
+import { approvalReadWhere, NO_APPROVAL_SCOPE, type ApprovalReadScope } from './approval-scope';
 import {
   activeAuditorGrantWhere,
+  activeRoleAssignmentWhere,
   isAuditorGrantActive,
   resolveEntityScope,
   withGrantedEntities,
@@ -108,6 +110,21 @@ export const DESK_MODELS = [
 ] as const;
 
 /**
+ * The models born in Wave 3 of the Manager and Allocator programmes: one
+ * approvals queue (`Approval`, its `ApprovalDecision` rows) and a fund's
+ * dealing state (`FundDealingState`, `HolderFreeze`). They have never been
+ * served unscoped, so they are read-scoped in every mode, an unauthenticated
+ * read is refused, and every generated write is the service's
+ * (`service_only`, enforced in every mode by the mutation guard).
+ *
+ * - An approval is read in its organisation, in a workspace the reader holds
+ *   there ({@link ApprovalReadScope}); its decisions through it.
+ * - A dealing state and a holder freeze are read by the members of the
+ *   fund's organisation.
+ */
+export const ORGANISATION_DECISION_MODELS = ['Approval', 'ApprovalDecision', 'FundDealingState', 'HolderFreeze'] as const;
+
+/**
  * Models scoped on READ only: the middleware classifies their read fields and
  * none of their writes.
  *
@@ -166,6 +183,7 @@ export const READ_SCOPED_MODELS = [
   'InvestorTransaction',
   'InvestorDocument',
   'TaxDocument',
+  ...ORGANISATION_DECISION_MODELS,
 ] as const;
 
 /**
@@ -299,6 +317,10 @@ const PLURAL_FIELD: Record<ScopedModel, string> = {
   InvestorTransaction: 'investorTransactions',
   InvestorDocument: 'investorDocuments',
   TaxDocument: 'taxDocuments',
+  Approval: 'approvals',
+  ApprovalDecision: 'approvalDecisions',
+  FundDealingState: 'fundDealingStates',
+  HolderFreeze: 'holderFreezes',
 };
 
 /** The read fields typegraphql-prisma generates for a model. */
@@ -675,6 +697,9 @@ function eq(value: string): { equals: string } {
  *   - EntityGroup → `officeId` an office where they see all entities (a group
  *     names entities, for the same reason)
  *   - Investor → no office owns it, or it is in the caller's entity scope
+ *   - Approval → its organisation and workspace are granted to the caller
+ *     ({@link ApprovalReadScope}); ApprovalDecision → through its approval
+ *   - FundDealingState / HolderFreeze → the fund's organisation ∈ orgIds
  *
  * The three office-scoped models ({@link OFFICE_SCOPED_MODELS}) read the
  * caller's {@link OfficeScope}; without one they fail closed.
@@ -682,12 +707,14 @@ function eq(value: string): { equals: string } {
  * @param model - The governed model.
  * @param ent - The caller's entitlement.
  * @param office - The caller's office scope, for the office-scoped models.
+ * @param approvals - The caller's approval scope, for `Approval` and its decisions.
  * @returns A Prisma `where` fragment.
  */
 export function buildScopeWhere(
   model: ScopedModel,
   ent: Entitlement,
-  office: OfficeScope = NO_OFFICE_SCOPE
+  office: OfficeScope = NO_OFFICE_SCOPE,
+  approvals: ApprovalReadScope = NO_APPROVAL_SCOPE
 ): WhereFragment {
   const orgIds = [...ent.orgIds];
   const fundIds = [...ent.fundIds];
@@ -747,7 +774,103 @@ export function buildScopeWhere(
     case 'InvestorDocument':
       // A fund-wide document names no investor and keeps its reach.
       return { OR: [{ investorId: { equals: null } }, { investor: { is: investorReadScope(office) } }] };
+    case 'Approval':
+      return approvalReadWhere(approvals);
+    case 'ApprovalDecision':
+      return { approval: { is: approvalReadWhere(approvals) } };
+    case 'FundDealingState':
+    case 'HolderFreeze':
+      // The fund's organisation's members; an assignment to the fund alone is not membership.
+      return { fund: { is: { organizationId: { in: orgIds } } } };
   }
+}
+
+/** The models whose rows are an office entity or one of its records (read through the investor scope). */
+export const INVESTOR_RECORD_MODELS: ReadonlySet<string> = new Set([
+  'Investor',
+  'Holding',
+  'InvestorTransaction',
+  'InvestorDocument',
+  'TaxDocument',
+]);
+
+/**
+ * The read scope of an office entity or one of its records, for a user
+ * (their office scope) or an unauthenticated caller (`null`): the rows no
+ * office owns, plus an office's within the reader's entity scope. The same
+ * fragment {@link buildScopeWhere} and {@link anonymousScopeWhere} inject at
+ * the root, for the relation reads and relation counts that reach these rows
+ * from another root.
+ *
+ * @param model - One of {@link INVESTOR_RECORD_MODELS}.
+ * @param office - The reader's office scope, or `null` for no identity.
+ * @returns The Prisma `where` fragment, or `null` for a model not listed.
+ */
+export function investorRecordReadScope(model: string, office: OfficeScope | null): WhereFragment | null {
+  const investor = office === null ? INVESTOR_NOT_OFFICE_OWNED : investorReadScope(office);
+  switch (model) {
+    case 'Investor':
+      return investor;
+    case 'Holding':
+    case 'InvestorTransaction':
+    case 'TaxDocument':
+      return { investor: { is: investor } };
+    case 'InvestorDocument':
+      return { OR: [{ investorId: { equals: null } }, { investor: { is: investor } }] };
+    default:
+      return null;
+  }
+}
+
+/**
+ * The models a user may READ in an organisation where their only tie is an
+ * in-force workspace role (`RoleAssignment`): the organisation's row and its
+ * funds, read-only (GAP-MO-ROLE-03). Writes and every other model stay
+ * membership-scoped.
+ */
+export const ROLE_READABLE_MODELS: ReadonlySet<string> = new Set(['Organization', 'Fund']);
+
+/** The narrow Prisma surface {@link resolveRoleHeldOrgIds} reads. */
+export interface RoleOrgPrismaClient {
+  roleAssignment: {
+    findMany(args: {
+      where: Record<string, unknown>;
+      select: { organizationId: true };
+    }): Promise<Array<{ organizationId: string }>>;
+  };
+}
+
+/**
+ * The organisations a user holds a workspace role in, in force at `now`.
+ *
+ * @param prisma - The Prisma client (or a structural subset).
+ * @param userId - The reader.
+ * @param now - The instant the assignments are judged at.
+ * @returns The organisation ids, de-duplicated.
+ */
+export async function resolveRoleHeldOrgIds(
+  prisma: RoleOrgPrismaClient,
+  userId: string,
+  now: Date
+): Promise<string[]> {
+  const rows = await prisma.roleAssignment.findMany({
+    where: { userId, ...activeRoleAssignmentWhere(now) },
+    select: { organizationId: true },
+  });
+  return unique(rows.map((row) => row.organizationId));
+}
+
+/**
+ * The entitlement an `Organization` or `Fund` READ is scoped by: the
+ * memberships' organisations plus the role-held ones. `fundIds` is unchanged,
+ * so no fund-scoped model widens, and it is never used for a write.
+ *
+ * @param ent - The membership entitlement.
+ * @param roleOrgIds - From {@link resolveRoleHeldOrgIds}.
+ * @returns The widened read entitlement.
+ */
+export function withRoleHeldOrganizations(ent: Entitlement, roleOrgIds: readonly string[]): Entitlement {
+  return { ...ent, orgIds: unique([...ent.orgIds, ...roleOrgIds]) };
 }
 
 /**
@@ -954,9 +1077,13 @@ function singleDataInScope(
     case 'InvestorTransaction':
     case 'InvestorDocument':
     case 'TaxDocument':
+    case 'Approval':
+    case 'ApprovalDecision':
+    case 'FundDealingState':
+    case 'HolderFreeze':
       // Read-scoped only: no create is classified, and the mutation guard
-      // holds every generated write of an access model or an entity to the
-      // service.
+      // holds every generated write of an access model, an entity, an
+      // approval or a dealing record to the service.
       return false;
   }
 }
@@ -1183,6 +1310,10 @@ function readAlreadyScoped(
     case 'InvestorTransaction':
     case 'InvestorDocument':
     case 'TaxDocument':
+    case 'Approval':
+    case 'ApprovalDecision':
+    case 'FundDealingState':
+    case 'HolderFreeze':
       // Always enforced: the scope is injected whatever this says.
       return false;
   }

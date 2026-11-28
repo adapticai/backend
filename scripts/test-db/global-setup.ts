@@ -49,6 +49,8 @@ const DATABASES: ReadonlyArray<{
   { env: 'DESK_IT_DATABASE_URL', db: 'desk_it', template: 'head' },
   { env: 'LANE_IT_DATABASE_URL', db: 'lane_it', template: 'head' },
   { env: 'HEALTH_IT_DATABASE_URL', db: 'health_it', template: 'head' },
+  { env: 'W3_IT_DATABASE_URL', db: 'w3_it', template: 'head' },
+  { env: 'W3_PRE_DATABASE_URL', db: 'w3_pre', template: 'pre' },
   {
     env: 'RESTATEMENT_TEST_DATABASE_URL',
     db: 'restatement_it',

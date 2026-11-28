@@ -39,7 +39,13 @@
  */
 
 import type { MiddlewareFn } from 'type-graphql';
-import { GraphQLError, getNamedType, type GraphQLResolveInfo } from 'graphql';
+import { GraphQLError, getNamedType, getNullableType, isListType, type GraphQLResolveInfo } from 'graphql';
+import {
+  NO_APPROVAL_SCOPE,
+  resolveApprovalScope,
+  type ApprovalReadScope,
+  type ApprovalScopePrismaClient,
+} from '../auth/approval-scope';
 import type { BackendPrincipal } from '../auth/token-verifier';
 import {
   anonymousScopeWhere,
@@ -50,12 +56,16 @@ import {
   getTenancyScopingMode,
   hasCreateParent,
   injectScopeWhere,
+  investorRecordReadScope,
   investorRowVisible,
   isAlwaysEnforced,
   OFFICE_SCOPED_MODELS,
   parentScopedCreateInScope,
   resolveEntitlement,
   resolveOfficeScope,
+  resolveRoleHeldOrgIds,
+  ROLE_READABLE_MODELS,
+  withRoleHeldOrganizations,
   type AccessAssessment,
   type EntitlementPrismaClient,
   type Entitlement,
@@ -63,10 +73,12 @@ import {
   type OfficeScope,
   type OfficeScopePrismaClient,
   type ParentScopePrismaClient,
+  type RoleOrgPrismaClient,
   type TenancyScopingMode,
   type WhereFragment,
 } from '../auth/tenancy-scope';
 import { tenancyScopingDecisionsTotal } from '../config/metrics';
+import { countedRecordRelation, countParentOf, countsRecords, markCountParent } from './office-relation-scope';
 import { logger } from '../utils/logger';
 
 /**
@@ -82,6 +94,10 @@ export interface TenancyScopingContext {
   __tenancyEntitlement?: Promise<Entitlement>;
   /** @internal per-request memoised office (entity) scope resolution. */
   __tenancyOfficeScope?: Promise<OfficeScope>;
+  /** @internal per-request memoised role-held organisations (read-only reach). */
+  __tenancyRoleOrgIds?: Promise<string[]>;
+  /** @internal per-request memoised approval read scope. */
+  __tenancyApprovalScope?: Promise<ApprovalReadScope>;
 }
 
 /**
@@ -159,6 +175,122 @@ function getOfficeScope(
   }
   return context.__tenancyOfficeScope;
 }
+
+/**
+ * Resolve (and memoise for the request) the organisations the caller holds an
+ * in-force workspace role in. Rejects when the Prisma client is missing.
+ */
+function getRoleOrgIds(context: TenancyScopingContext, userId: string, now: () => Date): Promise<string[]> {
+  if (!context.__tenancyRoleOrgIds) {
+    const prisma = context.prisma as RoleOrgPrismaClient | undefined;
+    context.__tenancyRoleOrgIds = prisma
+      ? resolveRoleHeldOrgIds(prisma, userId, now())
+      : Promise.reject(new Error('tenancy scoping: Prisma client missing from context'));
+  }
+  return context.__tenancyRoleOrgIds;
+}
+
+/**
+ * Resolve (and memoise for the request) the caller's approval read scope.
+ * Rejects when the Prisma client is missing, so the caller fails closed.
+ */
+function getApprovalScope(context: TenancyScopingContext, userId: string, now: () => Date): Promise<ApprovalReadScope> {
+  if (!context.__tenancyApprovalScope) {
+    const prisma = context.prisma as ApprovalScopePrismaClient | undefined;
+    context.__tenancyApprovalScope = prisma
+      ? resolveApprovalScope(prisma, userId, now())
+      : Promise.reject(new Error('tenancy scoping: Prisma client missing from context'));
+  }
+  return context.__tenancyApprovalScope;
+}
+
+/** The models whose read scope is the caller's approval scope. */
+const APPROVAL_MODELS: ReadonlySet<string> = new Set(['Approval', 'ApprovalDecision']);
+
+/**
+ * The office scope a relation read of an entity's records is held to: the
+ * caller's, or `null` (only rows no office owns) for an unauthenticated
+ * caller. Throws `FORBIDDEN` when the caller's scope cannot be resolved.
+ */
+async function relationOfficeScope(
+  context: TenancyScopingContext,
+  now: () => Date,
+  operation: string
+): Promise<OfficeScope | null> {
+  const principal = context.principal;
+  if (!principal) return null;
+  try {
+    return await getOfficeScope(context, principal.sub, now);
+  } catch (error) {
+    logger.error('[tenancy-scope] office scope unavailable — refusing the relation read', {
+      userId: principal.sub,
+      operation,
+      detail: error instanceof Error ? error.message : String(error),
+    });
+    throw forbidden('Access denied: office scope unavailable');
+  }
+}
+
+/** A Prisma delegate's `findUnique`, as the scoped relation count needs it. */
+type CountReader = (args: {
+  where: Record<string, unknown>;
+  select: { _count: { select: Record<string, { where: WhereFragment }> } };
+}) => Promise<{ _count?: Record<string, unknown> } | null>;
+
+/**
+ * A relation count of an entity's records, recounted under the reader's
+ * entity scope: the parent row (marked on its `_count`) is read again with the
+ * scope ANDed onto the count's own `where`. A count that cannot be recounted
+ * (an unmarked parent, no client) is refused, never served unscoped and
+ * never zero.
+ */
+async function scopedRecordCount(
+  context: TenancyScopingContext,
+  now: () => Date,
+  root: unknown,
+  typeName: string,
+  fieldName: string,
+  args: Record<string, unknown>
+): Promise<number> {
+  // A scoped count is never above the unscoped one the parent's read already
+  // computed for the same `where`: a zero needs no recount.
+  const unscoped = root !== null && typeof root === 'object' ? (root as Record<string, unknown>)[fieldName] : undefined;
+  if (unscoped === 0) return 0;
+  const relation = countedRecordRelation(typeName, fieldName);
+  const parent = countParentOf(root);
+  const delegate = (context.prisma as Record<string, unknown> | undefined)?.[
+    relation ? relation.parent.charAt(0).toLowerCase() + relation.parent.slice(1) : ''
+  ];
+  const findUnique = (delegate as { findUnique?: unknown } | undefined)?.findUnique;
+  if (!relation || !parent || parent.model !== relation.parent || typeof findUnique !== 'function') {
+    tenancyScopingDecisionsTotal.inc({ mode: 'enforce', model: relation?.target ?? 'Investor', operation: `${typeName}.${fieldName}`, decision: 'deny' });
+    throw forbidden('Access denied: this count cannot be held to your entity scope');
+  }
+  const office = await relationOfficeScope(context, now, `${typeName}.${fieldName}`);
+  const scope = investorRecordReadScope(relation.target, office) ?? { id: { in: [] } };
+  const where = injectScopeWhere((args.where as WhereFragment | undefined) ?? undefined, scope);
+  const row = await (findUnique as CountReader).call(delegate, {
+    where: { [relation.parentKey]: parent.id },
+    select: { _count: { select: { [relation.relation]: { where } } } },
+  });
+  const count = row?._count?.[relation.relation];
+  if (typeof count !== 'number') {
+    throw forbidden('Access denied: this count cannot be held to your entity scope');
+  }
+  tenancyScopingDecisionsTotal.inc({ mode: 'enforce', model: relation.target, operation: `${typeName}.${fieldName}`, decision: 'restrict' });
+  return count;
+}
+
+/** The record model a relation LIST returns, when it is an entity's records (not `Investor` itself). */
+function recordListModel(info: Pick<GraphQLResolveInfo, 'returnType'>): string | null {
+  const type = getNullableType(info.returnType);
+  if (!isListType(type)) return null;
+  const name = getNamedType(type).name;
+  return name !== 'Investor' && INVESTOR_RECORD_MODEL_NAMES.has(name) ? name : null;
+}
+
+/** An entity's record models reached by relation lists. */
+const INVESTOR_RECORD_MODEL_NAMES: ReadonlySet<string> = new Set(['Holding', 'InvestorTransaction', 'InvestorDocument', 'TaxDocument']);
 
 /**
  * The `Investor` columns an office's entity carries that no row before
@@ -287,7 +419,7 @@ export function createTenancyScopingMiddleware(
   const resolveMode = options.modeProvider ?? getTenancyScopingMode;
   const now = options.now ?? ((): Date => new Date());
 
-  return async ({ context, args, info }, next) => {
+  return async ({ root, context, args, info }, next) => {
     // `next` is typed `() => Promise<any>` by type-graphql. Widen it once to a
     // typed pass-through so returning it downstream is not an unsafe-any return.
     const proceed = (): Promise<unknown> => next() as Promise<unknown>;
@@ -301,6 +433,8 @@ export function createTenancyScopingMiddleware(
     // stack.
     const parentTypeName = info.parentType?.name;
     if (parentTypeName !== 'Query' && parentTypeName !== 'Mutation') {
+      const caller = context.principal;
+      const privileged = caller?.kind === 'server' || caller?.kind === 'admin';
       if (info.returnType !== undefined && getNamedType(info.returnType).name === 'Investor') {
         return visibleInvestorRelation(context, now, proceed);
       }
@@ -309,11 +443,30 @@ export function createTenancyScopingMiddleware(
       // an organization's investors by registration number would probe an
       // entity the reader cannot see.
       if (args !== undefined && args !== null && Object.keys(args).length > 0) {
-        const caller = context.principal;
-        const privileged = caller?.kind === 'server' || caller?.kind === 'admin';
         if (!privileged && namesOfficeEntityColumn(info, args as Record<string, unknown>)) {
           tenancyScopingDecisionsTotal.inc({ mode: 'enforce', model: 'Investor', operation: info.fieldName, decision: 'deny' });
           throw forbidden("Access denied: an office entity's columns are filtered only through the investor reads");
+        }
+      }
+      // A `_count` that counts an entity's records is marked with its row,
+      // so each count below can be recounted under the reader's scope.
+      if (!privileged && info.fieldName === '_count' && parentTypeName !== undefined && countsRecords(parentTypeName)) {
+        const id = root !== null && typeof root === 'object' ? (root as Record<string, unknown>).id : undefined;
+        return markCountParent(await proceed(), { model: parentTypeName, id });
+      }
+      if (!privileged && parentTypeName !== undefined && countedRecordRelation(parentTypeName, info.fieldName) !== null) {
+        return scopedRecordCount(context, now, root, parentTypeName, info.fieldName, (args ?? {}) as Record<string, unknown>);
+      }
+      // A relation list of an entity's records (a fund's holdings) is held to
+      // the reader's entity scope, as the record's own root is: the scope is
+      // ANDed onto the relation's `where`.
+      const recordModel = info.returnType !== undefined ? recordListModel(info) : null;
+      if (!privileged && recordModel !== null && args !== undefined && args !== null) {
+        const office = await relationOfficeScope(context, now, `${parentTypeName ?? ''}.${info.fieldName}`);
+        const scope = investorRecordReadScope(recordModel, office);
+        if (scope !== null) {
+          (args as { where?: unknown }).where = injectScopeWhere((args.where as WhereFragment | undefined) ?? undefined, scope);
+          tenancyScopingDecisionsTotal.inc({ mode: 'enforce', model: recordModel, operation: 'relation', decision: 'restrict' });
         }
       }
       return proceed();
@@ -411,6 +564,22 @@ export function createTenancyScopingMiddleware(
       return proceed();
     }
 
+    // A read of an organisation or its funds also reaches the organisations
+    // the caller holds an in-force workspace role in (read-only; a write is
+    // decided on memberships alone). Unresolvable: membership reach only.
+    if (parentTypeName === 'Query' && ROLE_READABLE_MODELS.has(governed.model)) {
+      try {
+        entitlement = withRoleHeldOrganizations(entitlement, await getRoleOrgIds(context, userId, now));
+      } catch (error) {
+        logger.error('[tenancy-scope] role-held organisations unavailable — membership reach only', {
+          model: governed.model,
+          operation: info.fieldName,
+          userId,
+          detail: error instanceof Error ? error.message : String(error),
+        });
+      }
+    }
+
     const assessment = await withParentScope(
       governed,
       evaluateAccess(
@@ -469,10 +638,26 @@ export function createTenancyScopingMiddleware(
         throw forbidden('Access denied: office scope unavailable');
       }
     }
+    let approvals: ApprovalReadScope = NO_APPROVAL_SCOPE;
+    if (APPROVAL_MODELS.has(governed.model)) {
+      try {
+        approvals = await getApprovalScope(context, userId, now);
+      } catch (error) {
+        logger.error('[tenancy-scope] enforce: approval scope resolution failed — denying', {
+          model: governed.model,
+          operation: info.fieldName,
+          userId,
+          detail: error instanceof Error ? error.message : String(error),
+        });
+        throw forbidden('Access denied: approval scope unavailable');
+      }
+    }
     if (governed.opKind === 'whereScope') {
       const scoped = injectScopeWhere(
         (args.where as WhereFragment | undefined) ?? undefined,
-        scopeFor(governed.model, entitlement, office)
+        parentTypeName === 'Mutation'
+          ? buildWriteScopeWhere(governed.model, entitlement, office)
+          : buildScopeWhere(governed.model, entitlement, office, approvals)
       );
       (args as { where?: unknown }).where = scoped;
       return proceed();

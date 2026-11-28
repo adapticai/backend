@@ -37,6 +37,7 @@ import { useServer } from 'graphql-ws/lib/use/ws';
 import { authMiddleware } from './middleware/auth';
 import { graphqlRateLimiter, authRateLimiter } from './middleware/rate-limiter';
 import { createAuditLogPlugin } from './middleware/audit-logger';
+import { createDecisionInvariantErrorsMiddleware } from './middleware/decision-invariant-errors';
 import { createTenancyScopingMiddleware } from './middleware/tenancy-scoping';
 import { createCredentialFieldGuardMiddleware } from './middleware/credential-field-guard';
 import { installMutationAuthGuard } from './middleware/mutation-auth-guard';
@@ -203,6 +204,7 @@ const startServer = async () => {
     globalMiddlewares: [
       createCredentialFieldGuardMiddleware(),
       createTenancyScopingMiddleware(),
+      createDecisionInvariantErrorsMiddleware(),
     ],
     // Resolver-level authorization (CORTEX-P0-001). Invoked for the
     // `@Authorized()`-decorated fields applied by applyCortexAuthorizationMap
