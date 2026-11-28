@@ -45,6 +45,7 @@ import { createDecisionInvariantErrorsMiddleware } from '../middleware/decision-
 import { cortexAuthChecker } from '../auth/cortex-auth-checker';
 import { applyCortexAuthorizationMap } from '../auth/authorization-map';
 import type { BackendPrincipal } from '../auth/token-verifier';
+import { resolveAuditTenancy } from '../middleware/audit-record-tenancy';
 
 interface StepResult {
   data: unknown;
@@ -952,6 +953,73 @@ async function main(): Promise<void> {
       fund: other.id,
     });
 
+    // --- Cost of the scoped recount and the audit tenancy reads -------------
+    // A client that counts the statements it sends.
+    const counted = new PrismaClient({
+      datasourceUrl: url,
+      log: [{ emit: 'event', level: 'query' }],
+    });
+    let statements = 0;
+    counted.$on('query', () => {
+      statements += 1;
+    });
+    const benchOrg = await prisma.organization.create({
+      data: { name: `Bench ${tag}`, slug: `w3-bench-${tag}`, kind: 'MANAGER' },
+    });
+    orgIds.push(benchOrg.id);
+    const BENCH_FUNDS = 60;
+    for (let i = 0; i < BENCH_FUNDS; i += 1) {
+      const benchFund = await prisma.fund.create({
+        data: { name: `Bench ${i} ${tag}`, slug: `w3-bench-${i}-${tag}`, organizationId: benchOrg.id },
+      });
+      await prisma.holding.create({ data: { investorId: legacy.id, fundId: benchFund.id } });
+      if (i % 2 === 0) await prisma.holding.create({ data: { investorId: inv2.id, fundId: benchFund.id } });
+    }
+    const BENCH_COUNT = `query ($org: String!) { funds(where: { organizationId: { equals: $org } }) { id _count { holdings } } }`;
+    const timings: number[] = [];
+    let listStatements = 0;
+    let benchCounts: number[] = [];
+    const BENCH_RUNS = 5;
+    for (let r = 0; r < BENCH_RUNS; r += 1) {
+      statements = 0;
+      const started = process.hrtime.bigint();
+      const result = await run(schema, counted, P.lea, BENCH_COUNT, { org: benchOrg.id });
+      timings.push(Number(process.hrtime.bigint() - started) / 1e6);
+      listStatements = statements;
+      const listed = ((result.data as { funds?: Array<{ _count?: { holdings?: unknown } | null }> } | null)?.funds ?? []);
+      benchCounts = listed.map((f) => (typeof f._count?.holdings === 'number' ? f._count.holdings : -1));
+    }
+    const writeMs: number[] = [];
+    const tenancyMs: number[] = [];
+    const tenancyStatements: number[] = [];
+    const WRITE_RUNS = 40;
+    for (let r = 0; r < WRITE_RUNS; r += 1) {
+      const a = process.hrtime.bigint();
+      await counted.holding.update({ where: { id: hLegacy.id }, data: { currency: r % 2 ? 'USD' : 'EUR' } });
+      const b = process.hrtime.bigint();
+      statements = 0;
+      await resolveAuditTenancy(counted, { modelName: 'Holding', recordId: hLegacy.id, deleted: false, result: null });
+      const c = process.hrtime.bigint();
+      writeMs.push(Number(b - a) / 1e6);
+      tenancyMs.push(Number(c - b) / 1e6);
+      tenancyStatements.push(statements);
+    }
+    const pct = (values: number[], q: number): number => {
+      const sorted = [...values].sort((x, y) => x - y);
+      return Number(sorted[Math.min(sorted.length - 1, Math.floor(q * sorted.length))].toFixed(2));
+    };
+    facts.bench = {
+      funds: BENCH_FUNDS,
+      listStatements,
+      listMsP50: pct(timings, 0.5),
+      counts: benchCounts,
+      writeMsP50: pct(writeMs, 0.5),
+      writeMsP95: pct(writeMs, 0.95),
+      tenancyMsP50: pct(tenancyMs, 0.5),
+      tenancyMsP95: pct(tenancyMs, 0.95),
+      tenancyStatementsMax: Math.max(...tenancyStatements),
+    };
+    await counted.$disconnect();
   } finally {
     await apollo.stop();
     await prisma.auditLog.deleteMany({ where: { userId: { in: userIds } } });
