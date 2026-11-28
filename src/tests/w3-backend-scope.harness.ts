@@ -682,6 +682,11 @@ async function main(): Promise<void> {
         });
       }),
       secondDeadline: await attempt(async () => {
+        // The deadline decides only once it has passed.
+        await prisma.approval.update({
+          where: { id: created.officeOpen },
+          data: { deadlineAt: new Date(now - DAY_MS) },
+        });
         await prisma.approvalDecision.create({
           data: {
             approvalId: created.officeOpen,
@@ -700,13 +705,137 @@ async function main(): Promise<void> {
         });
       }),
     };
+    // Decision permanence and decided terms, against the raw client. The new
+    // rows sit in an organisation nobody belongs to, so no read below sees them.
+    const scratchOrg = await prisma.organization.create({
+      data: { name: `Scratch ${tag}`, slug: `w3-scratch-${tag}`, kind: 'MANAGER' },
+    });
+    orgIds.push(scratchOrg.id);
+    const rawApproval = async (extra: Record<string, unknown>): Promise<string> =>
+      (
+        await prisma.approval.create({
+          data: {
+            organizationId: scratchOrg.id,
+            workspace: 'FUND',
+            kind: 'raw',
+            objectType: 'Fund',
+            objectId: `raw-${randomUUID()}`,
+            requesterId: pat.id,
+            reason: 'raw',
+            consequence: 'raw',
+            need: [],
+            ...extra,
+          },
+        })
+      ).id;
+    const lapsed = await rawApproval({ deadlineAt: new Date(now - DAY_MS) });
+    const open = await rawApproval({ deadlineAt: new Date(now + DAY_MS) });
+    const untouched = await rawApproval({});
+    const doomed = await rawApproval({});
+    const coraDecision = await prisma.approvalDecision.findFirstOrThrow({
+      where: { approvalId: created.fund, userId: cora.id },
+    });
+    facts.permanence = {
+      deleteDecision: await attempt(() =>
+        prisma.approvalDecision.delete({ where: { id: coraDecision.id } })
+      ),
+      decidedAmount: await attempt(() =>
+        prisma.approval.update({
+          where: { id: created.strategy },
+          data: { amount: '10000000' },
+        })
+      ),
+      decidedWorkspace: await attempt(() =>
+        prisma.approval.update({
+          where: { id: created.strategy },
+          data: { workspace: 'ORGANISATION' },
+        })
+      ),
+      decidedTouch: await attempt(() =>
+        prisma.approval.update({
+          where: { id: created.strategy },
+          data: { updatedAt: new Date() },
+        })
+      ),
+      termsAfterDecision: await attempt(() =>
+        prisma.approval.update({
+          where: { id: created.fund },
+          data: { reason: 'changed after cora decided' },
+        })
+      ),
+      assigneesAfterDecision: await attempt(() =>
+        prisma.approval.update({
+          where: { id: created.fund },
+          data: { assignedToIds: [owen.id] },
+        })
+      ),
+      termsBeforeDecision: await attempt(() =>
+        prisma.approval.update({
+          where: { id: untouched },
+          data: { reason: 'edited while undecided' },
+        })
+      ),
+      personPastDeadline: await attempt(() =>
+        prisma.approvalDecision.create({
+          data: { approvalId: lapsed, userId: owen.id, verdict: 'APPROVE', reason: '', source: 'PERSON' },
+        })
+      ),
+      deadlinePastDeadline: await attempt(() =>
+        prisma.approvalDecision.create({
+          data: { approvalId: lapsed, verdict: 'REFUSE', reason: '', source: 'DEADLINE' },
+        })
+      ),
+      personBeforeDeadline: await attempt(() =>
+        prisma.approvalDecision.create({
+          data: { approvalId: open, userId: owen.id, verdict: 'APPROVE', reason: '', source: 'PERSON' },
+        })
+      ),
+      deadlineBeforeDeadline: await attempt(() =>
+        prisma.approvalDecision.create({
+          data: { approvalId: open, verdict: 'REFUSE', reason: '', source: 'DEADLINE' },
+        })
+      ),
+      deletePending: await attempt(() =>
+        prisma.approval.delete({ where: { id: doomed } })
+      ),
+      // Last: on a database without the guard it removes the row the checks above read.
+      deleteDecided: await attempt(() =>
+        prisma.approval.delete({ where: { id: created.strategy } })
+      ),
+    };
+    // The organisation's removal takes its decided approvals and their
+    // decisions with it (the cascade the triggers let through).
+    const scratchApproval = (
+      await prisma.approval.create({
+        data: {
+          organizationId: scratchOrg.id,
+          workspace: 'FUND',
+          kind: 'raw',
+          objectType: 'Fund',
+          objectId: 'scratch',
+          requesterId: pat.id,
+          reason: 'raw',
+          consequence: 'raw',
+          need: [],
+        },
+      })
+    ).id;
+    await prisma.approvalDecision.create({
+      data: { approvalId: scratchApproval, userId: owen.id, verdict: 'APPROVE', reason: '', source: 'PERSON' },
+    });
+    await prisma.approval.update({ where: { id: scratchApproval }, data: { state: 'APPROVED' } });
+    facts.organisationCascade = await attempt(() =>
+      prisma.organization.delete({ where: { id: scratchOrg.id } })
+    );
+    facts.cascadeLeft = await prisma.approvalDecision.count({ where: { approvalId: scratchApproval } });
+    // `null` when the decided approval did not survive the raw writes above.
     facts.storedAmount =
       (
-        await prisma.approval.findUniqueOrThrow({
+        await prisma.approval.findUnique({
           where: { id: created.strategy },
           select: { amount: true },
         })
-      ).amount?.toString() ?? null;
+      )?.amount?.toString() ?? null;
 
     const APPROVALS = `query {
       approvals(orderBy: [{ objectId: asc }]) { id workspace }
@@ -779,9 +908,8 @@ async function main(): Promise<void> {
     await prisma.auditLog.deleteMany({
       where: { organizationId: { in: orgIds } },
     });
-    await prisma.approval.deleteMany({
-      where: { organizationId: { in: orgIds } },
-    });
+    // Approvals and their decisions go with their organisation (the cascade
+    // below): a decided one cannot be removed on its own.
     await prisma.holderFreeze.deleteMany({
       where: { fund: { organizationId: { in: orgIds } } },
     });

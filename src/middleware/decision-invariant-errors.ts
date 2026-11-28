@@ -3,7 +3,9 @@
  * (`20261128090000_record_org_approvals_dealing`).
  *
  * The invariants are enforced below every writer: a trigger refuses a
- * decision by the requester or on an approval that is no longer PENDING, a
+ * decision by the requester, on an approval that is no longer PENDING, or by
+ * a person past the deadline; triggers hold a decided approval's row and a
+ * decided-on approval's terms, and refuse removing a decision; a
  * unique index refuses a person's second decision, a check refuses an amount
  * without its currency, a partial unique index refuses a second active
  * freeze. Prisma surfaces each as an opaque request error, which the error
@@ -27,6 +29,9 @@ export type DecisionInvariant =
   | 'approval_final'
   | 'approval_requester_fixed'
   | 'approval_decision_immutable'
+  | 'approval_terms_decided'
+  | 'approval_expired'
+  | 'approval_deadline_not_reached'
   | 'approval_decided_by_user'
   | 'approval_deadline_decided'
   | 'approval_amount_currency'
@@ -43,6 +48,9 @@ export const DECISION_INVARIANTS: ReadonlySet<string> = new Set<DecisionInvarian
   'approval_final',
   'approval_requester_fixed',
   'approval_decision_immutable',
+  'approval_terms_decided',
+  'approval_expired',
+  'approval_deadline_not_reached',
   'approval_decided_by_user',
   'approval_deadline_decided',
   'approval_amount_currency',
@@ -56,6 +64,9 @@ const REFUSALS: ReadonlyArray<readonly [RegExp, DecisionInvariant]> = [
   [/approval_final/, 'approval_final'],
   [/approval_requester_fixed/, 'approval_requester_fixed'],
   [/approval_decision_immutable/, 'approval_decision_immutable'],
+  [/approval_terms_decided/, 'approval_terms_decided'],
+  [/approval_expired/, 'approval_expired'],
+  [/approval_deadline_not_reached/, 'approval_deadline_not_reached'],
   [/approvals_amount_currency_check/, 'approval_amount_currency'],
   [/approval_decisions_deadline_key/, 'approval_deadline_decided'],
   [/holder_freezes_active_key/, 'holder_freeze_active'],

@@ -60,6 +60,9 @@ interface Report {
     >;
     storedAmount: string | null;
     secondActiveFreeze: string;
+    permanence: Record<string, string>;
+    organisationCascade: string;
+    cascadeLeft: number;
   };
 }
 
@@ -152,9 +155,10 @@ describe('Wave 3 backend on the served schema', () => {
       ]);
     });
 
-    it("names a decision's organisation through its approval, one hop", () => {
+    it("names a decision's organisation and investor through its approval, one hop", () => {
       expect(report.steps['audit.decision'].errors).toEqual([]);
-      expect(report.facts.decisionAuditRows).toEqual([{ organizationId: report.facts.ids.office, investorId: null }]);
+      // The approval names entity 2 by a bare investorId column (no foreign key).
+      expect(report.facts.decisionAuditRows).toEqual([{ organizationId: report.facts.ids.office, investorId: report.facts.ids.inv2 }]);
     });
 
     it('serves AuditLogWhereInput filters on both columns', () => {
@@ -319,6 +323,27 @@ describe('Wave 3 backend on the served schema', () => {
         rewrite: 'approval_decision_immutable',
         secondDeadline: 'Unique constraint failed',
       });
+    });
+
+    it("holds a decision and a decided approval's terms against every writer, and lets only the deadline decide once it has passed", () => {
+      expect(report.facts.permanence).toEqual({
+        deleteDecision: 'approval_decision_immutable',
+        deleteDecided: 'approval_final',
+        decidedAmount: 'approval_final',
+        decidedWorkspace: 'approval_final',
+        decidedTouch: 'ok',
+        termsAfterDecision: 'approval_terms_decided',
+        assigneesAfterDecision: 'ok',
+        termsBeforeDecision: 'ok',
+        personPastDeadline: 'approval_expired',
+        deadlinePastDeadline: 'ok',
+        personBeforeDeadline: 'ok',
+        deadlineBeforeDeadline: 'approval_deadline_not_reached',
+        deletePending: 'ok',
+      });
+      expect(report.facts.storedAmount).toBe('1234567.0123456789');
+      expect(report.facts.organisationCascade).toBe('ok');
+      expect(report.facts.cascadeLeft).toBe(0);
     });
 
     it('holds every generated approval write to the service, in every mode', () => {

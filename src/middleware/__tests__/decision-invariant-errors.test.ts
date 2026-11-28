@@ -21,6 +21,9 @@ describe('decisionInvariantOf', () => {
       ['ERROR: approval_final', 'approval_final'],
       ['ERROR: approval_requester_fixed', 'approval_requester_fixed'],
       ['ERROR: approval_decision_immutable', 'approval_decision_immutable'],
+      ['ERROR: approval_terms_decided', 'approval_terms_decided'],
+      ['ERROR: approval_expired', 'approval_expired'],
+      ['ERROR: approval_deadline_not_reached', 'approval_deadline_not_reached'],
       ['violates check constraint "approvals_amount_currency_check"', 'approval_amount_currency'],
     ] as const) {
       expect(decisionInvariantOf(new Error(message), 'createOneApprovalDecision')).toBe(invariant);
