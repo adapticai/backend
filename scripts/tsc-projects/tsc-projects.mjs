@@ -72,10 +72,12 @@ const VARIANTS = {
 };
 
 /**
- * The most source bytes one CRUD shard holds. Measured: a shard's peak
- * resident memory grows with the CRUD source it checks, on top of the fixed
- * cost of loading the `core` declarations; this budget keeps the largest
- * shard well under the largest project otherwise in the chain.
+ * The most source bytes one CRUD shard holds. A shard's peak resident
+ * memory is a fixed cost (loading the `core` and Prisma declarations, about
+ * 3.5 GB, the same as `rest`) plus the CRUD source it checks. Measured at
+ * 12288 MB heap on the 2026-11-28 schema (102 models, 8 shards of ~13-24 MB):
+ * every shard peaked between 3.4 and 4.4 GB, under `core` at 4.4-4.7 GB, so
+ * `core` sets the build's peak and the budget leaves room for model growth.
  */
 const CRUD_SHARD_BYTES = 24 * 1024 * 1024;
 
