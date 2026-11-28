@@ -16,7 +16,7 @@
  */
 import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { PrismaClient } from '@prisma/client';
 import { buildSchema } from 'type-graphql';
@@ -201,6 +201,12 @@ async function main(): Promise<void> {
     for (const statement of statements(sqlOf(MIGRATION)))
       await prisma.$executeRawUnsafe(statement);
     const after = await snapshot(prisma, ids);
+    // The generated client reads every column the schema has now: apply the
+    // migrations after this one before the served read.
+    const migrations = join(__dirname, '..', '..', 'prisma', 'migrations');
+    for (const later of readdirSync(migrations).filter((name) => name > MIGRATION && !name.endsWith('.toml')).sort()) {
+      for (const statement of statements(sqlOf(later))) await prisma.$executeRawUnsafe(statement);
+    }
 
     const schema = withoutServerOnlySchemaSurface(
       await buildSchema({

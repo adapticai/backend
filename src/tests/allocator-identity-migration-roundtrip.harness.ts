@@ -13,7 +13,7 @@
  */
 import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { PrismaClient } from '@prisma/client';
 import { buildSchema } from 'type-graphql';
@@ -36,6 +36,28 @@ const MIGRATION_SQL = join(
   MIGRATION,
   'migration.sql'
 );
+
+const MIGRATIONS_DIR = join(__dirname, '..', '..', 'prisma', 'migrations');
+
+/**
+ * A later migration's statements: comment lines removed, split at each `;`
+ * that ends a line outside a dollar-quoted (`$$ … $$`) function body.
+ */
+function laterStatements(sql: string): string[] {
+  const out: string[] = [];
+  let current: string[] = [];
+  let inBody = false;
+  for (const line of sql.split('\n').filter((l) => !l.trim().startsWith('--'))) {
+    current.push(line);
+    if ((line.split('$$').length - 1) % 2 === 1) inBody = !inBody;
+    if (!inBody && line.trimEnd().endsWith(';')) {
+      const statement = current.join('\n').trim().replace(/;$/, '');
+      if (statement.length > 0) out.push(statement);
+      current = [];
+    }
+  }
+  return out;
+}
 
 /** The tables whose pre-existing rows are snapshotted. */
 type Table = 'users' | 'organizations' | 'org_memberships' | 'investors' | 'audit_logs';
@@ -145,6 +167,15 @@ async function main(): Promise<void> {
       await prisma.$executeRawUnsafe(statement);
     }
     const after = await snapshot(prisma, ids);
+
+    // The generated client reads every column the schema has now, so the
+    // migrations after this one are applied before the served read; the raw
+    // snapshot above is this migration's alone.
+    for (const later of readdirSync(MIGRATIONS_DIR).filter((name) => name > MIGRATION && !name.endsWith('.toml')).sort()) {
+      for (const statement of laterStatements(readFileSync(join(MIGRATIONS_DIR, later, 'migration.sql'), 'utf8'))) {
+        await prisma.$executeRawUnsafe(statement);
+      }
+    }
 
     const schema = withoutServerOnlySchemaSurface(
       await buildSchema({

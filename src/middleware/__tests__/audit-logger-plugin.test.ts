@@ -594,7 +594,9 @@ function legacyChangedFields(
 describe('no-op on the generated client: canonical documents store what they stored before', () => {
   // The generated `adaptic.<model>.<op>()` documents name each variable after
   // the argument it fills, so the variables map and the resolved arguments
-  // coincide. On those documents the stored row must be byte-identical.
+  // coincide. On those documents the stored row must be byte-identical, apart
+  // from the entry's organisation and investor, which are null for a model
+  // with no path to an organisation (an alert names an account only).
   const CANONICAL: ReadonlyArray<{
     name: string;
     operationType: 'CREATE' | 'UPDATE' | 'DELETE';
@@ -675,6 +677,8 @@ describe('no-op on the generated client: canonical documents store what they sto
       expect(JSON.stringify(rows[0])).toBe(
         JSON.stringify({
           userId: null,
+          organizationId: null,
+          investorId: null,
           operationType: canonical.operationType,
           modelName: 'Alert',
           recordId: canonical.recordId,
