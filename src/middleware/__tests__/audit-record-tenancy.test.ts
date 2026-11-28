@@ -11,6 +11,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   modelsWithoutOrganization,
   resolveAuditTenancy,
+  tenancyColumnsByModel,
   tenancyColumnsOf,
   type DataModelModel,
   type TenancyPrismaClient,
@@ -90,6 +91,13 @@ describe('tenancyColumnsOf', () => {
       fund: 'fundId',
       investor: null,
     });
+  });
+
+  it("takes a model's organisation from its required parent when its own row names none, one hop", () => {
+    const columns = tenancyColumnsByModel(MODELS);
+    expect(columns.get('ApprovalDecision')?.parent).toEqual({ column: 'approvalId', model: 'Approval' });
+    expect(columns.get('AdaMessage')?.parent).toEqual({ column: 'conversationId', model: 'AdaConversation' });
+    expect(columns.get('Holding')?.parent ?? null).toBeNull();
   });
 
   it('lists the models whose entries can never name an organisation', () => {
@@ -188,6 +196,20 @@ describe('resolveAuditTenancy', () => {
     await expect(
       resolveAuditTenancy(gone.prisma, { modelName: 'Holding', recordId: ROW, deleted: false, result: null })
     ).resolves.toEqual({ organizationId: null, investorId: null });
+  });
+
+  it("reads a decision's approval, then the approval's organisation", async () => {
+    const calls: string[] = [];
+    const prisma = {
+      approvalDecision: { findUnique: vi.fn(async () => { calls.push('approvalDecision'); return { approvalId: ROW }; }) },
+      approval: { findUnique: vi.fn(async () => { calls.push('approval'); return { organizationId: OFFICE }; }) },
+      fund: { findUnique: vi.fn() },
+      investor: { findUnique: vi.fn() },
+    } as unknown as TenancyPrismaClient;
+    await expect(
+      resolveAuditTenancy(prisma, { modelName: 'ApprovalDecision', recordId: INV, deleted: false, result: null })
+    ).resolves.toEqual({ organizationId: OFFICE, investorId: null });
+    expect(calls).toEqual(['approvalDecision', 'approval']);
   });
 
   it('keeps both unknown, and does not throw, when a lookup fails', async () => {

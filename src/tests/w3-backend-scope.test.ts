@@ -41,6 +41,7 @@ interface Report {
       investorId: string | null;
     }>;
     aliasRows: Array<{ modelName: string; recordId: string; organizationId: string | null; investorId: string | null }>;
+    decisionAuditRows: Array<{ organizationId: string | null; investorId: string | null }>;
     malloryAuditRows: number;
     auditWhereReach: string[];
     afterOvaWrites: { organization: string; fund: string | null };
@@ -149,6 +150,11 @@ describe('Wave 3 backend on the served schema', () => {
         // `id: fundId` is not taken as the holding's id: the record is unknown, not wrong.
         { modelName: 'Holding', recordId: 'unknown', organizationId: null, investorId: null },
       ]);
+    });
+
+    it("names a decision's organisation through its approval, one hop", () => {
+      expect(report.steps['audit.decision'].errors).toEqual([]);
+      expect(report.facts.decisionAuditRows).toEqual([{ organizationId: report.facts.ids.office, investorId: null }]);
     });
 
     it('serves AuditLogWhereInput filters on both columns', () => {

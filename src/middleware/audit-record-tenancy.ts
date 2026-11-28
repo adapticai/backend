@@ -13,7 +13,10 @@
  *    through their fund;
  * 3. else the record names a fund: that fund's organisation;
  * 4. else the record names an investor: that investor's office, else the
- *    organisation whose register it is on.
+ *    organisation whose register it is on;
+ * 5. else the record has a required parent that names one of these (a
+ *    decision's approval, a message's conversation, a version's mandate):
+ *    the parent's organisation, one hop only.
  *
  * The investor is the record itself when it is an `Investor`, else the
  * investor its relation to `Investor` names.
@@ -54,6 +57,12 @@ export interface TenancyColumns {
   readonly fund: string | null;
   /** Scalar column of its relation to `Investor`, if any (not an entity's parent). */
   readonly investor: string | null;
+  /**
+   * For a model that names none of the three: the column of its required
+   * relation to a parent that does (a decision's approval, a message's
+   * conversation, a version's mandate), whose organisation the entry takes.
+   */
+  readonly parent?: { readonly column: string; readonly model: string } | null;
 }
 
 /** The slice of the Prisma data model this module reads. */
@@ -62,6 +71,7 @@ export interface DataModelField {
   readonly kind: string;
   readonly type: string;
   readonly isList: boolean;
+  readonly isRequired?: boolean;
   readonly relationFromFields?: readonly string[] | null;
 }
 
@@ -107,11 +117,43 @@ export function tenancyColumnsOf(model: DataModelModel): TenancyColumns {
   return { organization, fund, investor };
 }
 
-/** Tenancy columns of every model, by name. */
+/** Whether a model's own row names an organisation, a fund or an investor. */
+function namesTenancy(model: DataModelModel, columns: TenancyColumns): boolean {
+  return model.name === ORGANIZATION || columns.organization.length > 0 || columns.fund !== null || columns.investor !== null;
+}
+
+/**
+ * Tenancy columns of every model, by name. A model whose row names none of
+ * the three takes its organisation from the first required parent (in
+ * schema order) whose row does; one hop only, so the entry never names an
+ * organisation two relations away.
+ */
 export function tenancyColumnsByModel(
   models: readonly DataModelModel[]
 ): ReadonlyMap<string, TenancyColumns> {
-  return new Map(models.map((model) => [model.name, tenancyColumnsOf(model)]));
+  const own = new Map(models.map((model) => [model.name, tenancyColumnsOf(model)]));
+  const byName = new Map(models.map((model) => [model.name, model]));
+  const out = new Map<string, TenancyColumns>();
+  for (const model of models) {
+    const columns = own.get(model.name) as TenancyColumns;
+    if (namesTenancy(model, columns) || model.name === INVESTOR) {
+      out.set(model.name, columns);
+      continue;
+    }
+    let parent: { column: string; model: string } | null = null;
+    for (const field of model.fields) {
+      const from = field.relationFromFields ?? [];
+      if (field.kind !== 'object' || field.isList || field.isRequired !== true || from.length !== 1) continue;
+      const target = byName.get(field.type);
+      const targetColumns = own.get(field.type);
+      if (target && targetColumns && field.type !== model.name && namesTenancy(target, targetColumns)) {
+        parent = { column: from[0], model: field.type };
+        break;
+      }
+    }
+    out.set(model.name, { ...columns, parent });
+  }
+  return out;
 }
 
 const COLUMNS: ReadonlyMap<string, TenancyColumns> = tenancyColumnsByModel(
@@ -214,6 +256,7 @@ export async function resolveAuditTenancy(
         (c) => !wanted.includes(c)
       )
     );
+  if (columns.parent) wanted.push(columns.parent.column);
   if (wanted.length === 0)
     return {
       organizationId: null,
@@ -233,6 +276,16 @@ export async function resolveAuditTenancy(
           select: Object.fromEntries(wanted.map((c) => [c, true])),
         });
       }
+    }
+
+    if (columns.parent) {
+      const parentId = columnValue(row, columns.parent.column);
+      if (!parentId) return UNKNOWN_TENANCY;
+      return await resolveAuditTenancy(
+        prisma,
+        { modelName: columns.parent.model, recordId: parentId, deleted: false, result: null },
+        columnsByModel
+      );
     }
 
     const investorId =
@@ -293,14 +346,16 @@ export async function resolveAuditTenancy(
 export function modelsWithoutOrganization(
   models: readonly DataModelModel[]
 ): string[] {
+  const byModel = tenancyColumnsByModel(models);
   return models
     .filter((model) => {
       if (model.name === ORGANIZATION || model.name === INVESTOR) return false;
-      const columns = tenancyColumnsOf(model);
+      const columns = byModel.get(model.name) as TenancyColumns;
       return (
         columns.organization.length === 0 &&
         columns.fund === null &&
-        columns.investor === null
+        columns.investor === null &&
+        !columns.parent
       );
     })
     .map((model) => model.name)

@@ -609,6 +609,12 @@ async function main(): Promise<void> {
       `mutation ($id: String!) { updateOneApproval(where: { id: $id }, data: { state: { set: PENDING } }) { id state } }`,
       { id: created.strategy }
     );
+    // A decision names no organisation itself: its entry takes its approval's.
+    steps['audit.decision'] = await audited(DECIDE, { data: decision(created.officeEntity2, owen.id) }, exa.id);
+    facts.decisionAuditRows = await prisma.auditLog.findMany({
+      where: { userId: exa.id, modelName: 'ApprovalDecision' },
+      select: { organizationId: true, investorId: true },
+    });
     facts.rawInvariants = {
       requester: await attempt(() =>
         prisma.approvalDecision.create({
