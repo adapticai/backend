@@ -290,6 +290,54 @@ describe('Wave 3 backend on the served schema', () => {
     });
   });
 
+  describe('below an organisation or fund row the reader is not a member of', () => {
+    type Deep = Record<string, unknown>;
+    const first = (step: StepResult, field: string): Deep => rows(step, field)[0] as Deep;
+
+    it("under enforcement, a role holder reads the organisation and its funds list, and none of its people, investors, fund assignments, holdings or counts", () => {
+      const step = report.steps['deepOrg.ova'];
+      expect(step.errors).toEqual([]);
+      const org = first(step, 'organizations');
+      expect(org.members).toEqual([]);
+      expect(org.investors).toEqual([]);
+      expect(org._count).toBeNull();
+      const funds = org.funds as Deep[];
+      expect(funds.map((f) => f.id).sort()).toEqual([report.facts.ids.fund, report.facts.ids.other].sort());
+      for (const f of funds) {
+        expect(f).toMatchObject({ assignments: [], holdings: [], _count: null, manager: null });
+      }
+    });
+
+    it("under enforcement, a fund's assignee reads its organisation's row and only the funds they could read at the root", () => {
+      const step = report.steps['deepFund.asa'];
+      expect(step.errors).toEqual([]);
+      const fund = first(step, 'funds');
+      expect((fund.assignments as Deep[]).length).toBe(1);
+      expect(fund.organization).toEqual({
+        id: report.facts.ids.manager,
+        members: [],
+        investors: [],
+        funds: [{ id: report.facts.ids.fund }],
+        _count: null,
+      });
+    });
+
+    it("serves a member everything below their own organisation and fund, and shadow serves what it served before", () => {
+      const owen = first(report.steps['deepOrg.owen'], 'organizations');
+      expect((owen.members as Deep[]).length).toBe(3);
+      expect((owen.investors as Deep[]).length).toBe(3);
+      expect(owen._count).toEqual({ investors: 3, members: 3 });
+      expect((owen.funds as Deep[]).length).toBe(2);
+      const owenFund = first(report.steps['deepFund.owen'], 'funds').organization as Deep;
+      expect((owenFund.members as Deep[]).length).toBe(3);
+      expect((owenFund.funds as Deep[]).length).toBe(2);
+      const ovaShadow = first(report.steps['deepOrg.ova.shadow'], 'organizations');
+      expect((ovaShadow.members as Deep[]).length).toBe(3);
+      const asaShadow = first(report.steps['deepFund.asa.shadow'], 'funds').organization as Deep;
+      expect((asaShadow.funds as Deep[]).length).toBe(2);
+    });
+  });
+
   describe('one approvals model (GAP-MO-DEC-01, AG-17)', () => {
     it('keeps the amount as an exact decimal and refuses an amount without a currency', () => {
       expect(

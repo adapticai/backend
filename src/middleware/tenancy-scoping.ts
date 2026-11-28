@@ -39,7 +39,15 @@
  */
 
 import type { MiddlewareFn } from 'type-graphql';
-import { GraphQLError, getNamedType, getNullableType, isListType, type GraphQLResolveInfo } from 'graphql';
+import {
+  GraphQLError,
+  getNamedType,
+  getNullableType,
+  isLeafType,
+  isListType,
+  isNonNullType,
+  type GraphQLResolveInfo,
+} from 'graphql';
 import {
   NO_APPROVAL_SCOPE,
   resolveApprovalScope,
@@ -80,6 +88,7 @@ import {
 import { tenancyScopingDecisionsTotal } from '../config/metrics';
 import { countedRecordRelation, countParentOf, countsRecords, markCountParent } from './office-relation-scope';
 import { logger } from '../utils/logger';
+import { TENANT_PARENT_TYPES, tenantParentGate } from './tenant-parent-gate';
 
 /**
  * GraphQL context shape this middleware reads. `principal` is the verified
@@ -270,6 +279,9 @@ async function scopedRecordCount(
   const office = await relationOfficeScope(context, now, `${typeName}.${fieldName}`);
   const scope = investorRecordReadScope(relation.target, office) ?? { id: { in: [] } };
   const where = injectScopeWhere((args.where as WhereFragment | undefined) ?? undefined, scope);
+  // One read per parent row, but Prisma answers every `findUnique` of one
+  // turn with a single statement (its own batching), so a list's recounts cost
+  // one query, not one per row: measured by the served suite's cost check.
   const row = await (findUnique as CountReader).call(delegate, {
     where: { [relation.parentKey]: parent.id },
     select: { _count: { select: { [relation.relation]: { where } } } },
@@ -361,6 +373,83 @@ export function namesOfficeEntityColumn(
   return field.args.some((arg) => visit(arg.type, args[arg.name]));
 }
 
+/** What {@link gateTenantParentField} decided: serve the field, or the value to serve in its place. */
+type TenantParentOutcome = { readonly withheld: false } | { readonly withheld: true; readonly value: null | never[] };
+
+const SERVE: TenantParentOutcome = { withheld: false };
+
+/**
+ * Hold a relation (or `_count`) field below an `Organization` or `Fund` row
+ * to {@link tenantParentGate}: from a row outside the reader's membership
+ * entitlement only the organisation's funds (under `Fund`'s root read scope,
+ * widened by the reader's in-force workspace roles as the root is) and the
+ * fund's organisation are followed; anything else is withheld. Staged like
+ * the root reads of these models: `off` serves, `shadow` serves and logs
+ * what `enforce` would withhold.
+ */
+async function gateTenantParentField(
+  context: TenancyScopingContext,
+  mode: TenancyScopingMode,
+  now: () => Date,
+  root: unknown,
+  parentTypeName: string,
+  info: Pick<GraphQLResolveInfo, 'fieldName' | 'returnType'>,
+  args: Record<string, unknown>
+): Promise<TenantParentOutcome> {
+  if (mode === 'off') return SERVE;
+  const principal = context.principal;
+  const operation = `${parentTypeName}.${info.fieldName}`;
+  let entitlement: Entitlement | null = null;
+  if (principal) {
+    try {
+      entitlement = await getEntitlement(context, principal.sub);
+    } catch (error) {
+      logger.error('[tenancy-scope] entitlement unavailable below a tenant row', {
+        userId: principal.sub,
+        operation,
+        mode,
+        detail: error instanceof Error ? error.message : String(error),
+      });
+      if (mode === 'enforce') throw forbidden('Access denied: tenancy entitlement unavailable');
+      return SERVE;
+    }
+  }
+  const gate = tenantParentGate(parentTypeName, info.fieldName, root, entitlement);
+  if (gate.kind === 'pass') return SERVE;
+  const model = getNamedType(info.returnType).name;
+  if (mode === 'shadow') {
+    tenancyScopingDecisionsTotal.inc({ mode, model, operation, decision: gate.kind === 'withhold' ? 'deny' : 'restrict' });
+    logger.warn('[tenancy-scope] shadow: enforce would hold a relation below a tenant row the reader is not a member of', {
+      userId: principal?.sub ?? null,
+      operation,
+      gate: gate.kind,
+    });
+    return SERVE;
+  }
+  if (gate.kind === 'scopeFunds') {
+    let readEntitlement = entitlement ?? { userId: '', orgIds: [], fundIds: [] };
+    if (principal) {
+      try {
+        readEntitlement = withRoleHeldOrganizations(readEntitlement, await getRoleOrgIds(context, principal.sub, now));
+      } catch (error) {
+        logger.error('[tenancy-scope] role-held organisations unavailable — membership reach only', {
+          userId: principal.sub,
+          operation,
+          detail: error instanceof Error ? error.message : String(error),
+        });
+      }
+    }
+    args.where = injectScopeWhere((args.where as WhereFragment | undefined) ?? undefined, buildScopeWhere('Fund', readEntitlement));
+    tenancyScopingDecisionsTotal.inc({ mode, model, operation, decision: 'restrict' });
+    return SERVE;
+  }
+  tenancyScopingDecisionsTotal.inc({ mode, model, operation, decision: 'deny' });
+  const returnType = getNullableType(info.returnType);
+  if (isListType(returnType)) return { withheld: true, value: [] };
+  if (!isNonNullType(info.returnType)) return { withheld: true, value: null };
+  throw forbidden('Access denied: this relation is outside your organization');
+}
+
 /** Options for {@link createTenancyScopingMiddleware}, primarily for tests. */
 export interface TenancyScopingMiddlewareOptions {
   /** Override the mode resolver (defaults to reading `TENANCY_SCOPING_MODE`). */
@@ -436,6 +525,27 @@ export function createTenancyScopingMiddleware(
     if (parentTypeName !== 'Query' && parentTypeName !== 'Mutation') {
       const caller = context.principal;
       const privileged = caller?.kind === 'server' || caller?.kind === 'admin';
+      // Below an organisation or fund row the reader is not a member of, only
+      // the organisation's funds and the fund's organisation are followed.
+      // Decided first, so no branch below serves a withheld relation.
+      if (
+        !privileged &&
+        parentTypeName !== undefined &&
+        TENANT_PARENT_TYPES.has(parentTypeName) &&
+        info.returnType !== undefined &&
+        !isLeafType(getNamedType(info.returnType))
+      ) {
+        const outcome = await gateTenantParentField(
+          context,
+          resolveMode(),
+          now,
+          root,
+          parentTypeName,
+          info,
+          (args ?? {}) as Record<string, unknown>
+        );
+        if (outcome.withheld) return outcome.value;
+      }
       if (info.returnType !== undefined && getNamedType(info.returnType).name === 'Investor') {
         return visibleInvestorRelation(context, now, proceed);
       }

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { GraphQLInputObjectType, GraphQLList, GraphQLObjectType, GraphQLString, type GraphQLResolveInfo } from 'graphql';
+import { GraphQLInputObjectType, GraphQLList, GraphQLObjectType, GraphQLString, type GraphQLOutputType, type GraphQLResolveInfo } from 'graphql';
 import type { ResolverData } from 'type-graphql';
 import type { BackendPrincipal } from '../../auth/token-verifier';
 import {
@@ -87,6 +87,8 @@ interface RunOptions {
   info?: GraphQLResolveInfo;
   /** What the downstream resolver returns. */
   resolved?: unknown;
+  /** The parent row a nested field resolves on. */
+  root?: unknown;
 }
 
 async function run(opts: RunOptions): Promise<{
@@ -110,7 +112,7 @@ async function run(opts: RunOptions): Promise<{
   }
   const args = opts.args ?? {};
   const action: ResolverData<TenancyScopingContext> = {
-    root: {},
+    root: opts.root ?? {},
     args,
     context,
     info: opts.info ?? makeInfo(opts.parentTypeName ?? 'Query', opts.fieldName),
@@ -498,8 +500,10 @@ describe('tenancy-scoping middleware — office entities (AG-10, AG-29)', () => 
   const inv2 = { id: 'inv-2', officeOrganizationId: OFFICE, organizationId: OFFICE };
   const relationInfo = (many: boolean): GraphQLResolveInfo => {
     const investor = new GraphQLObjectType({ name: 'Investor', fields: { id: { type: GraphQLString } } });
+    // A parent the tenant-row gate does not hold (`User.investorProfiles`), so
+    // only the investor rule decides; the gate has its own tests below.
     return {
-      parentType: { name: 'Organization' },
+      parentType: { name: 'User' },
       fieldName: 'investors',
       returnType: many ? new GraphQLList(investor) : investor,
     } as unknown as GraphQLResolveInfo;
@@ -615,5 +619,63 @@ describe('tenancy-scoping middleware — office entities (AG-10, AG-29)', () => 
     }
     const service = await run({ mode: 'off', principal: SERVER_PRINCIPAL, fieldName: 'organizations', info, args: { where } });
     expect(service.nextCalls).toBe(1);
+  });
+});
+
+describe('tenancy-scoping middleware — below a tenant row the reader is not a member of', () => {
+  const orgInfo = (fieldName: string, returnType: GraphQLOutputType): GraphQLResolveInfo =>
+    ({ parentType: { name: 'Organization' }, fieldName, returnType }) as unknown as GraphQLResolveInfo;
+  const row = new GraphQLObjectType({ name: 'OrgMembership', fields: { id: { type: GraphQLString } } });
+  const fundType = new GraphQLObjectType({ name: 'Fund', fields: { id: { type: GraphQLString } } });
+  const outsider: Entitlement = { userId: 'u', orgIds: [], fundIds: ['fund-9'] };
+
+  it('withholds a relation list in enforce without calling the resolver, and serves it in shadow and off', async () => {
+    const enforce = await run({
+      mode: 'enforce',
+      fieldName: 'members',
+      info: orgInfo('members', new GraphQLList(row)),
+      root: { id: ORG_B },
+      entitlement: outsider,
+      resolved: [{ id: 'm1' }],
+    });
+    expect(enforce.error).toBeUndefined();
+    expect(enforce.result).toEqual([]);
+    expect(enforce.nextCalls).toBe(0);
+    for (const mode of ['shadow', 'off'] as const) {
+      const served = await run({
+        mode,
+        fieldName: 'members',
+        info: orgInfo('members', new GraphQLList(row)),
+        root: { id: ORG_B },
+        entitlement: outsider,
+        resolved: [{ id: 'm1' }],
+      });
+      expect(served.result, mode).toEqual([{ id: 'm1' }]);
+    }
+  });
+
+  it("holds an outside organisation's funds to the fund root scope, and leaves a member's untouched", async () => {
+    const args: Record<string, unknown> = {};
+    const scoped = await run({
+      mode: 'enforce',
+      fieldName: 'funds',
+      info: orgInfo('funds', new GraphQLList(fundType)),
+      root: { id: ORG_B },
+      entitlement: outsider,
+      prisma: { roleAssignment: { findMany: async () => [] } },
+      args,
+    });
+    expect(scoped.nextCalls).toBe(1);
+    expect(args.where).toEqual({ AND: [{ OR: [{ organizationId: { in: [] } }, { id: { in: ['fund-9'] } }] }] });
+    const memberArgs: Record<string, unknown> = {};
+    await run({
+      mode: 'enforce',
+      fieldName: 'funds',
+      info: orgInfo('funds', new GraphQLList(fundType)),
+      root: { id: ORG_B },
+      entitlement: { userId: 'u', orgIds: [ORG_B], fundIds: [] },
+      args: memberArgs,
+    });
+    expect(memberArgs.where).toBeUndefined();
   });
 });

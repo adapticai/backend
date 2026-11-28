@@ -491,6 +491,26 @@ async function main(): Promise<void> {
         org: manager.id,
       });
     }
+    // What a reader follows from an organisation or fund row they are not a
+    // member of: the role holder's organisation, the assignee's fund's.
+    const DEEP_ORG = `query ($org: String!) {
+      organizations(where: { id: { equals: $org } }) {
+        id members { userId role } investors { id name } _count { investors members }
+        funds(orderBy: [{ name: asc }]) { id assignments { userId } holdings { investorId } _count { holdings } manager { id } }
+      }
+    }`;
+    const DEEP_FUND = `query ($fund: String!) {
+      funds(where: { id: { equals: $fund } }) {
+        id assignments { userId }
+        organization { id members { userId } investors { id } funds(orderBy: [{ name: asc }]) { id } _count { members } }
+      }
+    }`;
+    for (const who of ['ova', 'owen'] as const) {
+      steps[`deepOrg.${who}`] = await run(schema, prisma, P[who], DEEP_ORG, { org: manager.id });
+    }
+    for (const who of ['asa', 'owen'] as const) {
+      steps[`deepFund.${who}`] = await run(schema, prisma, P[who], DEEP_FUND, { fund: fund.id });
+    }
     steps['orgWrite.ova'] = await run(
       schema,
       prisma,
@@ -506,6 +526,9 @@ async function main(): Promise<void> {
       { fund: fund.id }
     );
     delete process.env.TENANCY_SCOPING_MODE;
+    // Shadow (the default) serves what it served before: it only logs.
+    steps['deepOrg.ova.shadow'] = await run(schema, prisma, P.ova, DEEP_ORG, { org: manager.id });
+    steps['deepFund.asa.shadow'] = await run(schema, prisma, P.asa, DEEP_FUND, { fund: fund.id });
     facts.afterOvaWrites = {
       organization: (
         await prisma.organization.findUniqueOrThrow({
