@@ -11,6 +11,7 @@ import { logger } from './utils/logger';
 
   const selectionSet = `
     
+  id
   fundId
   state
   byUserId
@@ -378,9 +379,13 @@ import { logger } from './utils/logger';
 
         const variables = {
           where: {
-                },
+            id: props.id !== undefined ? props.id : undefined,
+      },
           data: {
-      state: props.state !== undefined ? {
+      id: props.id !== undefined ? {
+            set: props.id 
+           } : undefined,
+  state: props.state !== undefined ? {
             set: props.state 
            } : undefined,
   byUserId: props.byUserId !== undefined ? {
@@ -551,7 +556,8 @@ import { logger } from './utils/logger';
 
         const variables = {
           where: {
-            fundId: props.fundId !== undefined ? props.fundId : undefined,
+            id: props.id !== undefined ? props.id : undefined,
+  fundId: props.fundId !== undefined ? props.fundId : undefined,
   byUserId: props.byUserId !== undefined ? {
     equals: props.byUserId 
   } : undefined,
@@ -733,10 +739,14 @@ import { logger } from './utils/logger';
 
         const variables = props.map(prop => ({
           where: {
-            
+              id: prop.id !== undefined ? prop.id : undefined,
+
           },
           data: {
-              state: prop.state !== undefined ? {
+              id: prop.id !== undefined ? {
+            set: prop.id 
+           } : undefined,
+  state: prop.state !== undefined ? {
             set: prop.state 
            } : undefined,
   byUserId: prop.byUserId !== undefined ? {
@@ -1061,7 +1071,8 @@ import { logger } from './utils/logger';
 
         const variables = {
           where: whereInput ? whereInput : {
-            fundId: props.fundId !== undefined ? props.fundId : undefined,
+            id: props.id !== undefined ? props.id : undefined,
+  fundId: props.fundId !== undefined ? props.fundId : undefined,
   byUserId: props.byUserId !== undefined ? {
     equals: props.byUserId 
   } : undefined,
@@ -1304,7 +1315,10 @@ import { logger } from './utils/logger';
 
         const variables = {
           where: whereInput ? whereInput : {
-      fundId: props.fundId !== undefined ? {
+      id: props.id !== undefined ? {
+    equals: props.id 
+  } : undefined,
+  fundId: props.fundId !== undefined ? {
     equals: props.fundId 
   } : undefined,
   byUserId: props.byUserId !== undefined ? {

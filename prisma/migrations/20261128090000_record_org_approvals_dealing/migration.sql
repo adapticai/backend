@@ -74,6 +74,7 @@ CREATE TABLE "approval_decisions" (
 
 -- CreateTable
 CREATE TABLE "fund_dealing_states" (
+    "id" UUID NOT NULL,
     "fundId" UUID NOT NULL,
     "state" "FundDealingStatus" NOT NULL,
     "byUserId" UUID NOT NULL,
@@ -82,7 +83,7 @@ CREATE TABLE "fund_dealing_states" (
     "secondApproverId" UUID,
     "updatedAt" TIMESTAMP(3) NOT NULL,
 
-    CONSTRAINT "fund_dealing_states_pkey" PRIMARY KEY ("fundId")
+    CONSTRAINT "fund_dealing_states_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
@@ -113,6 +114,9 @@ CREATE INDEX "approval_decisions_approvalId_at_idx" ON "approval_decisions"("app
 
 -- CreateIndex
 CREATE UNIQUE INDEX "approval_decisions_approvalId_userId_key" ON "approval_decisions"("approvalId", "userId");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "fund_dealing_states_fundId_key" ON "fund_dealing_states"("fundId");
 
 -- CreateIndex
 CREATE INDEX "holder_freezes_fundId_releasedAt_idx" ON "holder_freezes"("fundId", "releasedAt");

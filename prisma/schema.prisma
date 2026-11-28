@@ -8752,8 +8752,11 @@ enum FundDealingStatus {
 // The dealing state of one fund, as last set by the four-eyes routes (MO-402,
 // MO-407). Read by the fund organisation's members; written by the service.
 model FundDealingState {
+  /// Unique identifier for the row. TYPESTRING.SKIP=true
+  id String @id @default(uuid()) @db.Uuid
+
   /// The fund. One row per fund. TYPESTRING.SKIP=true
-  fundId String @id @db.Uuid
+  fundId String @unique @db.Uuid
 
   /// Relation to the fund. TYPESTRING.SKIP=true GQL.INCLUDE=['id','name','slug','organizationId']
   fund Fund @relation(fields: [fundId], references: [id], onDelete: Cascade)
