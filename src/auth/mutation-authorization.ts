@@ -421,6 +421,7 @@ export type MutationAuthReason =
   | 'audit_actor_mismatch'
   | 'ledger_fund_reserved'
   | 'audit_workspace_reserved'
+  | 'audit_tenancy_reserved'
   | 'organization_kind_reserved'
   | 'config_key_not_user_scoped'
   | 'nested_write_not_user_writable'
@@ -466,6 +467,7 @@ export interface MutationFacts {
     | 'audit_actor_mismatch'
     | 'ledger_fund_reserved'
     | 'audit_workspace_reserved'
+    | 'audit_tenancy_reserved'
     | 'organization_kind_reserved'
     | 'config_key_not_user_scoped'
     | null;

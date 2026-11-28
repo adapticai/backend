@@ -6,7 +6,9 @@
  * append-only audit trail. Each audit log entry includes: user ID (from JWT
  * context), timestamp, operation type, model name, record ID, and changed
  * fields. The changed fields are the executed field's own arguments, each
- * under its schema path, with stored-credential values redacted.
+ * under its schema path, with stored-credential values redacted. The entry's
+ * organisation and investor are read from the mutated record
+ * (`./audit-record-tenancy.ts`), and stay null where it does not name them.
  *
  * This middleware is implemented as an Apollo Server plugin that intercepts
  * mutation operations and logs them to the AuditLog table.
@@ -28,6 +30,7 @@ import {
   type SelectionSetNode,
 } from 'graphql';
 import { redactCredentials } from '../auth/credential-redaction';
+import { resolveAuditTenancy } from './audit-record-tenancy';
 import { classifyMutationField, type MutationAction } from '../auth/mutation-authorization';
 import type { BackendPrincipal } from '../auth/token-verifier';
 import { logger } from '../utils/logger';
@@ -337,6 +340,34 @@ function fragmentsOf(document: DocumentNode): Map<string, FragmentDefinitionNode
 }
 
 /**
+ * The columns of a mutation's result row that the operation selected under
+ * their own names. A key the operation aliased (`id: parentInvestorId`) or
+ * that names another column is dropped: the audit row must never take a
+ * caller-chosen key for the record's id or organisation.
+ *
+ * @param row - The field's result value.
+ * @param field - The executed mutation field.
+ * @param fragments - The document's fragment definitions.
+ * @param variables - The effective variable values.
+ * @returns The trusted columns, or `null` when the result is not one row.
+ */
+function ownColumns(
+  row: unknown,
+  field: FieldNode,
+  fragments: ReadonlyMap<string, FragmentDefinitionNode>,
+  variables: Record<string, unknown>
+): Record<string, unknown> | null {
+  if (row === null || typeof row !== 'object' || Array.isArray(row) || !field.selectionSet) return null;
+  const selected = collectRootFields(field.selectionSet, fragments, variables);
+  const values = row as Record<string, unknown>;
+  const own: Record<string, unknown> = {};
+  for (const [key, node] of selected) {
+    if (node.name.value === key && key in values) own[key] = values[key];
+  }
+  return own;
+}
+
+/**
  * The acting principal as recorded on an audit row. `userId` holds only a
  * UUID subject, so a service or anonymous write needs its identity here or
  * the row cannot say who made it.
@@ -394,9 +425,10 @@ export function createAuditLogPlugin(): ApolloServerPlugin<AuditContext> {
             operation,
             request.variables as Record<string, unknown> | null | undefined
           );
+          const fragments = fragmentsOf(document);
           const rootFields = collectRootFields(
             operation.selectionSet,
-            fragmentsOf(document),
+            fragments,
             variables
           );
 
@@ -413,16 +445,19 @@ export function createAuditLogPlugin(): ApolloServerPlugin<AuditContext> {
               resolveFieldArguments(field, variables)
             );
 
-            // Extract record ID from response data
+            // The record id and columns from the response, read only under
+            // their own names: a response key is the caller's to choose
+            // (`{ id: parentInvestorId }`), so an aliased value would let the
+            // caller name the entry's record or organisation.
             let recordId = 'unknown';
+            let result: Record<string, unknown> | null = null;
             if (
               response.body.kind === 'single' &&
               response.body.singleResult.data
             ) {
-              recordId = extractRecordId(
-                response.body.singleResult.data as Record<string, unknown>,
-                responseKey
-              );
+              const data = response.body.singleResult.data as Record<string, unknown>;
+              result = ownColumns(data[responseKey], field, fragments, variables);
+              recordId = extractRecordId(result === null ? null : { [responseKey]: result }, responseKey);
             }
 
             // Extract IP address from request context
@@ -441,9 +476,19 @@ export function createAuditLogPlugin(): ApolloServerPlugin<AuditContext> {
                     data: Record<string, unknown>;
                   }) => Promise<unknown>;
                 };
+                // The entry's organisation and investor, from the record it
+                // names; what cannot be read stays null (never a guess).
+                const tenancy = await resolveAuditTenancy(prisma, {
+                  modelName: auditData.modelName,
+                  recordId,
+                  deleted: auditData.operationType === 'DELETE',
+                  result,
+                });
                 await auditLogDelegate.create({
                   data: {
                     userId,
+                    organizationId: tenancy.organizationId,
+                    investorId: tenancy.investorId,
                     operationType: auditData.operationType,
                     modelName: auditData.modelName,
                     recordId,
@@ -484,5 +529,6 @@ export {
   operationVariables,
   resolveFieldArguments,
   collectRootFields,
+  ownColumns,
   principalMetadata,
 };

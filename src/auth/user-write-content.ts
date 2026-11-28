@@ -21,7 +21,12 @@
  *   be served as a ledger entry of a fund the user may not even belong to, so
  *   a user may not set it at all (`ledger_fund_reserved`). A user may not tag
  *   their entry for every workspace (`audit_workspace_reserved`, see
- *   {@link USER_RESERVED_AUDIT_WORKSPACES}).
+ *   {@link USER_RESERVED_AUDIT_WORKSPACES}). `organizationId` and
+ *   `investorId` place a row in an organisation's (or an office's) Record
+ *   and in an entity's history; the audit writer sets them from the mutated
+ *   record, so a user-authored row setting either would be served as an
+ *   entry of an organisation or entity the user may not belong to
+ *   (`audit_tenancy_reserved`).
  * - **Organization.** `kind` decides whether the organization is a manager
  *   or an allocator office, and with it which workspace every member is
  *   given. Being inside the tenant (the `tenant_scoped` rule) is not
@@ -79,6 +84,7 @@ export type ContentRefusal = Extract<
   | 'audit_actor_mismatch'
   | 'ledger_fund_reserved'
   | 'audit_workspace_reserved'
+  | 'audit_tenancy_reserved'
   | 'organization_kind_reserved'
   | 'config_key_not_user_scoped'
 >;
@@ -91,6 +97,7 @@ export type ContentRefusal = Extract<
 export const ALWAYS_ENFORCED_CONTENT_REFUSALS: ReadonlySet<ContentRefusal> = new Set<ContentRefusal>([
   'ledger_fund_reserved',
   'audit_workspace_reserved',
+  'audit_tenancy_reserved',
   'organization_kind_reserved',
 ]);
 
@@ -119,6 +126,8 @@ function auditLogRefusal(args: Record<string, unknown>, callerId: string): Conte
     return 'audit_actor_mismatch';
   }
   if (data.fundId !== undefined && data.fundId !== null) return 'ledger_fund_reserved';
+  if (data.organizationId !== undefined && data.organizationId !== null) return 'audit_tenancy_reserved';
+  if (data.investorId !== undefined && data.investorId !== null) return 'audit_tenancy_reserved';
   const workspace = data.workspace;
   if (typeof workspace === 'string' && USER_RESERVED_AUDIT_WORKSPACES.has(workspace)) return 'audit_workspace_reserved';
   return null;
