@@ -5273,12 +5273,20 @@ model AuditLog {
   /// The Manager OS workspace this entry belongs to. Null means untagged: the platform seals an untagged entry for every viewer without Strategy access, so a missing tag never opens an entry.
   workspace AuditWorkspace?
 
+  /// The organisation this entry belongs to: the mutated record's own organisation (or its owning office), else its fund's organisation, else its investor's. Set by the audit writer from the record, never from the caller. Null where the writer cannot know it (rows written before the column, a multi-row write, a deleted row whose result names none, a model that belongs to no organisation): an unknown organisation is never guessed. Like `fundId`, it carries no foreign key: an audit record outlives the row it names.
+  organizationId String? @db.Uuid
+
+  /// The investor (entity) this entry concerns: the mutated `Investor`, or the investor the mutated record names. Null when it concerns none, or the writer cannot know it. No foreign key, like `fundId`.
+  investorId String? @db.Uuid
+
   @@index([timestamp])
   @@index([userId, timestamp])
   @@index([modelName, timestamp])
   @@index([recordId])
   @@index([operationType, timestamp])
   @@index([fundId, ledgerSeq])
+  @@index([organizationId, ledgerSeq])
+  @@index([investorId, ledgerSeq])
   @@map(name: "audit_logs")
 }
 
@@ -6232,6 +6240,10 @@ model Organization {
   /// @TypeGraphQL.omit(output: true, input: true)
   roleAssignments RoleAssignment[]
 
+  /// Approvals requested in this organisation. TYPESTRING.SKIP=true GQL.SKIP=true Read through the root adaptic.<model>.* resolvers, which scope rows to the caller's organizations; the back-relation is on neither the GraphQL output nor any input, so it can neither be read nor written around that scope.
+  /// @TypeGraphQL.omit(output: true, input: true)
+  approvals Approval[]
+
   /// Timestamp when the organization was created. TYPESTRING.SKIP=true
   createdAt DateTime @default(now())
 
@@ -6518,6 +6530,14 @@ model Fund {
   /// Strategies authored in this fund. TYPESTRING.SKIP=true GQL.SKIP=true Read through the root adaptic.strategy.* resolvers, which scope an authored strategy to the members of its fund. Omitted from every GraphQL type and input: a nested write through a fund must not create or re-home a strategy.
   /// @TypeGraphQL.omit(output: true, input: true)
   strategies Strategy[]
+
+  /// The fund's dealing state; absent (unmeasured, never NORMAL) until the service sets one. TYPESTRING.SKIP=true GQL.SKIP=true Read through the root adaptic.<model>.* resolvers, which scope rows to the caller's organizations; the back-relation is on neither the GraphQL output nor any input, so it can neither be read nor written around that scope.
+  /// @TypeGraphQL.omit(output: true, input: true)
+  dealingState FundDealingState?
+
+  /// Holder freezes in this fund. TYPESTRING.SKIP=true GQL.SKIP=true Read through the root adaptic.<model>.* resolvers, which scope rows to the caller's organizations; the back-relation is on neither the GraphQL output nor any input, so it can neither be read nor written around that scope.
+  /// @TypeGraphQL.omit(output: true, input: true)
+  holderFreezes HolderFreeze[]
 
   /// Timestamp when the fund was created. TYPESTRING.SKIP=true
   createdAt DateTime @default(now())
@@ -7123,6 +7143,10 @@ model Investor {
 
   /// Tax documents for this investor. TYPESTRING.SKIP=true GQL.SKIP=true
   taxDocuments TaxDocument[]
+
+  /// Dealing freezes on this holder. TYPESTRING.SKIP=true GQL.SKIP=true Read through the root adaptic.<model>.* resolvers, which scope rows to the caller's organizations; the back-relation is on neither the GraphQL output nor any input, so it can neither be read nor written around that scope.
+  /// @TypeGraphQL.omit(output: true, input: true)
+  holderFreezes HolderFreeze[]
 
   /// Timestamp when the investor was created. TYPESTRING.SKIP=true
   createdAt DateTime @default(now())
@@ -8544,4 +8568,253 @@ model DeskDecision {
   @@index([fundId, status, dueAt])
   @@index([accountId])
   @@map(name: "desk_decisions")
+}
+
+/// ### Approvals (GAP-MO-DEC-01, AG-17)
+
+// The workspace an approval belongs to. STRATEGY, FUND and ORGANISATION are a
+// manager organisation's; ALLOCATOR is an allocator office's. New members are
+// appended, never renamed.
+enum ApprovalWorkspace {
+  /// The strategy (trading) side of a manager's wall.
+  STRATEGY
+
+  /// The fund (operations, investors, compliance) side of a manager's wall.
+  FUND
+
+  /// The organisation itself (membership, settings, access).
+  ORGANISATION
+
+  /// An allocator office's own requests (a commitment, a redemption, a transfer).
+  ALLOCATOR
+}
+
+// Where an approval stands. A PENDING approval takes decisions; every other
+// state is final and takes none. New members are appended, never renamed.
+enum ApprovalState {
+  /// Waiting on its steps.
+  PENDING
+
+  /// Every step was approved, or the deadline applied an approve default.
+  APPROVED
+
+  /// A step was refused, or the deadline applied a refuse default.
+  REFUSED
+
+  /// The deadline passed with no default to apply.
+  EXPIRED
+}
+
+// One decision's verdict, and an approval's default on its deadline.
+enum ApprovalVerdict {
+  APPROVE
+  REFUSE
+}
+
+// Who made a decision: a person, or the server applying the default on deadline.
+enum ApprovalDecisionSource {
+  PERSON
+  DEADLINE
+}
+
+// One request for a human decision, in a manager organisation or an allocator
+// office: one queue across Strategy, Fund and Organisation (GAP-MO-DEC-01) and
+// the office's approvals (AG-17). Its decisions are ApprovalDecision rows. The
+// write-path invariants hold in the database for every writer: the requester
+// never decides, one decision per person, and a decided or expired approval
+// takes no further decision and never reopens.
+model Approval {
+  /// Unique identifier for the approval. TYPESTRING.SKIP=true
+  id String @id @default(uuid()) @db.Uuid
+
+  /// The manager organisation or allocator office the approval belongs to. TYPESTRING.SKIP=true
+  organizationId String @db.Uuid
+
+  /// Relation to the organisation. TYPESTRING.SKIP=true GQL.INCLUDE=['id','name','slug','kind']
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  /// The workspace the approval belongs to; readers see an approval only in a workspace they hold.
+  workspace ApprovalWorkspace
+
+  /// What is being approved (a go-live, a limit change, a commitment), as the requesting surface names it.
+  kind String @db.VarChar(100)
+
+  /// The type of the record the approval decides about (`Strategy`, `Mandate`, `Holding`, ...).
+  objectType String @db.VarChar(100)
+
+  /// The id of the record the approval decides about.
+  objectId String @db.VarChar(255)
+
+  /// The entity (Investor) the approval concerns, when it concerns one. An office member reads it only within their entity scope. TYPESTRING.SKIP=true
+  investorId String? @db.Uuid
+
+  /// The amount at stake, when the approval moves money. Null when it moves none.
+  amount Decimal? @db.Decimal(30, 10)
+
+  /// ISO 4217 currency of `amount`; set exactly when `amount` is (a check constraint holds it).
+  currency String? @db.VarChar(3)
+
+  /// The user who requested the approval. They never decide it. No foreign key: the request outlives that user's row. TYPESTRING.SKIP=true
+  requesterId String @db.Uuid
+
+  /// Why the requester asks.
+  reason String
+
+  /// What happens when it is approved.
+  consequence String
+
+  /// The case against approving, when the requester or a reviewer recorded one.
+  caseAgainst String?
+
+  /// Ordered steps, each satisfied by one distinct approver: `[{ "roles": ["portfolio_manager", "second_approver"] }]`.
+  need Json
+
+  /// Users named to decide, when the request names any (an office's assigned approvers). Empty means the steps' roles decide. TYPESTRING.SKIP=true
+  assignedToIds String[] @default([]) @db.Uuid
+
+  /// Whether each approver needs a fresh step-up to decide.
+  keyed Boolean @default(false)
+
+  /// Where the approval stands.
+  state ApprovalState @default(PENDING)
+
+  /// When the approval's deadline passes. Null for none.
+  deadlineAt DateTime?
+
+  /// What the server applies when the deadline passes with the approval pending. Null lets it expire.
+  defaultOnDeadline ApprovalVerdict?
+
+  /// When the approval left PENDING. Null while pending.
+  decidedAt DateTime?
+
+  /// The decisions recorded on this approval, oldest first. Written only through the decision root, never nested in an approval write. TYPESTRING.SKIP=true
+  /// @TypeGraphQL.omit(input: true)
+  decisions ApprovalDecision[]
+
+  /// Timestamp when the approval was created. TYPESTRING.SKIP=true
+  createdAt DateTime @default(now())
+
+  /// Timestamp when the approval was last updated. TYPESTRING.SKIP=true
+  updatedAt DateTime @updatedAt
+
+  @@index([organizationId, state, workspace])
+  @@index([investorId])
+  @@index([requesterId])
+  @@map(name: "approvals")
+}
+
+// One person's decision on an approval, or the server's default on deadline.
+model ApprovalDecision {
+  /// Unique identifier for the decision. TYPESTRING.SKIP=true
+  id String @id @default(uuid()) @db.Uuid
+
+  /// The approval decided. TYPESTRING.SKIP=true
+  approvalId String @db.Uuid
+
+  /// Relation to the approval. TYPESTRING.SKIP=true GQL.SKIP=true
+  approval Approval @relation(fields: [approvalId], references: [id], onDelete: Cascade)
+
+  /// The user who decided; null exactly for a DEADLINE decision. No foreign key: the decision outlives that user's row. TYPESTRING.SKIP=true
+  userId String? @db.Uuid
+
+  /// The verdict.
+  verdict ApprovalVerdict
+
+  /// The reason given with the verdict (empty when none was asked for).
+  reason String
+
+  /// A person, or the deadline default.
+  source ApprovalDecisionSource
+
+  /// When the decision was recorded.
+  at DateTime @default(now())
+
+  @@unique([approvalId, userId])
+  @@index([approvalId, at])
+  @@map(name: "approval_decisions")
+}
+
+/// ### Dealing state (GAP-MO-FND-03)
+
+// A fund's dealing state. A fund with no FundDealingState row is unmeasured,
+// never NORMAL. New members are appended, never renamed.
+enum FundDealingStatus {
+  /// Dealing runs.
+  NORMAL
+
+  /// Dealing is halted: no subscription, redemption or transfer is dealt.
+  HALTED
+
+  /// The NAV is held: dealing waits on a struck NAV.
+  NAV_HELD
+}
+
+// The dealing state of one fund, as last set by the four-eyes routes (MO-402,
+// MO-407). Read by the fund organisation's members; written by the service.
+model FundDealingState {
+  /// The fund. One row per fund. TYPESTRING.SKIP=true
+  fundId String @id @db.Uuid
+
+  /// Relation to the fund. TYPESTRING.SKIP=true GQL.INCLUDE=['id','name','slug','organizationId']
+  fund Fund @relation(fields: [fundId], references: [id], onDelete: Cascade)
+
+  /// The fund's dealing state.
+  state FundDealingStatus
+
+  /// The user who set the state. No foreign key: the record outlives that user's row. TYPESTRING.SKIP=true
+  byUserId String @db.Uuid
+
+  /// When the state was set.
+  at DateTime
+
+  /// Why the state was set.
+  reason String
+
+  /// The second approver of the four-eyes pair; null when the state needed none. TYPESTRING.SKIP=true
+  secondApproverId String? @db.Uuid
+
+  /// Timestamp when the row was last updated. TYPESTRING.SKIP=true
+  updatedAt DateTime @updatedAt
+
+  @@map(name: "fund_dealing_states")
+}
+
+// A freeze on one holder's dealing in one fund. Active while releasedAt is
+// null; at most one active freeze per holder and fund. Read by the fund
+// organisation's members; written by the service.
+model HolderFreeze {
+  /// Unique identifier for the freeze. TYPESTRING.SKIP=true
+  id String @id @default(uuid()) @db.Uuid
+
+  /// The frozen holder. TYPESTRING.SKIP=true
+  investorId String @db.Uuid
+
+  /// Relation to the holder. TYPESTRING.SKIP=true GQL.SKIP=true Read the holder by investorId through the investor reads, which hold an office's entities to the reader's entity scope; the relation is not on the GraphQL output.
+  /// @TypeGraphQL.omit(output: true)
+  investor Investor @relation(fields: [investorId], references: [id], onDelete: Cascade)
+
+  /// The fund the holder is frozen in. TYPESTRING.SKIP=true
+  fundId String @db.Uuid
+
+  /// Relation to the fund. TYPESTRING.SKIP=true GQL.INCLUDE=['id','name','slug','organizationId']
+  fund Fund @relation(fields: [fundId], references: [id], onDelete: Cascade)
+
+  /// The user who froze the holder. No foreign key: the record outlives that user's row. TYPESTRING.SKIP=true
+  byUserId String @db.Uuid
+
+  /// Why the holder was frozen.
+  reason String
+
+  /// When the freeze took effect.
+  at DateTime
+
+  /// When the freeze was released. Null while active.
+  releasedAt DateTime?
+
+  /// The second approver of the four-eyes pair; null when the freeze needed none. TYPESTRING.SKIP=true
+  secondApproverId String? @db.Uuid
+
+  @@index([fundId, releasedAt])
+  @@index([investorId])
+  @@map(name: "holder_freezes")
 }

@@ -47,6 +47,8 @@ import { Allocation } from './Allocation';
 import { AlpacaAccount } from './AlpacaAccount';
 import { AnalyticsConfiguration } from './AnalyticsConfiguration';
 import { AnalyticsSnapshot } from './AnalyticsSnapshot';
+import { Approval } from './Approval';
+import { ApprovalDecision } from './ApprovalDecision';
 import { Asset } from './Asset';
 import { AuditLog } from './AuditLog';
 import { AuditorGrant } from './AuditorGrant';
@@ -70,6 +72,8 @@ import { FeatureImportanceAnalysis } from './FeatureImportanceAnalysis';
 import { Follow } from './Follow';
 import { Fund } from './Fund';
 import { FundAssignment } from './FundAssignment';
+import { FundDealingState } from './FundDealingState';
+import { HolderFreeze } from './HolderFreeze';
 import { Holding } from './Holding';
 import { InstitutionalFlowSignal } from './InstitutionalFlowSignal';
 import { InstitutionalHolding } from './InstitutionalHolding';
@@ -146,6 +150,8 @@ const adaptic = {
   alpacaAccount: AlpacaAccount,
   analyticsConfiguration: AnalyticsConfiguration,
   analyticsSnapshot: AnalyticsSnapshot,
+  approval: Approval,
+  approvalDecision: ApprovalDecision,
   asset: Asset,
   auditLog: AuditLog,
   auditorGrant: AuditorGrant,
@@ -169,6 +175,8 @@ const adaptic = {
   follow: Follow,
   fund: Fund,
   fundAssignment: FundAssignment,
+  fundDealingState: FundDealingState,
+  holderFreeze: HolderFreeze,
   holding: Holding,
   institutionalFlowSignal: InstitutionalFlowSignal,
   institutionalHolding: InstitutionalHolding,

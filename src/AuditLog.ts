@@ -24,6 +24,8 @@ import { logger } from './utils/logger';
   fundId
   ledgerSeq
   workspace
+  organizationId
+  investorId
 
   `;
 
@@ -82,6 +84,8 @@ import { logger } from './utils/logger';
   metadata: props.metadata !== undefined ? props.metadata : undefined,
   fundId: props.fundId !== undefined ? props.fundId : undefined,
   workspace: props.workspace !== undefined ? props.workspace : undefined,
+  organizationId: props.organizationId !== undefined ? props.organizationId : undefined,
+  investorId: props.investorId !== undefined ? props.investorId : undefined,
 
             },
           };
@@ -246,6 +250,8 @@ import { logger } from './utils/logger';
   metadata: prop.metadata !== undefined ? prop.metadata : undefined,
   fundId: prop.fundId !== undefined ? prop.fundId : undefined,
   workspace: prop.workspace !== undefined ? prop.workspace : undefined,
+  organizationId: prop.organizationId !== undefined ? prop.organizationId : undefined,
+  investorId: prop.investorId !== undefined ? prop.investorId : undefined,
       })),
           ...(options?.skipDuplicates ? { skipDuplicates: true } : {}),
         };
@@ -429,6 +435,12 @@ import { logger } from './utils/logger';
   workspace: props.workspace !== undefined ? {
             set: props.workspace 
            } : undefined,
+  organizationId: props.organizationId !== undefined ? {
+            set: props.organizationId 
+           } : undefined,
+  investorId: props.investorId !== undefined ? {
+            set: props.investorId 
+           } : undefined,
       },
         };
 
@@ -598,6 +610,8 @@ import { logger } from './utils/logger';
   metadata: props.metadata !== undefined ? props.metadata : undefined,
   fundId: props.fundId !== undefined ? props.fundId : undefined,
   workspace: props.workspace !== undefined ? props.workspace : undefined,
+  organizationId: props.organizationId !== undefined ? props.organizationId : undefined,
+  investorId: props.investorId !== undefined ? props.investorId : undefined,
       },
           update: {
       timestamp: props.timestamp !== undefined ? {
@@ -628,6 +642,12 @@ import { logger } from './utils/logger';
            } : undefined,
   workspace: props.workspace !== undefined ? {
             set: props.workspace 
+           } : undefined,
+  organizationId: props.organizationId !== undefined ? {
+            set: props.organizationId 
+           } : undefined,
+  investorId: props.investorId !== undefined ? {
+            set: props.investorId 
            } : undefined,
       },
         };
@@ -816,6 +836,12 @@ import { logger } from './utils/logger';
            } : undefined,
   workspace: prop.workspace !== undefined ? {
             set: prop.workspace 
+           } : undefined,
+  organizationId: prop.organizationId !== undefined ? {
+            set: prop.organizationId 
+           } : undefined,
+  investorId: prop.investorId !== undefined ? {
+            set: prop.investorId 
            } : undefined,
 
           },
