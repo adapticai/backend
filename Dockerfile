@@ -35,17 +35,20 @@ RUN apt-get update \
   && npm install --no-audit --no-fund --include=dev
 
 FROM node:${NODE_VERSION}-bookworm-slim AS builder
-# `npm run build` type-checks the whole generated surface in one `tsc` pass —
-# every Prisma model, its TypeGraphQL resolvers, and the generated selection
-# sets and CRUD functions. That working set grows with the schema, so the heap
-# ceiling is a function of model count, not of this Dockerfile. At 6144 MB
-# `tsc` aborts with SIGABRT (exit 134, "Ineffective mark-compacts near heap
-# limit"), which surfaces as an opaque Cloud Build step failure rather than a
-# type error. Measured: 6144 aborts, 8192 completes; 12288 is that plus
-# headroom for the next models added. Keep this at least a few GB below the
-# build machine's RAM (cloudbuild.yaml `machineType`) so V8 hits its own limit
-# and reports a heap error, instead of the kernel OOM-killing the container and
-# reporting exit 137 with no diagnosis at all.
+# `npm run build` compiles the package as a chain of `tsc` projects, one
+# process each (scripts/tsc-projects/tsc-projects.mjs): the generated TypeGraphQL tree,
+# the per-model CRUD files in shards, then everything else against their
+# declarations. A single `tsc` over the whole program held every file's syntax
+# tree and checker state at once and grew with the model count until it sat at
+# its heap ceiling; split, a process holds one project plus declarations, so
+# the peak is the largest project's. If that heap is exceeded anyway, `tsc`
+# aborts with SIGABRT (exit 134, "Ineffective mark-compacts near heap limit"),
+# which surfaces as an opaque build step failure rather than a type error.
+# 12288 MB is the one heap for every build path (package.json, CI, publish,
+# this image). Keep it a few GB below the build machine's RAM
+# (cloudbuild.yaml `machineType`) so V8 hits its own limit and reports a heap
+# error, instead of the kernel OOM-killing the container and reporting exit
+# 137 with no diagnosis at all.
 ENV HUSKY=0 \
     SKIP_PRISMA_VERSION_CHECK=true \
     NODE_OPTIONS=--max-old-space-size=12288

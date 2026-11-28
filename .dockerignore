@@ -17,6 +17,7 @@ dist
 src/generated
 coverage
 .tsbuildinfo
+.tsbuild
 
 # Editor + OS noise
 .vscode

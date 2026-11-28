@@ -23,6 +23,8 @@ yarn-error.log*
 
 # TypeScript cache
 *.tsbuildinfo
+# Per-project tsc configs and build info (scripts/tsc-projects/tsc-projects.mjs)
+.tsbuild/
 
 # Prisma files
 # prisma/migrations/

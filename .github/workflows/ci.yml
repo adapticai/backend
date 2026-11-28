@@ -68,12 +68,12 @@ jobs:
       - run: npm run lint
         env:
           NODE_OPTIONS: --max-old-space-size=12288
-      # Type-checking the full surface incl. ~1.3M generated lines exceeds
-      # the runner's default Node heap (observed OOM at exit 134). 6144 MB was
-      # not enough either — it only looked sufficient while the lint step above
-      # aborted first and this one never ran. Matched to the build job, which
-      # walks the same surface and has held at this allowance.
-      - run: npx tsc --noEmit
+      # Type-checks the full surface (incl. the generated CRUD and the
+      # TypeGraphQL tree) as the build compiles it: a chain of tsc projects,
+      # one process each (scripts/tsc-projects/tsc-projects.mjs), so the peak is the
+      # largest project's rather than the whole program's. Output goes to
+      # .tsbuild/typecheck-out, never dist. One heap for every build path.
+      - run: npm run typecheck
         env:
           NODE_OPTIONS: --max-old-space-size=12288
 
