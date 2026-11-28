@@ -218,7 +218,8 @@ async function relationOfficeScope(
   operation: string
 ): Promise<OfficeScope | null> {
   const principal = context.principal;
-  if (!principal) return null;
+  // No identity (or one carrying no user): only the rows no office owns.
+  if (!principal || principal.kind === 'server') return null;
   try {
     return await getOfficeScope(context, principal.sub, now);
   } catch (error) {
