@@ -469,14 +469,40 @@ async function main(): Promise<void> {
       { fund: fund.id }
     );
 
-    // Residue measurement (not a rule this lane closes): a relation filter
-    // from a fund root on a hidden entity's ordinary columns.
-    steps['probe.hiddenByName'] = await run(
+    // A relation filter tests only the rows the reader may see: Lea sees
+    // entity 1 and the legacy investor, never entity 2.
+    const byFilter = `query ($where: FundWhereInput) { funds(where: $where) { id } }`;
+    const onFund = (holdings: Record<string, unknown>): Record<string, unknown> => ({
+      id: { equals: fund.id },
+      holdings,
+    });
+    const named = (name: string): Record<string, unknown> => ({ investor: { is: { name: { equals: name } } } });
+    const filterProbes: Record<string, Record<string, unknown>> = {
+      someHidden: onFund({ some: named('Entity 2') }),
+      someVisible: onFund({ some: named('Entity 1') }),
+      someLegacy: onFund({ some: named('Legacy LP') }),
+      noneHidden: onFund({ none: named('Entity 2') }),
+      noneVisible: onFund({ none: named('Entity 1') }),
+      everyNotHidden: onFund({ every: { investor: { isNot: { name: { equals: 'Entity 2' } } } } }),
+      everyNotVisible: onFund({ every: { investor: { isNot: { name: { equals: 'Entity 1' } } } } }),
+    };
+    for (const [key, filter] of Object.entries(filterProbes)) {
+      steps[`filter.${key}.lea`] = await run(schema, prisma, P.lea, byFilter, { where: filter });
+      steps[`filter.${key}.service`] = await run(schema, prisma, SERVICE, byFilter, { where: filter });
+    }
+    // From an investor-scoped root, back round through the fund to a hidden entity.
+    steps['filter.roundTrip.lea'] = await run(
       schema,
       prisma,
       P.lea,
-      `query ($fund: String!) { funds(where: { id: { equals: $fund }, holdings: { some: { investor: { is: { name: { equals: "Entity 2" } } } } } }) { id } }`,
-      { fund: fund.id }
+      `query ($inv: String!) { investors(where: { id: { equals: $inv }, holdings: { some: { fund: { is: { holdings: { some: { investor: { is: { name: { equals: "Entity 2" } } } } } } } } } }) { id } }`,
+      { inv: inv1.id }
+    );
+    steps['filter.orderByCount.lea'] = await run(
+      schema,
+      prisma,
+      P.lea,
+      `query { funds(orderBy: [{ holdings: { _count: desc } }], take: 1) { id } }`
     );
 
     // The organisation read for a workspace-role holder, under enforcement.
@@ -925,6 +951,7 @@ async function main(): Promise<void> {
     steps['dealing.other.owen'] = await run(schema, prisma, P.owen, DEALING, {
       fund: other.id,
     });
+
   } finally {
     await apollo.stop();
     await prisma.auditLog.deleteMany({ where: { userId: { in: userIds } } });

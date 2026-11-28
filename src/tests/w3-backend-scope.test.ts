@@ -259,11 +259,32 @@ describe('Wave 3 backend on the served schema', () => {
       ).toEqual([h1, h2, hLegacy].sort());
     });
 
-    it('runs the residue probe: a fund-root relation filter on a hidden entity by an ordinary column', () => {
-      const step = report.steps['probe.hiddenByName'];
-      expect(step.errors).toEqual([]);
-      // The count is printed for the lane report; this lane does not close it.
-      process.stdout.write(`[w3-backend residue] hidden entity matched by name from a fund root: ${ids(step, 'funds').length} fund row(s)\n`);
+    it('tests a relation filter only against the entities the reader may see, at every depth, and refuses ordering by their count', () => {
+      const { fund, inv1 } = report.facts.ids;
+      const lea = (key: string): string[] => {
+        const step = report.steps[`filter.${key}.lea`];
+        expect(step.errors, key).toEqual([]);
+        return ids(step, 'funds');
+      };
+      const service = (key: string): string[] => ids(report.steps[`filter.${key}.service`], 'funds');
+      // The hidden entity matches nothing for Lea, whatever the operator.
+      expect(lea('someHidden')).toEqual([]);
+      expect(lea('noneHidden')).toEqual([fund]);
+      expect(lea('everyNotHidden')).toEqual([fund]);
+      // What Lea may see answers as before (and as the service reads it).
+      expect(lea('someVisible')).toEqual([fund]);
+      expect(lea('someLegacy')).toEqual([fund]);
+      expect(lea('noneVisible')).toEqual([]);
+      expect(lea('everyNotVisible')).toEqual([]);
+      // The service reads every row, the hidden entity included.
+      expect(service('someHidden')).toEqual([fund]);
+      expect(service('noneHidden')).toEqual([]);
+      expect(service('everyNotHidden')).toEqual([]);
+      const roundTrip = report.steps['filter.roundTrip.lea'];
+      expect(roundTrip.errors).toEqual([]);
+      expect(ids(roundTrip, 'investors')).toEqual([]);
+      expect(inv1).toBeTruthy();
+      expect(report.steps['filter.orderByCount.lea'].codes).toEqual(['FORBIDDEN']);
     });
 
     it('(d) under enforcement, an in-force workspace role alone reads the organisation and its funds, read-only', () => {

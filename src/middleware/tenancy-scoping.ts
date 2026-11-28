@@ -64,6 +64,7 @@ import {
   getTenancyScopingMode,
   hasCreateParent,
   injectScopeWhere,
+  INVESTOR_RECORD_MODELS,
   investorRecordReadScope,
   investorRowVisible,
   isAlwaysEnforced,
@@ -89,6 +90,7 @@ import { tenancyScopingDecisionsTotal } from '../config/metrics';
 import { countedRecordRelation, countParentOf, countsRecords, markCountParent } from './office-relation-scope';
 import { logger } from '../utils/logger';
 import { TENANT_PARENT_TYPES, tenantParentGate } from './tenant-parent-gate';
+import { holdsScopedRelationFilter, ordersByScopedRelationCount, rewriteWhere } from './investor-filter-scope';
 
 /**
  * GraphQL context shape this middleware reads. `principal` is the verified
@@ -450,6 +452,43 @@ async function gateTenantParentField(
   throw forbidden('Access denied: this relation is outside your organization');
 }
 
+/** Whether a model's rows are an office entity or one of its records. */
+const isInvestorRecordModel = (model: string): boolean => INVESTOR_RECORD_MODELS.has(model);
+
+/**
+ * Hold every relation filter in a field's arguments that reaches an office
+ * entity or one of its records to the reader's entity scope
+ * (`investor-filter-scope.ts`), and refuse ordering by the size of such a
+ * relation. The office scope is resolved only when a filter needs it.
+ * Called for user and unauthenticated callers on every field with arguments,
+ * root or nested, in every mode: the entity scope is never staged.
+ */
+async function scopeRecordRelationFilters(
+  context: TenancyScopingContext,
+  now: () => Date,
+  info: Pick<GraphQLResolveInfo, 'parentType' | 'fieldName'>,
+  args: Record<string, unknown>
+): Promise<void> {
+  if (typeof info.parentType?.getFields !== 'function') return;
+  const field = info.parentType.getFields()[info.fieldName];
+  if (!field) return;
+  const operation = `${info.parentType.name}.${info.fieldName}`;
+  let office: OfficeScope | null | undefined;
+  for (const arg of field.args) {
+    const value = args[arg.name];
+    if (value === undefined || value === null) continue;
+    if (ordersByScopedRelationCount(arg.type, value, isInvestorRecordModel)) {
+      tenancyScopingDecisionsTotal.inc({ mode: 'enforce', model: 'Investor', operation, decision: 'deny' });
+      throw forbidden("Access denied: ordering by the number of an entity's records is not served");
+    }
+    if (!holdsScopedRelationFilter(arg.type, value, isInvestorRecordModel)) continue;
+    if (office === undefined) office = await relationOfficeScope(context, now, operation);
+    const scope = office;
+    args[arg.name] = rewriteWhere(arg.type, value, (model) => investorRecordReadScope(model, scope));
+    tenancyScopingDecisionsTotal.inc({ mode: 'enforce', model: 'Investor', operation, decision: 'restrict' });
+  }
+}
+
 /** Options for {@link createTenancyScopingMiddleware}, primarily for tests. */
 export interface TenancyScopingMiddlewareOptions {
   /** Override the mode resolver (defaults to reading `TENANCY_SCOPING_MODE`). */
@@ -558,6 +597,7 @@ export function createTenancyScopingMiddleware(
           tenancyScopingDecisionsTotal.inc({ mode: 'enforce', model: 'Investor', operation: info.fieldName, decision: 'deny' });
           throw forbidden("Access denied: an office entity's columns are filtered only through the investor reads");
         }
+        if (!privileged) await scopeRecordRelationFilters(context, now, info, args as Record<string, unknown>);
       }
       // A `_count` that counts an entity's records is marked with its row,
       // so each count below can be recounted under the reader's scope.
@@ -599,6 +639,13 @@ export function createTenancyScopingMiddleware(
           decision: 'deny',
         });
         throw forbidden("Access denied: an office entity's columns are filtered only through the investor reads");
+      }
+    }
+    {
+      const caller = context.principal;
+      const privileged = caller?.kind === 'server' || caller?.kind === 'admin';
+      if (!privileged && args !== undefined && args !== null) {
+        await scopeRecordRelationFilters(context, now, info, args as Record<string, unknown>);
       }
     }
     if (!governed) return proceed();
