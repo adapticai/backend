@@ -16,7 +16,10 @@ import { partition } from './tsc-projects.mjs';
 const require = createRequire(import.meta.url);
 const ts = require('typescript') as typeof import('typescript');
 const ROOT = path.resolve(__dirname, '..', '..');
-const PARTITION_TIMEOUT_MS = 120_000;
+// Resolving the whole module graph (~9,000 files) takes about 25 s on a quiet
+// machine and 140 s on a hosted runner under coverage instrumentation, so the
+// budget is sized for the slow host, not the fast one.
+const PARTITION_TIMEOUT_MS = 600_000;
 
 function rootFiles(config: string): {
   fileNames: string[];
