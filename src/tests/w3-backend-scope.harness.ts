@@ -469,6 +469,16 @@ async function main(): Promise<void> {
       { fund: fund.id }
     );
 
+    // Residue measurement (not a rule this lane closes): a relation filter
+    // from a fund root on a hidden entity's ordinary columns.
+    steps['probe.hiddenByName'] = await run(
+      schema,
+      prisma,
+      P.lea,
+      `query ($fund: String!) { funds(where: { id: { equals: $fund }, holdings: { some: { investor: { is: { name: { equals: "Entity 2" } } } } } }) { id } }`,
+      { fund: fund.id }
+    );
+
     // The organisation read for a workspace-role holder, under enforcement.
     process.env.TENANCY_SCOPING_MODE = 'enforce';
     const ORG_READ = `query ($org: String!) {

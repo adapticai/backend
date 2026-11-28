@@ -255,6 +255,13 @@ describe('Wave 3 backend on the served schema', () => {
       ).toEqual([h1, h2, hLegacy].sort());
     });
 
+    it('runs the residue probe: a fund-root relation filter on a hidden entity by an ordinary column', () => {
+      const step = report.steps['probe.hiddenByName'];
+      expect(step.errors).toEqual([]);
+      // The count is printed for the lane report; this lane does not close it.
+      process.stdout.write(`[w3-backend residue] hidden entity matched by name from a fund root: ${ids(step, 'funds').length} fund row(s)\n`);
+    });
+
     it('(d) under enforcement, an in-force workspace role alone reads the organisation and its funds, read-only', () => {
       const { manager, fund, other } = report.facts.ids;
       const ova = report.steps['orgRead.ova'];
