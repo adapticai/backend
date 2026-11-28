@@ -968,13 +968,21 @@ async function main(): Promise<void> {
     });
     orgIds.push(benchOrg.id);
     const BENCH_FUNDS = 60;
-    for (let i = 0; i < BENCH_FUNDS; i += 1) {
-      const benchFund = await prisma.fund.create({
-        data: { name: `Bench ${i} ${tag}`, slug: `w3-bench-${i}-${tag}`, organizationId: benchOrg.id },
-      });
-      await prisma.holding.create({ data: { investorId: legacy.id, fundId: benchFund.id } });
-      if (i % 2 === 0) await prisma.holding.create({ data: { investorId: inv2.id, fundId: benchFund.id } });
-    }
+    const benchFundIds = Array.from({ length: BENCH_FUNDS }, () => randomUUID());
+    await prisma.fund.createMany({
+      data: benchFundIds.map((id, i) => ({
+        id,
+        name: `Bench ${i} ${tag}`,
+        slug: `w3-bench-${i}-${tag}`,
+        organizationId: benchOrg.id,
+      })),
+    });
+    await prisma.holding.createMany({
+      data: benchFundIds.flatMap((fundId, i) => [
+        { investorId: legacy.id, fundId },
+        ...(i % 2 === 0 ? [{ investorId: inv2.id, fundId }] : []),
+      ]),
+    });
     const BENCH_COUNT = `query ($org: String!) { funds(where: { organizationId: { equals: $org } }) { id _count { holdings } } }`;
     const timings: number[] = [];
     let listStatements = 0;
@@ -1021,6 +1029,8 @@ async function main(): Promise<void> {
       tenancyMsP50: pct(tenancyMs, 0.5),
       tenancyMsP95: pct(tenancyMs, 0.95),
       tenancyStatementsMax: Math.max(...tenancyStatements),
+      tenancyStatementsTotal: tenancyStatements.reduce((sum, n) => sum + n, 0),
+      writeRuns: WRITE_RUNS,
     };
     await counted.$disconnect();
   } finally {

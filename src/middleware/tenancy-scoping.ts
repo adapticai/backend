@@ -107,6 +107,8 @@ export interface TenancyScopingContext {
   __tenancyOfficeScope?: Promise<OfficeScope>;
   /** @internal per-request memoised role-held organisations (read-only reach). */
   __tenancyRoleOrgIds?: Promise<string[]>;
+  /** @internal the tenant-row relations already logged in shadow this request. */
+  __tenancyParentShadowLogged?: Set<string>;
   /** @internal per-request memoised approval read scope. */
   __tenancyApprovalScope?: Promise<ApprovalReadScope>;
 }
@@ -423,6 +425,10 @@ async function gateTenantParentField(
   const model = getNamedType(info.returnType).name;
   if (mode === 'shadow') {
     tenancyScopingDecisionsTotal.inc({ mode, model, operation, decision: gate.kind === 'withhold' ? 'deny' : 'restrict' });
+    // One line per request and relation, not one per parent row of a list.
+    const logged = (context.__tenancyParentShadowLogged ??= new Set<string>());
+    if (logged.has(operation)) return SERVE;
+    logged.add(operation);
     logger.warn('[tenancy-scope] shadow: enforce would hold a relation below a tenant row the reader is not a member of', {
       userId,
       operation,

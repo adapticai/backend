@@ -71,6 +71,8 @@ interface Report {
       tenancyMsP50: number;
       tenancyMsP95: number;
       tenancyStatementsMax: number;
+      tenancyStatementsTotal: number;
+      writeRuns: number;
     };
     organisationCascade: string;
     cascadeLeft: number;
@@ -83,7 +85,8 @@ if (!DATABASE_URL) {
     'No database for this suite: scripts/test-db/global-setup.ts provisions one on every run.'
   );
 }
-const HARNESS_TIMEOUT_MS = 300_000;
+// Generous: a loaded machine or a hosted runner takes several times a quiet run's 30 s.
+const HARNESS_TIMEOUT_MS = 600_000;
 
 const rows = (
   step: StepResult,
@@ -380,7 +383,8 @@ describe('Wave 3 backend on the served schema', () => {
       // batches a turn's findUnique calls): a constant, far below one per fund.
       expect(bench.listStatements).toBeLessThan(12);
       // An audited single-row write adds at most a record read and its fund's.
-      expect(bench.tenancyStatementsMax).toBeLessThanOrEqual(2);
+      // A Holding's: the record, then its fund. Two per write, every write.
+      expect(bench.tenancyStatementsTotal).toBe(2 * bench.writeRuns);
     });
   });
 

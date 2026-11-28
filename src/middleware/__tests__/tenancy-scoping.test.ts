@@ -679,3 +679,24 @@ describe('tenancy-scoping middleware — below a tenant row the reader is not a 
     expect(memberArgs.where).toBeUndefined();
   });
 });
+
+describe('tenancy-scoping middleware — shadow log below a tenant row', () => {
+  it('logs one line per request and relation, however many parent rows resolve it', async () => {
+    const { logger } = await import('../../utils/logger');
+    const warn = vi.spyOn(logger, 'warn').mockImplementation(() => logger);
+    const middleware = createTenancyScopingMiddleware({ modeProvider: () => 'shadow' });
+    const row = new GraphQLObjectType({ name: 'OrgMembership', fields: { id: { type: GraphQLString } } });
+    const info = { parentType: { name: 'Organization' }, fieldName: 'members', returnType: new GraphQLList(row) } as unknown as GraphQLResolveInfo;
+    const context: TenancyScopingContext = {
+      principal: USER_PRINCIPAL,
+      prisma: explodingPrisma(),
+      __tenancyEntitlement: Promise.resolve({ userId: 'u', orgIds: [], fundIds: [] }),
+    };
+    for (const id of ['o1', 'o2', 'o3']) {
+      await middleware({ root: { id }, args: {}, context, info } as ResolverData<TenancyScopingContext>, vi.fn().mockResolvedValue([]));
+    }
+    const lines = warn.mock.calls.filter(([message]) => String(message).includes('below a tenant row'));
+    expect(lines.length).toBe(1);
+    warn.mockRestore();
+  });
+});
