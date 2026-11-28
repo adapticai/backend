@@ -19,7 +19,10 @@
  *    the parent's organisation, one hop only.
  *
  * The investor is the record itself when it is an `Investor`, else the
- * investor its relation to `Investor` names.
+ * investor its relation to `Investor` names, else the investor a bare
+ * `investorId` column names (an `Approval` keeps no foreign key to the entity
+ * it is about). A record taking its organisation from a parent takes the
+ * parent's investor too (a decision names its approval's investor).
  *
  * What the writer cannot read stays `null`, never a guess: a multi-row write
  * (no record id), a deleted row whose mutation result does not carry the
@@ -113,8 +116,29 @@ export function tenancyColumnsOf(model: DataModelModel): TenancyColumns {
   const investor =
     model.name === INVESTOR
       ? null
-      : (relationColumns(model, INVESTOR)[0] ?? null);
+      : (relationColumns(model, INVESTOR)[0] ?? bareInvestorColumn(model));
   return { organization, fund, investor };
+}
+
+/**
+ * The models whose `investorId` describes another record rather than naming
+ * the investor the row belongs to: an audit entry's columns are the entry's
+ * subject, never read as its own tenancy.
+ */
+const NOT_A_RECORD_OF_AN_INVESTOR: ReadonlySet<string> = new Set(['AuditLog']);
+
+/**
+ * A scalar `investorId` column with no relation to `Investor` behind it. A
+ * row that names an investor by id without a foreign key (an approval
+ * outlives the entity it is about, so it keeps no relation) still names that
+ * investor, and its audit entry must say so.
+ */
+function bareInvestorColumn(model: DataModelModel): string | null {
+  if (NOT_A_RECORD_OF_AN_INVESTOR.has(model.name)) return null;
+  const field = model.fields.find(
+    (candidate) => candidate.name === 'investorId' && candidate.kind === 'scalar' && candidate.type === 'String' && !candidate.isList
+  );
+  return field ? field.name : null;
 }
 
 /** Whether a model's own row names an organisation, a fund or an investor. */

@@ -76,11 +76,14 @@ describe('tenancyColumnsOf', () => {
   });
 
   it('reads the new approval and dealing models by their organisation, fund and investor', () => {
+    // An approval names its investor by a bare column (no foreign key).
     expect(tenancyColumnsOf(model('Approval'))).toEqual({
       organization: ['organizationId'],
       fund: null,
-      investor: null,
+      investor: 'investorId',
     });
+    // An audit entry's own investorId is its subject, never its tenancy.
+    expect(tenancyColumnsOf(model('AuditLog')).investor).toBeNull();
     expect(tenancyColumnsOf(model('HolderFreeze'))).toEqual({
       organization: [],
       fund: 'fundId',
@@ -210,6 +213,39 @@ describe('resolveAuditTenancy', () => {
       resolveAuditTenancy(prisma, { modelName: 'ApprovalDecision', recordId: INV, deleted: false, result: null })
     ).resolves.toEqual({ organizationId: OFFICE, investorId: null });
     expect(calls).toEqual(['approvalDecision', 'approval']);
+  });
+
+  it("names an approval's investor from its bare investorId column, and a decision names its approval's", async () => {
+    const asked: unknown[] = [];
+    const prisma = {
+      approvalDecision: { findUnique: vi.fn(async () => ({ approvalId: ROW })) },
+      approval: {
+        findUnique: vi.fn(async (args: unknown) => {
+          asked.push(args);
+          return { organizationId: OFFICE, investorId: INV };
+        }),
+      },
+      fund: { findUnique: vi.fn() },
+      investor: { findUnique: vi.fn() },
+    } as unknown as TenancyPrismaClient;
+    await expect(
+      resolveAuditTenancy(prisma, { modelName: 'Approval', recordId: ROW, deleted: false, result: null })
+    ).resolves.toEqual({ organizationId: OFFICE, investorId: INV });
+    expect(asked[0]).toEqual({ where: { id: ROW }, select: { organizationId: true, investorId: true } });
+    await expect(
+      resolveAuditTenancy(prisma, { modelName: 'ApprovalDecision', recordId: INV, deleted: false, result: null })
+    ).resolves.toEqual({ organizationId: OFFICE, investorId: INV });
+  });
+
+  it('changes the tenancy columns of no model but Approval', () => {
+    const changed = MODELS.filter((m) => {
+      const columns = tenancyColumnsOf(m);
+      const viaRelation = m.fields.some(
+        (f) => f.kind === 'object' && f.type === 'Investor' && !f.isList && (f.relationFromFields ?? []).length === 1
+      );
+      return m.name !== 'Investor' && columns.investor !== null && !viaRelation;
+    }).map((m) => m.name);
+    expect(changed).toEqual(['Approval']);
   });
 
   it('keeps both unknown, and does not throw, when a lookup fails', async () => {
