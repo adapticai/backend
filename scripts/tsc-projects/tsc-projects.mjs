@@ -318,7 +318,9 @@ function writeProject({
       incremental: composite,
       rootDir: path.relative(dir, SRC),
       outDir: path.relative(dir, outDir),
-      tsBuildInfoFile: `./${name}.tsbuildinfo`,
+      // Build info exists only for a project others reference: tsc refuses
+      // the option on a project that is neither composite nor incremental.
+      ...(composite ? { tsBuildInfoFile: `./${name}.tsbuildinfo` } : {}),
     },
     files: files.map((file) => path.relative(dir, file)),
     include: [],
