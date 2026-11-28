@@ -26,6 +26,7 @@
  */
 
 import { GraphQLError, GraphQLFormattedError } from 'graphql';
+import { DECISION_INVARIANTS } from '../middleware/decision-invariant-errors';
 import { logger } from '../utils/logger';
 
 interface ErrorContext {
@@ -213,6 +214,11 @@ function sanitizeExtensions(
     }
     if (extensions.argumentName !== undefined) {
       sanitized.argumentName = extensions.argumentName;
+    }
+    // A refused approval or dealing write names the invariant it broke; the
+    // name is the caller's contract and carries no internal detail.
+    if (typeof extensions.reason === 'string' && DECISION_INVARIANTS.has(extensions.reason)) {
+      sanitized.reason = extensions.reason;
     }
   }
 

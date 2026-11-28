@@ -32,6 +32,23 @@ export type DecisionInvariant =
   | 'approval_amount_currency'
   | 'holder_freeze_active';
 
+/**
+ * Every invariant name, which the error sanitizer keeps on a refusal in
+ * production (it strips every other extension but the code): the reason is
+ * the contract a caller tells one refusal from another by.
+ */
+export const DECISION_INVARIANTS: ReadonlySet<string> = new Set<DecisionInvariant>([
+  'approval_requester_decides',
+  'approval_not_pending',
+  'approval_final',
+  'approval_requester_fixed',
+  'approval_decision_immutable',
+  'approval_decided_by_user',
+  'approval_deadline_decided',
+  'approval_amount_currency',
+  'holder_freeze_active',
+]);
+
 /** The database's name for each refusal, in the order they are matched. */
 const REFUSALS: ReadonlyArray<readonly [RegExp, DecisionInvariant]> = [
   [/approval_requester_decides/, 'approval_requester_decides'],
