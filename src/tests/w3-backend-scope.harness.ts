@@ -996,12 +996,15 @@ async function main(): Promise<void> {
     for (let r = 0; r < WRITE_RUNS; r += 1) {
       const a = process.hrtime.bigint();
       await counted.holding.update({ where: { id: hLegacy.id }, data: { currency: r % 2 ? 'USD' : 'EUR' } });
-      const b = process.hrtime.bigint();
+      writeMs.push(Number(process.hrtime.bigint() - a) / 1e6);
+    }
+    // Counted apart from the writes, whose statement events can land late.
+    await new Promise<void>((resolve) => setTimeout(resolve, 200));
+    for (let r = 0; r < WRITE_RUNS; r += 1) {
       statements = 0;
+      const b = process.hrtime.bigint();
       await resolveAuditTenancy(counted, { modelName: 'Holding', recordId: hLegacy.id, deleted: false, result: null });
-      const c = process.hrtime.bigint();
-      writeMs.push(Number(b - a) / 1e6);
-      tenancyMs.push(Number(c - b) / 1e6);
+      tenancyMs.push(Number(process.hrtime.bigint() - b) / 1e6);
       tenancyStatements.push(statements);
     }
     const pct = (values: number[], q: number): number => {

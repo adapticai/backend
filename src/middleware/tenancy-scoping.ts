@@ -399,15 +399,17 @@ async function gateTenantParentField(
   args: Record<string, unknown>
 ): Promise<TenantParentOutcome> {
   if (mode === 'off') return SERVE;
+  // Service and admin callers never reach here; a user is the only identity.
   const principal = context.principal;
+  const userId = principal?.kind === 'user' ? principal.sub : null;
   const operation = `${parentTypeName}.${info.fieldName}`;
   let entitlement: Entitlement | null = null;
-  if (principal) {
+  if (userId !== null) {
     try {
-      entitlement = await getEntitlement(context, principal.sub);
+      entitlement = await getEntitlement(context, userId);
     } catch (error) {
       logger.error('[tenancy-scope] entitlement unavailable below a tenant row', {
-        userId: principal.sub,
+        userId,
         operation,
         mode,
         detail: error instanceof Error ? error.message : String(error),
@@ -422,7 +424,7 @@ async function gateTenantParentField(
   if (mode === 'shadow') {
     tenancyScopingDecisionsTotal.inc({ mode, model, operation, decision: gate.kind === 'withhold' ? 'deny' : 'restrict' });
     logger.warn('[tenancy-scope] shadow: enforce would hold a relation below a tenant row the reader is not a member of', {
-      userId: principal?.sub ?? null,
+      userId,
       operation,
       gate: gate.kind,
     });
@@ -430,12 +432,12 @@ async function gateTenantParentField(
   }
   if (gate.kind === 'scopeFunds') {
     let readEntitlement = entitlement ?? { userId: '', orgIds: [], fundIds: [] };
-    if (principal) {
+    if (userId !== null) {
       try {
-        readEntitlement = withRoleHeldOrganizations(readEntitlement, await getRoleOrgIds(context, principal.sub, now));
+        readEntitlement = withRoleHeldOrganizations(readEntitlement, await getRoleOrgIds(context, userId, now));
       } catch (error) {
         logger.error('[tenancy-scope] role-held organisations unavailable — membership reach only', {
-          userId: principal.sub,
+          userId,
           operation,
           detail: error instanceof Error ? error.message : String(error),
         });
