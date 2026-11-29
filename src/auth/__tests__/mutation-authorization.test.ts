@@ -110,6 +110,28 @@ describe('classifyMutationField', () => {
   });
 });
 
+describe('decideApproval (the approvals settle)', () => {
+  const decide = target('decideApproval');
+
+  it('admits only the service principal: a user and an admin are refused service_principal_only', () => {
+    expect(decide.model).toBe('custom:decideApproval');
+    expect(evaluateMutationAccess(SERVER, decide).allowed).toBe(true);
+    for (const principal of [USER, ADMIN]) {
+      expect(evaluateMutationAccess(principal, decide)).toEqual({
+        allowed: false,
+        reason: 'service_principal_only',
+        refusal: 'forbidden',
+      });
+    }
+  });
+
+  it('is decided at enforce in every mode, off and shadow included', () => {
+    for (const mode of ['off', 'shadow', 'enforce'] as const) {
+      expect(effectiveModeFor([decide.model], mode, new Set())).toBe('enforce');
+    }
+  });
+});
+
 describe('evaluateMutationAccess', () => {
   it('refuses no principal as unauthenticated (401), for every model', () => {
     for (const field of ['updateOneTradingPolicy', 'createOneTrade', 'updateOneUser', 'updateOrgTradingDefaults']) {

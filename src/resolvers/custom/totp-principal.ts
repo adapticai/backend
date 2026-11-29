@@ -1,6 +1,7 @@
 /**
- * The principal check of the TOTP mutations and status read (`./UserTotpResolver.ts`), kept
- * free of decorators so it can be tested without TypeGraphQL's metadata.
+ * The principal check of the TOTP mutations and status read (`./UserTotpResolver.ts`)
+ * and of `decideApproval` (`./approval-decision-service.ts`), kept free of
+ * decorators so it can be tested without TypeGraphQL's metadata.
  *
  * @module resolvers/custom/totp-principal
  */
@@ -12,13 +13,19 @@ import type { BackendPrincipal } from '../../auth/token-verifier';
 const HTTP_UNAUTHENTICATED = 401;
 const HTTP_FORBIDDEN = 403;
 
-/** Refuse any caller but the service principal. */
+/**
+ * Refuse any caller but the service principal.
+ *
+ * @param principal - The verified principal, if any.
+ * @param operations - What the refusal names (the TOTP mutations by default).
+ */
 export function assertServicePrincipal(
-  principal: BackendPrincipal | null | undefined
+  principal: BackendPrincipal | null | undefined,
+  operations = 'TOTP operations'
 ): void {
   if (!principal) {
     throw new GraphQLError(
-      'Unauthenticated: TOTP operations require the service principal',
+      `Unauthenticated: ${operations} require the service principal`,
       {
         extensions: {
           code: 'UNAUTHENTICATED',
@@ -29,7 +36,7 @@ export function assertServicePrincipal(
   }
   if (principal.kind !== 'server') {
     throw new GraphQLError(
-      'Forbidden: TOTP operations are service-principal only',
+      `Forbidden: ${operations} are service-principal only`,
       {
         extensions: {
           code: 'FORBIDDEN',

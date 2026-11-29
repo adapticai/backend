@@ -38,6 +38,7 @@ import { logger } from './utils/logger';
     verdict
     reason
     source
+    step
     at
   }
   createdAt

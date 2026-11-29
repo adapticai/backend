@@ -23,6 +23,7 @@ import {
 import {
   AccountEquityCurveResolver,
   AllocatorAccessResolver,
+  ApprovalDecisionResolver,
   BrokerageAccountCredentialStatusResolver,
   OptionsGreeksHistoryCustomResolver,
   StrategyDraftResolver,
@@ -188,6 +189,7 @@ const startServer = async () => {
       UserTotpResolver,
       StrategyDraftResolver,
       AllocatorAccessResolver,
+      ApprovalDecisionResolver,
     ],
     validate: false,
     // Row-level tenancy scoping (SP2-G7 / SOC2). Applies ONLY to user-scoped

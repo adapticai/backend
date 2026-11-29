@@ -8726,6 +8726,9 @@ model ApprovalDecision {
   /// A person, or the deadline default.
   source ApprovalDecisionSource
 
+  /// The `need` step (0-based) this decision approves or refuses. Null for a deadline decision, and on decisions recorded before steps existed. One PERSON APPROVE per step (a partial unique index), always inside `need`.
+  step Int?
+
   /// When the decision was recorded.
   at DateTime @default(now())
 

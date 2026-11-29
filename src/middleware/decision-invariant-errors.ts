@@ -4,9 +4,11 @@
  *
  * The invariants are enforced below every writer: a trigger refuses a
  * decision by the requester, on an approval that is no longer PENDING, or by
- * a person past the deadline; triggers hold a decided approval's row and a
- * decided-on approval's terms, and refuse removing a decision; a
- * unique index refuses a person's second decision, a check refuses an amount
+ * a person past the deadline, or naming a step outside the approval's
+ * `need`; triggers hold a decided approval's row and a decided-on approval's
+ * terms, refuse settling APPROVED while a refusal exists, and refuse removing
+ * a decision; a unique index refuses a person's second decision and a
+ * second APPROVE of one step (`20261130100000_approval_settle_step`), a check refuses an amount
  * without its currency, a partial unique index refuses a second active
  * freeze. Prisma surfaces each as an opaque request error, which the error
  * sanitizer serves in production as an internal error, so a caller could not
@@ -35,6 +37,10 @@ export type DecisionInvariant =
   | 'approval_decided_by_user'
   | 'approval_deadline_decided'
   | 'approval_amount_currency'
+  | 'approval_step_decided'
+  | 'approval_step_out_of_range'
+  | 'approval_refused_exists'
+  | 'approval_not_found'
   | 'holder_freeze_active';
 
 /**
@@ -54,6 +60,10 @@ export const DECISION_INVARIANTS: ReadonlySet<string> = new Set<DecisionInvarian
   'approval_decided_by_user',
   'approval_deadline_decided',
   'approval_amount_currency',
+  'approval_step_decided',
+  'approval_step_out_of_range',
+  'approval_refused_exists',
+  'approval_not_found',
   'holder_freeze_active',
 ]);
 
@@ -67,6 +77,10 @@ const REFUSALS: ReadonlyArray<readonly [RegExp, DecisionInvariant]> = [
   [/approval_terms_decided/, 'approval_terms_decided'],
   [/approval_expired/, 'approval_expired'],
   [/approval_deadline_not_reached/, 'approval_deadline_not_reached'],
+  [/approval_step_out_of_range/, 'approval_step_out_of_range'],
+  [/approval_refused_exists/, 'approval_refused_exists'],
+  [/approval_not_found/, 'approval_not_found'],
+  [/approval_decisions_step_approved_key/, 'approval_step_decided'],
   [/approvals_amount_currency_check/, 'approval_amount_currency'],
   [/approval_decisions_deadline_key/, 'approval_deadline_decided'],
   [/holder_freezes_active_key/, 'holder_freeze_active'],
@@ -80,10 +94,26 @@ const DECISION_MODEL_SUFFIXES = [
 ] as const;
 
 /**
+ * A Prisma client error's message without the source excerpt Prisma prints
+ * above the database's own message (`  12 …`, `→ 13 …`): the excerpt
+ * is the calling code, which may itself spell an invariant's name, so only
+ * the database's words are matched.
+ *
+ * @param message - The error message.
+ */
+export function withoutCodeFrame(message: string): string {
+  return message
+    .split('\n')
+    .filter((line) => !/^\s*(→\s*)?\d+(\s|$)/.test(line))
+    .join('\n');
+}
+
+/**
  * The invariant an error names, or `null`. Prisma reports a unique
  * violation by the index's fields, not its name: on the decision table,
- * `(approvalId, userId)` is a person's second decision and `(approvalId)`
- * alone the deadline's second; on the freeze table, a second active freeze.
+ * `(approvalId, userId)` is a person's second decision, `(approvalId, step)`
+ * a second APPROVE of one step, and `(approvalId)` alone the deadline's
+ * second; on the freeze table, a second active freeze.
  *
  * @param error - The error a generated resolver threw.
  * @param fieldName - The mutation field.
@@ -92,7 +122,7 @@ export function decisionInvariantOf(
   error: unknown,
   fieldName: string
 ): DecisionInvariant | null {
-  const message = error instanceof Error ? error.message : String(error);
+  const message = withoutCodeFrame(error instanceof Error ? error.message : String(error));
   for (const [pattern, invariant] of REFUSALS) {
     if (pattern.test(message)) return invariant;
   }
@@ -101,7 +131,9 @@ export function decisionInvariantOf(
     (error as { meta?: { target?: unknown } } | null)?.meta?.target ?? ''
   );
   if (code === 'P2002' && fieldName.endsWith('ApprovalDecision')) {
-    return target.includes('userId') ? 'approval_decided_by_user' : 'approval_deadline_decided';
+    if (target.includes('userId')) return 'approval_decided_by_user';
+    if (target.includes('step')) return 'approval_step_decided';
+    return 'approval_deadline_decided';
   }
   if (code === 'P2002' && fieldName.endsWith('HolderFreeze'))
     return 'holder_freeze_active';

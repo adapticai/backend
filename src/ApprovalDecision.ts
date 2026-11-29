@@ -17,6 +17,7 @@ import { logger } from './utils/logger';
   verdict
   reason
   source
+  step
   at
 
   `;
@@ -69,6 +70,7 @@ import { logger } from './utils/logger';
   verdict: props.verdict !== undefined ? props.verdict : undefined,
   reason: props.reason !== undefined ? props.reason : undefined,
   source: props.source !== undefined ? props.source : undefined,
+  step: props.step !== undefined ? props.step : undefined,
   at: props.at !== undefined ? props.at : undefined,
   approval: props.approval && props.approval.id !== undefined ? { connect: { id: props.approval.id } } : undefined,
 
@@ -229,6 +231,7 @@ import { logger } from './utils/logger';
   verdict: prop.verdict !== undefined ? prop.verdict : undefined,
   reason: prop.reason !== undefined ? prop.reason : undefined,
   source: prop.source !== undefined ? prop.source : undefined,
+  step: prop.step !== undefined ? prop.step : undefined,
   at: prop.at !== undefined ? prop.at : undefined,
       })),
           ...(options?.skipDuplicates ? { skipDuplicates: true } : {}),
@@ -396,6 +399,9 @@ import { logger } from './utils/logger';
   source: props.source !== undefined ? {
             set: props.source 
            } : undefined,
+  step: props.step !== undefined ? {
+            set: props.step 
+           } : undefined,
   at: props.at !== undefined ? {
             set: props.at 
            } : undefined,
@@ -562,6 +568,7 @@ import { logger } from './utils/logger';
   verdict: props.verdict !== undefined ? props.verdict : undefined,
   reason: props.reason !== undefined ? props.reason : undefined,
   source: props.source !== undefined ? props.source : undefined,
+  step: props.step !== undefined ? props.step : undefined,
   at: props.at !== undefined ? props.at : undefined,
   approval: props.approval && props.approval.id !== undefined ? { connect: { id: props.approval.id } } : undefined,
       },
@@ -577,6 +584,9 @@ import { logger } from './utils/logger';
            } : undefined,
   source: props.source !== undefined ? {
             set: props.source 
+           } : undefined,
+  step: props.step !== undefined ? {
+            set: props.step 
            } : undefined,
   at: props.at !== undefined ? {
             set: props.at 
@@ -752,6 +762,9 @@ import { logger } from './utils/logger';
            } : undefined,
   source: prop.source !== undefined ? {
             set: prop.source 
+           } : undefined,
+  step: prop.step !== undefined ? {
+            set: prop.step 
            } : undefined,
   at: prop.at !== undefined ? {
             set: prop.at 

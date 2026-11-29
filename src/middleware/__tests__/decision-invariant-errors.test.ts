@@ -36,6 +36,43 @@ describe('decisionInvariantOf', () => {
     expect(decisionInvariantOf(prismaUnique(['investorId', 'fundId']), 'createOneHolderFreeze')).toBe('holder_freeze_active');
   });
 
+  it('names the settle invariants (20261130100000_approval_settle_step) by the names the migration raises', () => {
+    for (const [message, invariant] of [
+      ['ERROR: approval_step_out_of_range', 'approval_step_out_of_range'],
+      ['ERROR: approval_refused_exists', 'approval_refused_exists'],
+      ['ERROR: approval_not_found', 'approval_not_found'],
+      ['duplicate key value violates unique constraint "approval_decisions_step_approved_key"', 'approval_step_decided'],
+    ] as const) {
+      expect(decisionInvariantOf(new Error(message), 'createOneApprovalDecision')).toBe(invariant);
+    }
+  });
+
+  it("names a second APPROVE of one step from Prisma's unique-violation target, not as the deadline's second", () => {
+    expect(decisionInvariantOf(prismaUnique(['approvalId', 'step']), 'createOneApprovalDecision')).toBe('approval_step_decided');
+    expect(decisionInvariantOf(prismaUnique(['approval_decisions_step_approved_key']), 'createOneApprovalDecision')).toBe('approval_step_decided');
+  });
+
+  it('keeps every settle invariant among the names the production sanitizer keeps', () => {
+    for (const reason of ['approval_step_decided', 'approval_step_out_of_range', 'approval_refused_exists', 'approval_not_found']) {
+      expect(DECISION_INVARIANTS.has(reason), reason).toBe(true);
+    }
+  });
+
+  it("reads only the database's message, never the source excerpt Prisma prints above it", () => {
+    const framed = [
+      '',
+      'Invalid `tx.approvalDecision.create()` invocation in',
+      '/srv/src/resolvers/custom/approval-decision-service.ts:250:42',
+      '',
+      "  248   if (approval.state !== 'PENDING') throw new ApprovalDecisionRefusal('approval_not_pending');",
+      "  249 |   throw new ApprovalDecisionRefusal('approval_final');",
+      '→ 250   const decision = await tx.approvalDecision.create(',
+      'Unique constraint failed on the fields: (`approvalId`,`step`)',
+    ].join('\n');
+    expect(decisionInvariantOf(Object.assign(new Error(framed), { code: 'P2002', meta: { target: ['approvalId', 'step'] } }), 'createOneApprovalDecision')).toBe('approval_step_decided');
+    expect(decisionInvariantOf(new Error(`${framed.split('Unique')[0]}ERROR: approval_step_out_of_range`), 'createOneApprovalDecision')).toBe('approval_step_out_of_range');
+  });
+
   it('passes every other error through unnamed', () => {
     expect(decisionInvariantOf(new Error('connection refused'), 'createOneApproval')).toBeNull();
     expect(decisionInvariantOf(prismaUnique(['slug']), 'createOneFund')).toBeNull();

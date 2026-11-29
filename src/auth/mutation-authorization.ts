@@ -174,13 +174,22 @@ export const TOTP_CUSTOM_MUTATIONS: readonly string[] = [
 ];
 
 /**
- * Targets only the service principal may write: a user's second factor. An
- * admin principal is a signed-in person, and a person who can rewrite another
- * person's second factor has defeated it, so admin is refused here too.
+ * The approvals settle (`src/resolvers/custom/ApprovalDecisionResolver.ts`):
+ * a decision and the state it settles, written in one transaction.
+ */
+export const APPROVAL_DECISION_CUSTOM_MUTATIONS: readonly string[] = ['custom:decideApproval'];
+
+/**
+ * Targets only the service principal may write: a user's second factor, and
+ * a decision on an approval. An admin principal is a signed-in person, and a
+ * person who can rewrite another person's second factor has defeated it, so
+ * admin is refused here too; `decideApproval` names its decider as an
+ * argument, so an admin calling it could decide as anyone.
  */
 export const SERVICE_PRINCIPAL_ONLY_MODELS: ReadonlySet<string> = new Set<string>([
   'UserTotp',
   ...TOTP_CUSTOM_MUTATIONS,
+  ...APPROVAL_DECISION_CUSTOM_MUTATIONS,
 ]);
 
 /**
@@ -208,6 +217,7 @@ export const ALWAYS_ENFORCED_MUTATION_MODELS: ReadonlySet<string> = new Set<stri
   ...ACCESS_MODELS,
   ...ORGANISATION_DECISION_MODELS,
   ...TOTP_CUSTOM_MUTATIONS,
+  ...APPROVAL_DECISION_CUSTOM_MUTATIONS,
 ]);
 
 /** Whether any of a mutation's written models is always enforced. */

@@ -34,3 +34,9 @@ export {
   StrategyDraftWrite,
   StrategyDraftWriteStatus,
 } from './StrategyDraftResolver';
+export {
+  ApprovalDecisionResolver,
+  DecideApprovalResult,
+  DecidedApproval,
+  RecordedApprovalDecision,
+} from './ApprovalDecisionResolver';
