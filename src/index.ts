@@ -57,6 +57,7 @@ import { AuditorGrant } from './AuditorGrant';
 import { Authenticator } from './Authenticator';
 import { AutoFollowRule } from './AutoFollowRule';
 import { BrokerageAccount } from './BrokerageAccount';
+import { CashBalance } from './CashBalance';
 import { Configuration } from './Configuration';
 import { ConflictEvent } from './ConflictEvent';
 import { ConnectionHealthSnapshot } from './ConnectionHealthSnapshot';
@@ -106,6 +107,7 @@ import { NewsArticleAssetSentiment } from './NewsArticleAssetSentiment';
 import { NotificationDelivery } from './NotificationDelivery';
 import { NotificationEvent } from './NotificationEvent';
 import { NotificationPreference } from './NotificationPreference';
+import { OfficePause } from './OfficePause';
 import { OptionsContract } from './OptionsContract';
 import { OptionsGreeksHistory } from './OptionsGreeksHistory';
 import { OptionsPosition } from './OptionsPosition';
@@ -168,6 +170,7 @@ const adaptic = {
   authenticator: Authenticator,
   autoFollowRule: AutoFollowRule,
   brokerageAccount: BrokerageAccount,
+  cashBalance: CashBalance,
   configuration: Configuration,
   conflictEvent: ConflictEvent,
   connectionHealthSnapshot: ConnectionHealthSnapshot,
@@ -217,6 +220,7 @@ const adaptic = {
   notificationDelivery: NotificationDelivery,
   notificationEvent: NotificationEvent,
   notificationPreference: NotificationPreference,
+  officePause: OfficePause,
   optionsContract: OptionsContract,
   optionsGreeksHistory: OptionsGreeksHistory,
   optionsPosition: OptionsPosition,

@@ -28,7 +28,7 @@ async function outcome(write: Promise<unknown>): Promise<string> {
     return 'ok';
   } catch (error: unknown) {
     const message = withoutCodeFrame(String((error as Error).message));
-    const named = message.match(/office_policy_[a-z_]+|proposal_reference_invalid|(policy_versions|policy_allocation_ranges|approval_matrix_rules|absences|proposals)_[a-z_]+_check/);
+    const named = message.match(/office_policy_[a-z_]+|proposal_reference_invalid|office_record_reference_invalid|(policy_versions|policy_allocation_ranges|approval_matrix_rules|absences|proposals|cash_balances|office_pauses)_[a-z_]+_check/);
     if (named) return named[0];
     if ((error as { code?: unknown }).code === 'P2002') return 'unique_violation';
     return message.slice(-300);
@@ -154,5 +154,31 @@ describe('proposals (AG-18)', () => {
     expect(await outcome(prisma.proposal.create({ data: { ...base, officeId: managerId } }))).toBe('proposal_reference_invalid');
     expect(await outcome(prisma.proposal.create({ data: { ...base, officeId, investorId: stranger.id } }))).toBe('proposal_reference_invalid');
     expect(await outcome(prisma.proposal.create({ data: { ...base, officeId, toFundId: randomUUID() } }))).toBe('proposal_reference_invalid');
+  });
+});
+
+describe('cash balances (AG-32) and office pauses (AG-37)', () => {
+  it("takes an entity's balance in its own office, once per currency, instant and source; refuses another office's entity and a malformed currency", async () => {
+    const investor = await prisma.investor.create({ data: { name: 'Cash entity', organizationId: managerId, officeOrganizationId: officeId } });
+    const asOf = new Date('2026-11-30T00:00:00Z');
+    const balance = (data: Record<string, unknown>): Promise<unknown> =>
+      prisma.cashBalance.create({ data: { officeId, investorId: investor.id, currency: 'USD', amount: '1500000.25', asOf, source: 'BANK_FEED', ...data } as never });
+    expect(await outcome(balance({}))).toBe('ok');
+    expect(await outcome(balance({}))).toBe('unique_violation');
+    expect(await outcome(balance({ source: 'STATEMENT' }))).toBe('ok');
+    expect(await outcome(balance({ currency: 'usd', source: 'MANUAL' }))).toBe('cash_balances_currency_check');
+    expect(await outcome(balance({ officeId: managerId, source: 'MANUAL' }))).toBe('office_record_reference_invalid');
+    const legacy = await prisma.investor.create({ data: { name: 'No office', organizationId: managerId } });
+    expect(await outcome(balance({ investorId: legacy.id, source: 'MANUAL' }))).toBe('office_record_reference_invalid');
+  });
+
+  it('holds at most one active pause per office, resumes after it starts, and pauses only an allocator office', async () => {
+    const pause = (data: Record<string, unknown>): Promise<unknown> =>
+      prisma.officePause.create({ data: { officeId, byUserId: randomUUID(), at: new Date('2026-11-30T10:00:00Z'), reason: 'review', ...data } as never });
+    expect(await outcome(pause({}))).toBe('ok');
+    expect(await outcome(pause({}))).toBe('unique_violation');
+    expect(await outcome(pause({ resumedAt: new Date('2026-11-30T09:00:00Z') }))).toBe('office_pauses_resumed_check');
+    expect(await outcome(pause({ resumedAt: new Date('2026-11-30T11:00:00Z') }))).toBe('ok');
+    expect(await outcome(pause({ officeId: managerId }))).toBe('office_record_reference_invalid');
   });
 });

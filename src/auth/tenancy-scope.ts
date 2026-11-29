@@ -153,13 +153,15 @@ export const REGISTER_MODELS = ['HolderAccount'] as const;
  * AG-16): the typed policy of a RISK_POLICY mandate version
  * (`PolicyVersion`, `PolicyAllocationRange`), the rules of an
  * APPROVAL_MATRIX one (`ApprovalMatrixRule`) and absences with their
- * delegation (`Absence`). Read only by the office's allocator roles and
+ * delegation (`Absence`), and its allocation pause (`OfficePause`, AG-37).
+ * Read only by the office's allocator roles and
  * auditors (`src/auth/office-governance-scope.ts`), in every mode; an
  * unauthenticated read is refused; every generated write is the service's.
  */
 /**
  * An allocator office's own records about its entities, born in Wave 4
- * (AG-18): allocation proposals (`Proposal`). Each names its office and, when
+ * (AG-18, AG-32): allocation proposals (`Proposal`) and cash balances
+ * (`CashBalance`). Each names its office and, when
  * it concerns one, an entity, by column (no relation, so no `_count` reaches
  * it from another root). A row is read within the reader's entity scope in
  * the office ({@link OfficeScope}): every row of an office where they see all
@@ -167,9 +169,9 @@ export const REGISTER_MODELS = ['HolderAccount'] as const;
  * entity only by those who see all. In every mode; an unauthenticated read
  * is refused; writes are the service's.
  */
-export const OFFICE_ENTITY_RECORD_MODELS = ['Proposal'] as const;
+export const OFFICE_ENTITY_RECORD_MODELS = ['Proposal', 'CashBalance'] as const;
 
-export const OFFICE_GOVERNANCE_MODELS = ['PolicyVersion', 'PolicyAllocationRange', 'ApprovalMatrixRule', 'Absence'] as const;
+export const OFFICE_GOVERNANCE_MODELS = ['PolicyVersion', 'PolicyAllocationRange', 'ApprovalMatrixRule', 'Absence', 'OfficePause'] as const;
 
 /**
  * Models scoped on READ only: the middleware classifies their read fields and
@@ -382,6 +384,8 @@ const PLURAL_FIELD: Record<ScopedModel, string> = {
   ApprovalMatrixRule: 'approvalMatrixRules',
   Absence: 'absences',
   Proposal: 'proposals',
+  CashBalance: 'cashBalances',
+  OfficePause: 'officePauses',
 };
 
 /** The read fields typegraphql-prisma generates for a model. */
@@ -866,8 +870,10 @@ export function buildScopeWhere(
     case 'PolicyVersion':
     case 'ApprovalMatrixRule':
     case 'Absence':
+    case 'OfficePause':
       return { officeId: { in: [...governanceOfficeIds] } };
     case 'Proposal':
+    case 'CashBalance':
       return officeEntityRecordScope(office);
     case 'PolicyAllocationRange':
       return { policyVersion: { is: { officeId: { in: [...governanceOfficeIds] } } } };
@@ -1189,6 +1195,8 @@ function singleDataInScope(
     case 'ApprovalMatrixRule':
     case 'Absence':
     case 'Proposal':
+    case 'CashBalance':
+    case 'OfficePause':
       // Read-scoped only: no create is classified, and the mutation guard
       // holds every generated write of an access model, an entity, an
       // approval or a dealing record to the service.
@@ -1430,6 +1438,8 @@ function readAlreadyScoped(
     case 'ApprovalMatrixRule':
     case 'Absence':
     case 'Proposal':
+    case 'CashBalance':
+    case 'OfficePause':
       // Always enforced: the scope is injected whatever this says.
       return false;
   }

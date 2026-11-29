@@ -622,6 +622,32 @@ async function main(): Promise<void> {
     data: { officeId: office.id, reasoning: 'x', clauses: [], alternatives: [], toAmount: '10' },
   });
 
+  // Item 6: cash balances (entity scope in the office; never the manager)
+  // and the office pause (allocator roles and auditors).
+  const cash1 = await prisma.cashBalance.create({ data: { officeId: office.id, investorId: inv1.id, currency: 'USD', amount: '1200000.5', asOf: new Date(now), source: 'BANK_FEED' } });
+  const cash2 = await prisma.cashBalance.create({ data: { officeId: office.id, investorId: inv2.id, currency: 'EUR', amount: '300', asOf: new Date(now), source: 'STATEMENT' } });
+  const pause = await prisma.officePause.create({ data: { officeId: office.id, byUserId: olga.id, at: new Date(now), reason: 'policy review' } });
+  facts.item6 = { cash1: cash1.id, cash2: cash2.id, pause: pause.id };
+  const CASH = `query { cashBalances(orderBy: [{ currency: desc }]) { id investorId currency amount source } officePauses { id reason resumedAt } }`;
+  for (const [who, principal] of [
+    ['olga', asUser(olga)],
+    ['lea', asUser(lea)],
+    ['aud', asUser(aud)],
+    ['offaud', asUser(offAud)],
+    ['mem', asUser(mem)],
+    ['pm', asUser(pat)],
+    ['outsider', asUser(mal)],
+    ['anonymous', null],
+  ] as const) {
+    steps[`cash_${who}`] = await run(schema, prisma, principal, CASH);
+  }
+  steps.userPauses = await run(schema, prisma, asUser(olga), `mutation($data: OfficePauseCreateInput!) { createOneOfficePause(data: $data) { id } }`, {
+    data: { officeId: office.id, byUserId: olga.id, at: new Date(now).toISOString(), reason: 'x' },
+  });
+  steps.serviceSecondPause = await run(schema, prisma, SERVICE, `mutation($data: OfficePauseCreateInput!) { createOneOfficePause(data: $data) { id } }`, {
+    data: { officeId: office.id, byUserId: lea.id, at: new Date(now).toISOString(), reason: 'again' },
+  });
+
   await prisma.$disconnect();
   process.stdout.write(
     `<<<RESULTS>>>${JSON.stringify({ steps, facts })}<<<END>>>\n`

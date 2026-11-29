@@ -9420,3 +9420,77 @@ model Proposal {
   @@index([investorId])
   @@map(name: "proposals")
 }
+
+// Where a cash balance was read from (AG-32).
+enum CashBalanceSource {
+  BANK_FEED
+  STATEMENT
+  MANUAL
+}
+
+// An entity's cash in one currency at one instant, from one source (AG-32).
+// Money is Decimal; a balance not read is absent, never zero. Read within
+// the reader's entity scope in the office that owns the entity (the manager
+// whose register the entity is on reads none); written by the service only.
+//
+// `officeId` (the entity's office, which a trigger holds equal to
+// `Investor.officeOrganizationId`) and `investorId` are columns, not Prisma
+// relations, so no `_count` counts balances outside the reader's scope.
+model CashBalance {
+  /// Unique identifier for the balance. TYPESTRING.SKIP=true
+  id String @id @default(uuid()) @db.Uuid
+
+  /// The allocator office that owns the entity. TYPESTRING.SKIP=true
+  officeId String @db.Uuid
+
+  /// The entity (Investor) whose cash it is. TYPESTRING.SKIP=true
+  investorId String @db.Uuid
+
+  /// ISO 4217 currency of the balance.
+  currency String @db.VarChar(3)
+
+  /// The balance, in `currency`.
+  amount Decimal @db.Decimal(30, 10)
+
+  /// The instant the balance is as of.
+  asOf DateTime
+
+  /// Where it was read from.
+  source CashBalanceSource
+
+  /// Timestamp when the balance was recorded. TYPESTRING.SKIP=true
+  createdAt DateTime @default(now())
+
+  @@unique([investorId, currency, asOf, source])
+  @@index([officeId, asOf])
+  @@map(name: "cash_balances")
+}
+
+// An allocator office's allocation pause (AG-37): while active (no
+// `resumedAt`) new subscriptions are refused server-side; redemptions are
+// unaffected. At most one active pause per office. Read by the office's
+// allocator roles and auditors; written by the service only. `officeId` is
+// a column a trigger holds to an allocator office, not a Prisma relation, so
+// no `_count` reaches it.
+model OfficePause {
+  /// Unique identifier for the pause. TYPESTRING.SKIP=true
+  id String @id @default(uuid()) @db.Uuid
+
+  /// The allocator office. TYPESTRING.SKIP=true
+  officeId String @db.Uuid
+
+  /// The user who paused. No foreign key: the record outlives that user's row. TYPESTRING.SKIP=true
+  byUserId String @db.Uuid
+
+  /// When the pause took effect.
+  at DateTime
+
+  /// Why the office paused.
+  reason String
+
+  /// When allocation resumed. Null while the pause is active.
+  resumedAt DateTime?
+
+  @@index([officeId, at])
+  @@map(name: "office_pauses")
+}

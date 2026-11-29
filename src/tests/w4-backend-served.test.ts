@@ -24,6 +24,7 @@ interface Report {
     item3: Record<string, string>;
     item4: Record<string, string>;
     item5: Record<string, string>;
+    item6: Record<string, string>;
     accountFilterInputs: string[];
   };
 }
@@ -375,6 +376,39 @@ describe('Wave 4 backend on the served schema', () => {
     it("keeps writes the service's, and names the currency refusal", () => {
       expect(step('userCreatesProposal').codes).toEqual(['FORBIDDEN']);
       expect(step('serviceProposalNoCurrency').served).toEqual([{ code: 'BAD_USER_INPUT', reason: 'proposal_currency' }]);
+    });
+  });
+
+  describe('item 6: cash balances (AG-32) and the office pause (AG-37)', () => {
+    const cash = (name: string): string[] => ((step(name).data?.cashBalances as Array<{ id: string }> | undefined) ?? []).map((row) => row.id);
+    const pauses = (name: string): number => ((step(name).data?.officePauses as unknown[] | undefined) ?? []).length;
+    const c = (): Record<string, string> => report.facts.item6;
+
+    it("serves an entity's cash within the reader's entity scope in its office", () => {
+      expect(step('cash_olga').errors).toEqual([]);
+      expect(cash('cash_olga')).toEqual([c().cash1, c().cash2]);
+      const [usd] = step('cash_olga').data?.cashBalances as Array<Record<string, unknown>>;
+      expect(usd).toMatchObject({ currency: 'USD', amount: '1200000.5', source: 'BANK_FEED' });
+      expect(cash('cash_lea')).toEqual([c().cash1]);
+      expect(cash('cash_aud')).toEqual([c().cash2]);
+    });
+
+    it("never serves an entity's cash to the manager whose register it is on, a member with no entity scope, another organisation or no identity", () => {
+      for (const who of ['pm', 'mem', 'outsider']) {
+        expect(step(`cash_${who}`).errors, who).toEqual([]);
+        expect(cash(`cash_${who}`), who).toEqual([]);
+      }
+      expect(step('cash_anonymous').codes).toContain('UNAUTHENTICATED');
+    });
+
+    it("serves the office pause to its allocator roles and auditors only", () => {
+      for (const who of ['olga', 'lea', 'aud', 'offaud']) expect(pauses(`cash_${who}`), who).toBe(1);
+      for (const who of ['mem', 'pm', 'outsider']) expect(pauses(`cash_${who}`), who).toBe(0);
+    });
+
+    it("keeps writes the service's, and names a second active pause", () => {
+      expect(step('userPauses').codes).toEqual(['FORBIDDEN']);
+      expect(step('serviceSecondPause').served).toEqual([{ code: 'BAD_USER_INPUT', reason: 'office_pause_active' }]);
     });
   });
 });

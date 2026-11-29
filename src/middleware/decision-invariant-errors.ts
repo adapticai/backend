@@ -45,6 +45,8 @@ export type DecisionInvariant =
   | 'office_policy_mandate_mismatch'
   | 'proposal_reference_invalid'
   | 'proposal_currency'
+  | 'office_record_reference_invalid'
+  | 'office_pause_active'
   | 'holder_freeze_active';
 
 /**
@@ -72,6 +74,8 @@ export const DECISION_INVARIANTS: ReadonlySet<string> = new Set<DecisionInvarian
   'office_policy_mandate_mismatch',
   'proposal_reference_invalid',
   'proposal_currency',
+  'office_record_reference_invalid',
+  'office_pause_active',
   'holder_freeze_active',
 ]);
 
@@ -92,6 +96,8 @@ const REFUSALS: ReadonlyArray<readonly [RegExp, DecisionInvariant]> = [
   [/office_policy_mandate_mismatch/, 'office_policy_mandate_mismatch'],
   [/proposal_reference_invalid/, 'proposal_reference_invalid'],
   [/proposals_currency_check/, 'proposal_currency'],
+  [/office_record_reference_invalid/, 'office_record_reference_invalid'],
+  [/office_pauses_active_key/, 'office_pause_active'],
   [/approval_decisions_step_approved_key/, 'approval_step_decided'],
   [/approvals_amount_currency_check/, 'approval_amount_currency'],
   [/approval_decisions_deadline_key/, 'approval_deadline_decided'],
@@ -108,6 +114,8 @@ const DECISION_MODEL_SUFFIXES = [
   'ApprovalMatrixRule',
   'Absence',
   'Proposal',
+  'OfficePause',
+  'CashBalance',
 ] as const;
 
 /**
@@ -154,6 +162,8 @@ export function decisionInvariantOf(
   }
   if (code === 'P2002' && fieldName.endsWith('HolderFreeze'))
     return 'holder_freeze_active';
+  if (code === 'P2002' && fieldName.endsWith('OfficePause'))
+    return 'office_pause_active';
   return null;
 }
 
