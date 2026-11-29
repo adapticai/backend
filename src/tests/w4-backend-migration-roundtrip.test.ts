@@ -38,8 +38,8 @@ const SUITE_TIMEOUT_MS = 120_000;
 const ADDED_COLUMNS: Readonly<Record<string, readonly string[]>> = {
   approval_decisions: ['step'],
   funds: ['stage'],
-  holdings: ['shareClassId'],
-  investor_transactions: ['shareClassId'],
+  holdings: ['shareClassId', 'holderAccountId'],
+  investor_transactions: ['shareClassId', 'holderAccountId'],
 };
 
 type Row = Record<string, unknown>;

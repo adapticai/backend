@@ -18,7 +18,12 @@ interface StepResult {
 }
 interface Report {
   steps: Record<string, StepResult>;
-  facts: { ids: Record<string, string>; item2: Record<string, string> };
+  facts: {
+    ids: Record<string, string>;
+    item2: Record<string, string>;
+    item3: Record<string, string>;
+    accountFilterInputs: string[];
+  };
 }
 
 const DATABASE_URL = process.env.W4_SERVED_DATABASE_URL;
@@ -218,6 +223,65 @@ describe('Wave 4 backend on the served schema', () => {
     it('reads an existing holding with no class, and a fund with no stage, as null', () => {
       expect(step('holdingClassNull').data).toMatchObject({ holding: { id: item2().legacyHolding, shareClassId: null } });
       expect(step('fundStageNull').data).toMatchObject({ fund: { id: item2().fund, stage: null } });
+    });
+  });
+
+  describe('item 3: holder accounts (AG-11)', () => {
+    const ids = (name: string): string[] =>
+      ((step(name).data?.holderAccounts as Array<{ id: string }> | undefined) ?? []).map((row) => row.id);
+    const item3 = (): Record<string, string> => report.facts.item3;
+    const total = (name: string): unknown => (step(name).data?.aggregateHolderAccount as { _count: { _all: number } } | undefined)?._count._all;
+
+    it("serves every account on the register to the manager's members and to the office's all-entities member", () => {
+      for (const who of ['pm', 'olga']) {
+        expect(step(`accounts_${who}`).errors, who).toEqual([]);
+        expect(ids(`accounts_${who}`), who).toEqual([item3().acc1, item3().acc2]);
+        expect(total(`accountCount_${who}`), who).toBe(2);
+      }
+    });
+
+    it("serves an office member only the accounts of the entities in their scope, and an auditor only the grant's entities", () => {
+      expect(ids('accounts_lea')).toEqual([item3().acc1]);
+      expect(step('account2_lea').data).toEqual({ holderAccount: null });
+      expect(total('accountCount_lea')).toBe(1);
+      expect(ids('accounts_aud')).toEqual([item3().acc2]);
+      expect(step('account2_aud').data).toMatchObject({ holderAccount: { id: item3().acc2 } });
+      expect(total('accountCount_aud')).toBe(1);
+    });
+
+    it('serves none to a role holder, an assignment to the fund, another organisation or no identity, from any root', () => {
+      for (const who of ['role', 'assignee', 'outsider', 'anonymous']) {
+        expect(ids(`accounts_${who}`), who).toEqual([]);
+        expect(step(`account2_${who}`).data, who).toEqual({ holderAccount: null });
+        expect(total(`accountCount_${who}`), who).toBe(0);
+      }
+    });
+
+    it('never counts a hidden account through a fund or a share class _count', () => {
+      expect(step('fundCount_pm').data).toMatchObject({ fund: { _count: { holderAccounts: 2 } } });
+      expect(step('classCount_pm').data).toMatchObject({ shareClass: { _count: { holderAccounts: 1 } } });
+      // The role holder reads the fund and its class (ROLE-03) but no account.
+      expect(step('fundCount_role').data).toMatchObject({ fund: { id: item3().fund } });
+      expect([null, 0]).toContain((step('fundCount_role').data?.fund as { _count: { holderAccounts: number } | null })._count?.holderAccounts ?? null);
+      expect(step('classCount_role').data).toMatchObject({ shareClass: { id: item3().classA, _count: { holderAccounts: 0 } } });
+      // An assignment reads the fund, not its register.
+      expect([null, 0]).toContain((step('fundCount_assignee').data?.fund as { _count: { holderAccounts: number } | null })._count?.holderAccounts ?? null);
+      // Fund reads are staged by TENANCY_SCOPING_MODE (shadow here), so another
+      // organisation may read the fund row itself; never its accounts' count.
+      for (const who of ['outsider', 'anonymous']) {
+        const fund = step(`fundCount_${who}`).data?.fund as { _count: { holderAccounts: number } | null } | null;
+        expect([null, 0], who).toContain(fund?._count?.holderAccounts ?? null);
+      }
+    });
+
+    it("tests a relation filter only on rows the reader may see, and no other root's input can filter accounts", () => {
+      expect(step('accountsByInvestorFilterLea').data).toEqual({ holderAccounts: [] });
+      expect(report.facts.accountFilterInputs).toEqual([]);
+    });
+
+    it("keeps writes the service's, and reads an existing holding with no account as null", () => {
+      expect(step('userCreatesAccount').codes).toEqual(['FORBIDDEN']);
+      expect(step('holdingAccountNull').data).toMatchObject({ holding: { holderAccountId: null } });
     });
   });
 });

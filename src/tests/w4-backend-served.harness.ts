@@ -444,6 +444,83 @@ async function main(): Promise<void> {
   steps.holdingClassNull = await run(schema, prisma, SERVICE, `query($id: String!) { holding(where: { id: $id }) { id shareClassId units } }`, { id: legacyHolding.id });
   steps.fundStageNull = await run(schema, prisma, SERVICE, `query($id: String!) { fund(where: { id: $id }) { id stage } }`, { id: fund.id });
 
+  // Item 3: holder accounts. Read under the investor rule: within the
+  // reader's entity scope in the owning office (a member's, an auditor
+  // grant's), or by the members of the manager whose register the entity is
+  // on; never through another root, relation or count.
+  const [lea, olga, aud] = await Promise.all(
+    ['lea', 'olga', 'aud'].map((who) => prisma.user.create({ data: { email: `w4-${who}-${tag}@example.test` } }))
+  );
+  const office = await prisma.organization.create({ data: { name: `Office ${tag}`, slug: `w4-office-${tag}`, kind: 'ALLOCATOR_OFFICE' } });
+  const inv1 = await prisma.investor.create({ data: { name: 'Entity 1', organizationId: manager.id, officeOrganizationId: office.id } });
+  const inv2 = await prisma.investor.create({ data: { name: 'Entity 2', organizationId: manager.id, officeOrganizationId: office.id } });
+  await prisma.orgMembership.createMany({
+    data: [
+      { organizationId: office.id, userId: lea.id, role: 'INVESTMENT_LEAD', entityScopeIds: [inv1.id] },
+      { organizationId: office.id, userId: olga.id, role: 'OWNER', entityScopeAll: true },
+    ],
+  });
+  await prisma.auditorGrant.create({
+    data: {
+      officeOrganizationId: office.id,
+      userId: aud.id,
+      entityIds: [inv2.id],
+      periodFrom: new Date(now - 30 * DAY_MS),
+      periodTo: new Date(now),
+      expiresAt: new Date(now + DAY_MS),
+      grantedById: olga.id,
+    },
+  });
+  const acc1 = await prisma.holderAccount.create({
+    data: { investorId: inv1.id, fundId: fund.id, shareClassId: classA.id, status: 'OPEN', openedAt: new Date(now), registryRef: 'REG-1' },
+  });
+  const acc2 = await prisma.holderAccount.create({ data: { investorId: inv2.id, fundId: fund.id, status: 'PENDING' } });
+  facts.item3 = { acc1: acc1.id, acc2: acc2.id, inv1: inv1.id, inv2: inv2.id, fund: fund.id, classA: classA.id };
+
+  const ACCOUNTS = `query { holderAccounts(orderBy: [{ createdAt: asc }]) { id investorId fundId shareClassId status registryRef openedAt closedAt } }`;
+  const ACCOUNT = `query($id: String!) { holderAccount(where: { id: $id }) { id } }`;
+  const COUNT = `query { aggregateHolderAccount { _count { _all } } }`;
+  const FUND_COUNT = `query($id: String!) { fund(where: { id: $id }) { id _count { holderAccounts } } }`;
+  const CLASS_COUNT = `query($id: String!) { shareClass(where: { id: $id }) { id _count { holderAccounts } } }`;
+  for (const [who, principal] of [
+    ['pm', asUser(pat)],
+    ['olga', asUser(olga)],
+    ['lea', asUser(lea)],
+    ['aud', asUser(aud)],
+    ['role', asUser(ova)],
+    ['assignee', asUser(asa)],
+    ['outsider', asUser(mal)],
+    ['anonymous', null],
+  ] as const) {
+    steps[`accounts_${who}`] = await run(schema, prisma, principal, ACCOUNTS);
+    steps[`account2_${who}`] = await run(schema, prisma, principal, ACCOUNT, { id: acc2.id });
+    steps[`accountCount_${who}`] = await run(schema, prisma, principal, COUNT);
+    steps[`fundCount_${who}`] = await run(schema, prisma, principal, FUND_COUNT, { id: fund.id });
+    steps[`classCount_${who}`] = await run(schema, prisma, principal, CLASS_COUNT, { id: classA.id });
+  }
+  steps.accountsByInvestorFilterLea = await run(
+    schema,
+    prisma,
+    asUser(lea),
+    `query($name: String!) { holderAccounts(where: { investor: { is: { name: { equals: $name } } } }) { id } }`,
+    { name: 'Entity 2' }
+  );
+  steps.userCreatesAccount = await run(schema, prisma, asUser(olga), `mutation($data: HolderAccountCreateInput!) { createOneHolderAccount(data: $data) { id } }`, {
+    data: { investor: { connect: { id: inv1.id } }, fund: { connect: { id: otherFund.id } } },
+  });
+  steps.holdingAccountNull = await run(schema, prisma, SERVICE, `query($id: String!) { holding(where: { id: $id }) { id holderAccountId } }`, { id: legacyHolding.id });
+  // Every input field that could filter holder accounts from another root.
+  const accountFilterInputs: string[] = [];
+  for (const type of Object.values(schema.getTypeMap())) {
+    if (!('getFields' in type) || type.name.startsWith('__') || type.name.startsWith('HolderAccount')) continue;
+    if (!type.constructor.name.includes('InputObject')) continue;
+    for (const field of Object.values((type as { getFields(): Record<string, { type: unknown }> }).getFields())) {
+      if (/HolderAccount(ListRelationFilter|NullableRelationFilter|RelationFilter|ScalarRelationFilter|WhereInput)/.test(String(field.type)))
+        accountFilterInputs.push(`${type.name}.${(field as unknown as { name: string }).name}`);
+    }
+  }
+  facts.accountFilterInputs = accountFilterInputs.sort();
+
   await prisma.$disconnect();
   process.stdout.write(
     `<<<RESULTS>>>${JSON.stringify({ steps, facts })}<<<END>>>\n`

@@ -102,6 +102,7 @@ import {
   FUND_RECORD_MODELS,
   GOVERNED_MODELS,
   ORGANISATION_DECISION_MODELS,
+  REGISTER_MODELS,
 } from './tenancy-scope';
 
 /** Operating mode of the mutation guard. See the module doc. */
@@ -223,6 +224,7 @@ export const ALWAYS_ENFORCED_MUTATION_MODELS: ReadonlySet<string> = new Set<stri
   ...ACCESS_MODELS,
   ...ORGANISATION_DECISION_MODELS,
   ...FUND_RECORD_MODELS,
+  ...REGISTER_MODELS,
   ...TOTP_CUSTOM_MUTATIONS,
   ...APPROVAL_DECISION_CUSTOM_MUTATIONS,
 ]);

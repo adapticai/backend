@@ -6542,6 +6542,10 @@ model Fund {
   /// @TypeGraphQL.omit(output: true, input: true)
   shareClasses ShareClass[]
 
+  /// The holder accounts on the fund's register. TYPESTRING.SKIP=true GQL.SKIP=true Read through the root adaptic.holderAccount.* resolvers, which hold an office's entities to the reader's entity scope; the back-relation is on neither the GraphQL output nor any input, so it can neither be read nor filtered around that scope.
+  /// @TypeGraphQL.omit(output: true, input: true)
+  holderAccounts HolderAccount[]
+
   /// Every version of the fund's dealing terms. TYPESTRING.SKIP=true GQL.SKIP=true Read through the root adaptic.<model>.* resolvers, which scope rows to the caller's organizations; the back-relation is on neither the GraphQL output nor any input, so it can neither be read nor written around that scope.
   /// @TypeGraphQL.omit(output: true, input: true)
   fundTermsVersions FundTermsVersion[]
@@ -7149,6 +7153,10 @@ model Investor {
   /// Capital-ledger transactions for this investor. TYPESTRING.SKIP=true GQL.SKIP=true
   transactions InvestorTransaction[]
 
+  /// The investor's holder accounts. TYPESTRING.SKIP=true GQL.SKIP=true Read through the root adaptic.holderAccount.* resolvers, which hold an office's entities to the reader's entity scope; the back-relation is on neither the GraphQL output nor any input, so it can neither be read nor filtered around that scope.
+  /// @TypeGraphQL.omit(output: true, input: true)
+  holderAccounts HolderAccount[]
+
   /// Investor-relations documents for this investor. TYPESTRING.SKIP=true GQL.SKIP=true
   documents InvestorDocument[]
 
@@ -7227,6 +7235,13 @@ model Holding {
   /// @TypeGraphQL.omit(output: true, input: true)
   shareClass ShareClass? @relation(fields: [shareClassId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
+  /// The holder account the record is booked to (AG-11). Null where none is recorded (every record before Wave 4); never guessed. TYPESTRING.SKIP=true
+  holderAccountId String? @db.Uuid
+
+  /// Relation to the holder account. TYPESTRING.SKIP=true GQL.SKIP=true Read the account by holderAccountId through the holder-account reads; the relation is on neither the GraphQL output nor any input.
+  /// @TypeGraphQL.omit(output: true, input: true)
+  holderAccount HolderAccount? @relation(fields: [holderAccountId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
   /// Timestamp when the holding was created. TYPESTRING.SKIP=true
   createdAt DateTime @default(now())
 
@@ -7240,6 +7255,7 @@ model Holding {
   @@index([fundId])
   @@index([investorId])
   @@index([shareClassId])
+  @@index([holderAccountId])
   @@map(name: "holdings")
 }
 
@@ -7271,6 +7287,13 @@ model InvestorTransaction {
   /// Relation to the share class. TYPESTRING.SKIP=true GQL.SKIP=true Read the class by shareClassId through the share-class reads; the relation is on neither the GraphQL output nor any input.
   /// @TypeGraphQL.omit(output: true, input: true)
   shareClass ShareClass? @relation(fields: [shareClassId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  /// The holder account the record is booked to (AG-11). Null where none is recorded (every record before Wave 4); never guessed. TYPESTRING.SKIP=true
+  holderAccountId String? @db.Uuid
+
+  /// Relation to the holder account. TYPESTRING.SKIP=true GQL.SKIP=true Read the account by holderAccountId through the holder-account reads; the relation is on neither the GraphQL output nor any input.
+  /// @TypeGraphQL.omit(output: true, input: true)
+  holderAccount HolderAccount? @relation(fields: [holderAccountId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   /// Type of capital transaction.
   type InvestorTransactionType
@@ -7335,6 +7358,7 @@ model InvestorTransaction {
   @@index([status])
   @@index([type])
   @@index([shareClassId])
+  @@index([holderAccountId])
   @@map(name: "investor_transactions")
 }
 
@@ -8954,6 +8978,10 @@ model ShareClass {
   /// @TypeGraphQL.omit(output: true, input: true)
   investorTransactions InvestorTransaction[]
 
+  /// Holder accounts in the class. TYPESTRING.SKIP=true GQL.SKIP=true
+  /// @TypeGraphQL.omit(output: true, input: true)
+  holderAccounts HolderAccount[]
+
   /// Timestamp when the class was created. TYPESTRING.SKIP=true
   createdAt DateTime @default(now())
 
@@ -9030,4 +9058,77 @@ model FundTermsVersion {
   @@unique([fundId, shareClassId, version])
   @@index([shareClassId])
   @@map(name: "fund_terms")
+}
+
+// Where a holder account stands (AG-11).
+enum HolderAccountStatus {
+  /// Opening: not yet on the register.
+  PENDING
+
+  /// On the register.
+  OPEN
+
+  /// Closed.
+  CLOSED
+}
+
+// A holder's account on a fund's register, per share class (AG-11, the
+// MO-shared investor register). The entity's records (holdings,
+// transactions) book to it. Read within the reader's entity scope (an office
+// member's, an auditor grant's `entityIds`) or by the members of the manager
+// whose register the entity is on; written by the service only.
+model HolderAccount {
+  /// Unique identifier for the account. TYPESTRING.SKIP=true
+  id String @id @default(uuid()) @db.Uuid
+
+  /// The holder. TYPESTRING.SKIP=true
+  investorId String @db.Uuid
+
+  /// Relation to the holder. TYPESTRING.SKIP=true GQL.SKIP=true Read the holder by investorId through the investor reads, which hold an office's entities to the reader's entity scope; the relation is not on the GraphQL output.
+  /// @TypeGraphQL.omit(output: true)
+  investor Investor @relation(fields: [investorId], references: [id], onDelete: Cascade)
+
+  /// The fund whose register the account is on. TYPESTRING.SKIP=true
+  fundId String @db.Uuid
+
+  /// Relation to the fund. TYPESTRING.SKIP=true GQL.INCLUDE=['id','name','slug','organizationId']
+  fund Fund @relation(fields: [fundId], references: [id], onDelete: Cascade)
+
+  /// The share class of the account; null for a fund with no classes recorded. A class of another fund is refused (a composite foreign key). TYPESTRING.SKIP=true
+  shareClassId String? @db.Uuid
+
+  /// Relation to the class. TYPESTRING.SKIP=true GQL.SKIP=true Read the class by shareClassId through the share-class reads.
+  /// @TypeGraphQL.omit(output: true, input: true)
+  shareClass ShareClass? @relation(fields: [shareClassId, fundId], references: [id, fundId], onDelete: NoAction, onUpdate: NoAction)
+
+  /// The registrar's or transfer agent's reference for the account, when one is issued.
+  registryRef String?
+
+  /// Where the account stands.
+  status HolderAccountStatus @default(PENDING)
+
+  /// When the account opened. Null until it does.
+  openedAt DateTime?
+
+  /// When the account closed. Null while it is not closed.
+  closedAt DateTime?
+
+  /// Holdings booked to the account. TYPESTRING.SKIP=true GQL.SKIP=true
+  /// @TypeGraphQL.omit(output: true, input: true)
+  holdings Holding[]
+
+  /// Transactions booked to the account. TYPESTRING.SKIP=true GQL.SKIP=true
+  /// @TypeGraphQL.omit(output: true, input: true)
+  investorTransactions InvestorTransaction[]
+
+  /// Timestamp when the account was created. TYPESTRING.SKIP=true
+  createdAt DateTime @default(now())
+
+  /// Timestamp when the account was last updated. TYPESTRING.SKIP=true
+  updatedAt DateTime @updatedAt
+
+  @@unique([investorId, fundId, shareClassId])
+  @@index([fundId])
+  @@index([shareClassId])
+  @@map(name: "holder_accounts")
 }

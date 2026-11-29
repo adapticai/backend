@@ -19,6 +19,7 @@ if (!DATABASE_URL) {
 let prisma: PrismaClient;
 let fundId: string;
 let otherFundId: string;
+let orgId: string;
 
 /** `ok`, or the constraint the database named. */
 async function outcome(write: Promise<unknown>): Promise<string> {
@@ -27,7 +28,7 @@ async function outcome(write: Promise<unknown>): Promise<string> {
     return 'ok';
   } catch (error: unknown) {
     const message = withoutCodeFrame(String((error as Error).message));
-    const named = message.match(/(share_classes|fund_terms)_[A-Za-z_]+/);
+    const named = message.match(/(share_classes|fund_terms|holder_accounts)_[A-Za-z_]+/);
     if (named) return named[0];
     if ((error as { code?: unknown }).code === 'P2002') return 'unique_violation';
     if ((error as { code?: unknown }).code === 'P2003') return 'foreign_key_violation';
@@ -38,6 +39,7 @@ async function outcome(write: Promise<unknown>): Promise<string> {
 beforeAll(async () => {
   prisma = new PrismaClient({ datasourceUrl: DATABASE_URL });
   const org = await prisma.organization.create({ data: { name: 'Records', slug: `records-${randomUUID().slice(0, 8)}` } });
+  orgId = org.id;
   fundId = (await prisma.fund.create({ data: { name: 'F', slug: `f-${randomUUID().slice(0, 8)}`, organizationId: org.id } })).id;
   otherFundId = (await prisma.fund.create({ data: { name: 'G', slug: `g-${randomUUID().slice(0, 8)}`, organizationId: org.id } })).id;
 });
@@ -79,5 +81,27 @@ describe('fund terms versions', () => {
     expect(await outcome(terms({ version: 11, cutOffLocalTime: '25:00' }))).toBe('fund_terms_values_check');
     expect(await outcome(terms({ version: 12, gate: '1.5' }))).toBe('fund_terms_values_check');
     expect(await outcome(terms({ version: 0 }))).toBe('fund_terms_values_check');
+  });
+});
+
+describe('holder accounts (20261130120000_holder_accounts)', () => {
+  it('one account per holder, fund and class, including a fund with no classes; never a class of another fund; a lifecycle that holds together', async () => {
+    const investor = await prisma.investor.create({ data: { name: 'Holder', organizationId: orgId } });
+    const own = await prisma.shareClass.create({ data: { fundId, code: 'H', name: 'H', currency: 'USD' } });
+    const foreign = await prisma.shareClass.create({ data: { fundId: otherFundId, code: 'H', name: 'H', currency: 'USD' } });
+    const account = (data: Record<string, unknown>): Promise<unknown> =>
+      prisma.holderAccount.create({ data: { investorId: investor.id, fundId, ...data } as never });
+    expect(await outcome(account({}))).toBe('ok');
+    expect(await outcome(account({}))).toBe('unique_violation');
+    expect(await outcome(account({ shareClassId: own.id }))).toBe('ok');
+    expect(await outcome(account({ shareClassId: own.id }))).toBe('unique_violation');
+    expect(await outcome(account({ shareClassId: foreign.id }))).toMatch(/holder_accounts_shareClassId_fundId_fkey|foreign_key_violation/);
+    const other = await prisma.investor.create({ data: { name: 'Other holder', organizationId: orgId } });
+    const lifecycle = (data: Record<string, unknown>): Promise<unknown> =>
+      prisma.holderAccount.create({ data: { investorId: other.id, fundId: otherFundId, ...data } as never });
+    expect(await outcome(lifecycle({ status: 'OPEN' }))).toMatch(/holder_accounts_lifecycle_check/);
+    expect(await outcome(lifecycle({ status: 'CLOSED', openedAt: new Date(2026, 1, 2), closedAt: new Date(2026, 1, 1) }))).toMatch(/holder_accounts_lifecycle_check/);
+    expect(await outcome(lifecycle({ status: 'PENDING', closedAt: new Date() }))).toMatch(/holder_accounts_lifecycle_check/);
+    expect(await outcome(lifecycle({ status: 'OPEN', openedAt: new Date() }))).toBe('ok');
   });
 });

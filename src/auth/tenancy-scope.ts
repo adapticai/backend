@@ -137,6 +137,18 @@ export const ORGANISATION_DECISION_MODELS = ['Approval', 'ApprovalDecision', 'Fu
 export const FUND_RECORD_MODELS = ['ShareClass', 'FundTermsVersion'] as const;
 
 /**
+ * The register models born in Wave 4 (AG-11): an entity's holder account on
+ * a fund's register (`HolderAccount`). An account is one of an entity's
+ * records, so it is read under the investor rule ({@link INVESTOR_RECORD_MODELS}):
+ * within the reader's entity scope in the owning office (a member's, or an
+ * active auditor grant's `entityIds`), or by the members of the manager whose
+ * register the entity is on, from every root, relation and count. It was
+ * born after the guard, so its generated writes are the service's in every
+ * mode.
+ */
+export const REGISTER_MODELS = ['HolderAccount'] as const;
+
+/**
  * Models scoped on READ only: the middleware classifies their read fields and
  * none of their writes.
  *
@@ -195,6 +207,7 @@ export const READ_SCOPED_MODELS = [
   'InvestorTransaction',
   'InvestorDocument',
   'TaxDocument',
+  ...REGISTER_MODELS,
   ...ORGANISATION_DECISION_MODELS,
   ...FUND_RECORD_MODELS,
 ] as const;
@@ -224,6 +237,7 @@ export const OFFICE_SCOPED_MODELS: ReadonlySet<string> = new Set<string>([
   'InvestorTransaction',
   'InvestorDocument',
   'TaxDocument',
+  'HolderAccount',
   'AuditorGrant',
   'EntityGroup',
 ]);
@@ -335,6 +349,7 @@ const PLURAL_FIELD: Record<ScopedModel, string> = {
   FundDealingState: 'fundDealingStates',
   HolderFreeze: 'holderFreezes',
   ShareClass: 'shareClasses',
+  HolderAccount: 'holderAccounts',
   FundTermsVersion: 'fundTermsVersions',
 };
 
@@ -785,6 +800,7 @@ export function buildScopeWhere(
     case 'Holding':
     case 'InvestorTransaction':
     case 'TaxDocument':
+    case 'HolderAccount':
       return { investor: { is: investorReadScope(office) } };
     case 'InvestorDocument':
       // A fund-wide document names no investor and keeps its reach.
@@ -811,6 +827,7 @@ export const INVESTOR_RECORD_MODELS: ReadonlySet<string> = new Set([
   'InvestorTransaction',
   'InvestorDocument',
   'TaxDocument',
+  'HolderAccount',
 ]);
 
 /**
@@ -833,6 +850,7 @@ export function investorRecordReadScope(model: string, office: OfficeScope | nul
     case 'Holding':
     case 'InvestorTransaction':
     case 'TaxDocument':
+    case 'HolderAccount':
       return { investor: { is: investor } };
     case 'InvestorDocument':
       return { OR: [{ investorId: { equals: null } }, { investor: { is: investor } }] };
@@ -945,6 +963,7 @@ export function anonymousScopeWhere(model: ScopedModel): WhereFragment | null {
     case 'Holding':
     case 'InvestorTransaction':
     case 'TaxDocument':
+    case 'HolderAccount':
       return { investor: { is: INVESTOR_NOT_OFFICE_OWNED } };
     case 'InvestorDocument':
       return { OR: [{ investorId: { equals: null } }, { investor: { is: INVESTOR_NOT_OFFICE_OWNED } }] };
@@ -1096,6 +1115,7 @@ function singleDataInScope(
     case 'InvestorTransaction':
     case 'InvestorDocument':
     case 'TaxDocument':
+    case 'HolderAccount':
     case 'Approval':
     case 'ApprovalDecision':
     case 'FundDealingState':
@@ -1331,6 +1351,7 @@ function readAlreadyScoped(
     case 'InvestorTransaction':
     case 'InvestorDocument':
     case 'TaxDocument':
+    case 'HolderAccount':
     case 'Approval':
     case 'ApprovalDecision':
     case 'FundDealingState':

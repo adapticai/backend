@@ -6111,6 +6111,9 @@ import { logger } from './utils/logger';
             shareClassId: item.shareClassId !== undefined ? {
                 equals: item.shareClassId
               } : undefined,
+            holderAccountId: item.holderAccountId !== undefined ? {
+                equals: item.holderAccountId
+              } : undefined,
           },
           update: {
             id: item.id !== undefined ? {
@@ -6176,6 +6179,9 @@ import { logger } from './utils/logger';
               } : undefined,
             shareClassId: item.shareClassId !== undefined ? {
                 equals: item.shareClassId
+              } : undefined,
+            holderAccountId: item.holderAccountId !== undefined ? {
+                equals: item.holderAccountId
               } : undefined,
             type: item.type !== undefined ? {
                 equals: item.type
@@ -7496,6 +7502,9 @@ import { logger } from './utils/logger';
             shareClassId: item.shareClassId !== undefined ? {
                 equals: item.shareClassId
               } : undefined,
+            holderAccountId: item.holderAccountId !== undefined ? {
+                equals: item.holderAccountId
+              } : undefined,
           },
           update: {
             id: item.id !== undefined ? {
@@ -7561,6 +7570,9 @@ import { logger } from './utils/logger';
               } : undefined,
             shareClassId: item.shareClassId !== undefined ? {
                 equals: item.shareClassId
+              } : undefined,
+            holderAccountId: item.holderAccountId !== undefined ? {
+                equals: item.holderAccountId
               } : undefined,
             type: item.type !== undefined ? {
                 equals: item.type
@@ -16579,6 +16591,9 @@ import { logger } from './utils/logger';
           shareClassId: item.shareClassId !== undefined ? {
               equals: item.shareClassId
             } : undefined,
+          holderAccountId: item.holderAccountId !== undefined ? {
+              equals: item.holderAccountId
+            } : undefined,
         },
         update: {
           id: item.id !== undefined ? {
@@ -16726,6 +16741,9 @@ import { logger } from './utils/logger';
               } : undefined,
             shareClassId: item.shareClassId !== undefined ? {
                 equals: item.shareClassId
+              } : undefined,
+            holderAccountId: item.holderAccountId !== undefined ? {
+                equals: item.holderAccountId
               } : undefined,
             type: item.type !== undefined ? {
                 equals: item.type
@@ -16930,6 +16948,9 @@ import { logger } from './utils/logger';
           shareClassId: item.shareClassId !== undefined ? {
               equals: item.shareClassId
             } : undefined,
+          holderAccountId: item.holderAccountId !== undefined ? {
+              equals: item.holderAccountId
+            } : undefined,
           type: item.type !== undefined ? {
               equals: item.type
             } : undefined,
@@ -17110,6 +17131,9 @@ import { logger } from './utils/logger';
               } : undefined,
             shareClassId: item.holding.shareClassId !== undefined ? {
                 equals: item.holding.shareClassId
+              } : undefined,
+            holderAccountId: item.holding.holderAccountId !== undefined ? {
+                equals: item.holding.holderAccountId
               } : undefined,
           },
           update: {
@@ -31129,6 +31153,9 @@ import { logger } from './utils/logger';
             shareClassId: item.shareClassId !== undefined ? {
                 equals: item.shareClassId
               } : undefined,
+            holderAccountId: item.holderAccountId !== undefined ? {
+                equals: item.holderAccountId
+              } : undefined,
           },
           update: {
             id: item.id !== undefined ? {
@@ -31194,6 +31221,9 @@ import { logger } from './utils/logger';
               } : undefined,
             shareClassId: item.shareClassId !== undefined ? {
                 equals: item.shareClassId
+              } : undefined,
+            holderAccountId: item.holderAccountId !== undefined ? {
+                equals: item.holderAccountId
               } : undefined,
             type: item.type !== undefined ? {
                 equals: item.type
@@ -32514,6 +32544,9 @@ import { logger } from './utils/logger';
             shareClassId: item.shareClassId !== undefined ? {
                 equals: item.shareClassId
               } : undefined,
+            holderAccountId: item.holderAccountId !== undefined ? {
+                equals: item.holderAccountId
+              } : undefined,
           },
           update: {
             id: item.id !== undefined ? {
@@ -32579,6 +32612,9 @@ import { logger } from './utils/logger';
               } : undefined,
             shareClassId: item.shareClassId !== undefined ? {
                 equals: item.shareClassId
+              } : undefined,
+            holderAccountId: item.holderAccountId !== undefined ? {
+                equals: item.holderAccountId
               } : undefined,
             type: item.type !== undefined ? {
                 equals: item.type
@@ -41597,6 +41633,9 @@ import { logger } from './utils/logger';
           shareClassId: item.shareClassId !== undefined ? {
               equals: item.shareClassId
             } : undefined,
+          holderAccountId: item.holderAccountId !== undefined ? {
+              equals: item.holderAccountId
+            } : undefined,
         },
         update: {
           id: item.id !== undefined ? {
@@ -41744,6 +41783,9 @@ import { logger } from './utils/logger';
               } : undefined,
             shareClassId: item.shareClassId !== undefined ? {
                 equals: item.shareClassId
+              } : undefined,
+            holderAccountId: item.holderAccountId !== undefined ? {
+                equals: item.holderAccountId
               } : undefined,
             type: item.type !== undefined ? {
                 equals: item.type
@@ -41948,6 +41990,9 @@ import { logger } from './utils/logger';
           shareClassId: item.shareClassId !== undefined ? {
               equals: item.shareClassId
             } : undefined,
+          holderAccountId: item.holderAccountId !== undefined ? {
+              equals: item.holderAccountId
+            } : undefined,
           type: item.type !== undefined ? {
               equals: item.type
             } : undefined,
@@ -42128,6 +42173,9 @@ import { logger } from './utils/logger';
               } : undefined,
             shareClassId: item.holding.shareClassId !== undefined ? {
                 equals: item.holding.shareClassId
+              } : undefined,
+            holderAccountId: item.holding.holderAccountId !== undefined ? {
+                equals: item.holding.holderAccountId
               } : undefined,
           },
           update: {
@@ -51113,6 +51161,9 @@ import { logger } from './utils/logger';
             shareClassId: item.shareClassId !== undefined ? {
                 equals: item.shareClassId
               } : undefined,
+            holderAccountId: item.holderAccountId !== undefined ? {
+                equals: item.holderAccountId
+              } : undefined,
           },
           update: {
             id: item.id !== undefined ? {
@@ -51178,6 +51229,9 @@ import { logger } from './utils/logger';
               } : undefined,
             shareClassId: item.shareClassId !== undefined ? {
                 equals: item.shareClassId
+              } : undefined,
+            holderAccountId: item.holderAccountId !== undefined ? {
+                equals: item.holderAccountId
               } : undefined,
             type: item.type !== undefined ? {
                 equals: item.type
@@ -52498,6 +52552,9 @@ import { logger } from './utils/logger';
             shareClassId: item.shareClassId !== undefined ? {
                 equals: item.shareClassId
               } : undefined,
+            holderAccountId: item.holderAccountId !== undefined ? {
+                equals: item.holderAccountId
+              } : undefined,
           },
           update: {
             id: item.id !== undefined ? {
@@ -52563,6 +52620,9 @@ import { logger } from './utils/logger';
               } : undefined,
             shareClassId: item.shareClassId !== undefined ? {
                 equals: item.shareClassId
+              } : undefined,
+            holderAccountId: item.holderAccountId !== undefined ? {
+                equals: item.holderAccountId
               } : undefined,
             type: item.type !== undefined ? {
                 equals: item.type
@@ -61581,6 +61641,9 @@ import { logger } from './utils/logger';
           shareClassId: item.shareClassId !== undefined ? {
               equals: item.shareClassId
             } : undefined,
+          holderAccountId: item.holderAccountId !== undefined ? {
+              equals: item.holderAccountId
+            } : undefined,
         },
         update: {
           id: item.id !== undefined ? {
@@ -61728,6 +61791,9 @@ import { logger } from './utils/logger';
               } : undefined,
             shareClassId: item.shareClassId !== undefined ? {
                 equals: item.shareClassId
+              } : undefined,
+            holderAccountId: item.holderAccountId !== undefined ? {
+                equals: item.holderAccountId
               } : undefined,
             type: item.type !== undefined ? {
                 equals: item.type
@@ -61932,6 +61998,9 @@ import { logger } from './utils/logger';
           shareClassId: item.shareClassId !== undefined ? {
               equals: item.shareClassId
             } : undefined,
+          holderAccountId: item.holderAccountId !== undefined ? {
+              equals: item.holderAccountId
+            } : undefined,
           type: item.type !== undefined ? {
               equals: item.type
             } : undefined,
@@ -62112,6 +62181,9 @@ import { logger } from './utils/logger';
               } : undefined,
             shareClassId: item.holding.shareClassId !== undefined ? {
                 equals: item.holding.shareClassId
+              } : undefined,
+            holderAccountId: item.holding.holderAccountId !== undefined ? {
+                equals: item.holding.holderAccountId
               } : undefined,
           },
           update: {

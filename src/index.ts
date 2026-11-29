@@ -74,6 +74,7 @@ import { Fund } from './Fund';
 import { FundAssignment } from './FundAssignment';
 import { FundDealingState } from './FundDealingState';
 import { FundTermsVersion } from './FundTermsVersion';
+import { HolderAccount } from './HolderAccount';
 import { HolderFreeze } from './HolderFreeze';
 import { Holding } from './Holding';
 import { InstitutionalFlowSignal } from './InstitutionalFlowSignal';
@@ -179,6 +180,7 @@ const adaptic = {
   fundAssignment: FundAssignment,
   fundDealingState: FundDealingState,
   fundTermsVersion: FundTermsVersion,
+  holderAccount: HolderAccount,
   holderFreeze: HolderFreeze,
   holding: Holding,
   institutionalFlowSignal: InstitutionalFlowSignal,
