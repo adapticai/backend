@@ -1,9 +1,9 @@
 /**
  * The Wave 4 backend surface on the served schema, against a real Postgres
  * built from the migration history: the schema as src/server.ts assembles it
- * (generated resolvers, the custom resolvers, the global middlewares, the
- * mutation guard and the authorization checker), executed with a service, an
- * admin and a user principal.
+ * (the production resolver list from src/config/served-resolvers.ts, the
+ * global middlewares, the mutation guard and the authorization checker),
+ * executed with a service, an admin and a user principal.
  *
  * Item 1, the approvals settle: who may call `decideApproval`; the refusals
  * it and the generated writes answer, with the invariant in
@@ -18,15 +18,8 @@ import { PrismaClient } from '@prisma/client';
 import { buildSchema } from 'type-graphql';
 import { graphql, GraphQLError, type GraphQLSchema } from 'graphql';
 
-import { resolvers } from '../generated/typegraphql-prisma';
-import {
-  withoutServerOnlyResolvers,
-  withoutServerOnlySchemaSurface,
-} from '../config/server-only-models';
-import {
-  AllocatorAccessResolver,
-  ApprovalDecisionResolver,
-} from '../resolvers/custom';
+import { withoutServerOnlySchemaSurface } from '../config/server-only-models';
+import { servedResolvers } from '../config/served-resolvers';
 import { createCredentialFieldGuardMiddleware } from '../middleware/credential-field-guard';
 import { createTenancyScopingMiddleware } from '../middleware/tenancy-scoping';
 import { installMutationAuthGuard } from '../middleware/mutation-auth-guard';
@@ -115,11 +108,7 @@ async function main(): Promise<void> {
   applyCortexAuthorizationMap();
   const schema = withoutServerOnlySchemaSurface(
     await buildSchema({
-      resolvers: [
-        ...withoutServerOnlyResolvers(resolvers),
-        AllocatorAccessResolver,
-        ApprovalDecisionResolver,
-      ],
+      resolvers: servedResolvers(),
       validate: false,
       globalMiddlewares: [
         createCredentialFieldGuardMiddleware(),

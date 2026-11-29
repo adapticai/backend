@@ -15,21 +15,8 @@ import { expressMiddleware } from '@as-integrations/express4';
 import { ApolloServerPluginDrainHttpServer } from '@apollo/server/plugin/drainHttpServer';
 import { buildSchema } from 'type-graphql';
 import { GraphQLError } from 'graphql';
-import { resolvers } from './generated/typegraphql-prisma';
-import {
-  withoutServerOnlyResolvers,
-  withoutServerOnlySchemaSurface,
-} from './config/server-only-models';
-import {
-  AccountEquityCurveResolver,
-  AllocatorAccessResolver,
-  ApprovalDecisionResolver,
-  BrokerageAccountCredentialStatusResolver,
-  OptionsGreeksHistoryCustomResolver,
-  StrategyDraftResolver,
-  TradingSettingsResolver,
-  UserTotpResolver,
-} from './resolvers/custom';
+import { withoutServerOnlySchemaSurface } from './config/server-only-models';
+import { servedResolvers } from './config/served-resolvers';
 import { createServer } from 'http';
 import cors from 'cors';
 import bodyParser from 'body-parser';
@@ -180,17 +167,7 @@ const startServer = async () => {
   // their resolvers are dropped here and any residual field or input that
   // references them is stripped from the built schema.
   const schema = withoutServerOnlySchemaSurface(await buildSchema({
-    resolvers: [
-      ...withoutServerOnlyResolvers(resolvers),
-      OptionsGreeksHistoryCustomResolver,
-      TradingSettingsResolver,
-      BrokerageAccountCredentialStatusResolver,
-      AccountEquityCurveResolver,
-      UserTotpResolver,
-      StrategyDraftResolver,
-      AllocatorAccessResolver,
-      ApprovalDecisionResolver,
-    ],
+    resolvers: servedResolvers(),
     validate: false,
     // Row-level tenancy scoping (SP2-G7 / SOC2). Applies ONLY to user-scoped
     // principals on the tenancy + notification models; service/admin principals
