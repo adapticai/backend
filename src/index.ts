@@ -117,6 +117,7 @@ import { PolicyAllocationRange } from './PolicyAllocationRange';
 import { PolicyOverlay } from './PolicyOverlay';
 import { PolicyVersion } from './PolicyVersion';
 import { PortfolioGreeksHistory } from './PortfolioGreeksHistory';
+import { Proposal } from './Proposal';
 import { PushSubscription } from './PushSubscription';
 import { RiskEscalationEvent } from './RiskEscalationEvent';
 import { RoleAssignment } from './RoleAssignment';
@@ -227,6 +228,7 @@ const adaptic = {
   policyOverlay: PolicyOverlay,
   policyVersion: PolicyVersion,
   portfolioGreeksHistory: PortfolioGreeksHistory,
+  proposal: Proposal,
   pushSubscription: PushSubscription,
   riskEscalationEvent: RiskEscalationEvent,
   roleAssignment: RoleAssignment,

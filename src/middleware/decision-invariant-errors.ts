@@ -43,6 +43,8 @@ export type DecisionInvariant =
   | 'approval_not_found'
   | 'office_policy_version_immutable'
   | 'office_policy_mandate_mismatch'
+  | 'proposal_reference_invalid'
+  | 'proposal_currency'
   | 'holder_freeze_active';
 
 /**
@@ -68,6 +70,8 @@ export const DECISION_INVARIANTS: ReadonlySet<string> = new Set<DecisionInvarian
   'approval_not_found',
   'office_policy_version_immutable',
   'office_policy_mandate_mismatch',
+  'proposal_reference_invalid',
+  'proposal_currency',
   'holder_freeze_active',
 ]);
 
@@ -86,6 +90,8 @@ const REFUSALS: ReadonlyArray<readonly [RegExp, DecisionInvariant]> = [
   [/approval_not_found/, 'approval_not_found'],
   [/office_policy_version_immutable/, 'office_policy_version_immutable'],
   [/office_policy_mandate_mismatch/, 'office_policy_mandate_mismatch'],
+  [/proposal_reference_invalid/, 'proposal_reference_invalid'],
+  [/proposals_currency_check/, 'proposal_currency'],
   [/approval_decisions_step_approved_key/, 'approval_step_decided'],
   [/approvals_amount_currency_check/, 'approval_amount_currency'],
   [/approval_decisions_deadline_key/, 'approval_deadline_decided'],
@@ -101,6 +107,7 @@ const DECISION_MODEL_SUFFIXES = [
   'PolicyAllocationRange',
   'ApprovalMatrixRule',
   'Absence',
+  'Proposal',
 ] as const;
 
 /**

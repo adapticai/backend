@@ -251,7 +251,7 @@ BEGIN
     FROM "policy_versions" WHERE "id" = row_policy;
   IF NOT FOUND THEN
     IF TG_OP = 'DELETE' THEN RETURN OLD; END IF;
-    RAISE EXCEPTION 'office_policy_mandate_mismatch' USING ERRCODE = 'foreign_key_violation';
+    RAISE EXCEPTION 'office_policy_mandate_mismatch' USING ERRCODE = 'check_violation';
   END IF;
   open := "office_policy_version_open"(policy_version, 'RISK_POLICY', policy_office);
   IF open IS NULL AND TG_OP = 'DELETE' THEN

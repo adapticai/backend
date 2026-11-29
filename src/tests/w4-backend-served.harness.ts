@@ -595,6 +595,33 @@ async function main(): Promise<void> {
   );
   steps.serviceUpdatesPolicy = await run(schema, prisma, SERVICE, `mutation($id: String!) { updateOnePolicyVersion(where: { id: $id }, data: { maxDrawdownPct: { set: "99" } }) { id } }`, { id: policy.id });
 
+  // Item 5: proposals, read within the reader's entity scope in the office.
+  const p1 = await prisma.proposal.create({
+    data: { officeId: office.id, investorId: inv1.id, fromFundId: fund.id, fromAmount: '250000', toFundId: otherFund.id, toAmount: '250000', currency: 'USD', reasoning: 'rebalance', clauses: ['hold 12m'], alternatives: [] },
+  });
+  const p2 = await prisma.proposal.create({ data: { officeId: office.id, investorId: inv2.id, reasoning: 'trim', clauses: [], alternatives: [] } });
+  const p0 = await prisma.proposal.create({ data: { officeId: office.id, reasoning: 'office-wide', clauses: [], alternatives: [] } });
+  facts.item5 = { p1: p1.id, p2: p2.id, p0: p0.id };
+  const PROPOSALS = `query { proposals(orderBy: [{ createdAt: asc }]) { id investorId fromAmount toAmount currency status clauses } aggregateProposal { _count { _all } } }`;
+  for (const [who, principal] of [
+    ['olga', asUser(olga)],
+    ['lea', asUser(lea)],
+    ['aud', asUser(aud)],
+    ['mem', asUser(mem)],
+    ['pm', asUser(pat)],
+    ['outsider', asUser(mal)],
+    ['anonymous', null],
+  ] as const) {
+    steps[`proposals_${who}`] = await run(schema, prisma, principal, PROPOSALS);
+  }
+  steps.proposalByIdLea = await run(schema, prisma, asUser(lea), `query($id: String!) { proposal(where: { id: $id }) { id } }`, { id: p2.id });
+  steps.userCreatesProposal = await run(schema, prisma, asUser(olga), `mutation($data: ProposalCreateInput!) { createOneProposal(data: $data) { id } }`, {
+    data: { officeId: office.id, reasoning: 'x', clauses: [], alternatives: [] },
+  });
+  steps.serviceProposalNoCurrency = await run(schema, prisma, SERVICE, `mutation($data: ProposalCreateInput!) { createOneProposal(data: $data) { id } }`, {
+    data: { officeId: office.id, reasoning: 'x', clauses: [], alternatives: [], toAmount: '10' },
+  });
+
   await prisma.$disconnect();
   process.stdout.write(
     `<<<RESULTS>>>${JSON.stringify({ steps, facts })}<<<END>>>\n`

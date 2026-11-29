@@ -23,6 +23,7 @@ interface Report {
     item2: Record<string, string>;
     item3: Record<string, string>;
     item4: Record<string, string>;
+    item5: Record<string, string>;
     accountFilterInputs: string[];
   };
 }
@@ -339,6 +340,41 @@ describe('Wave 4 backend on the served schema', () => {
       });
       expect(step('serviceOpensClassAccount').errors).toEqual([]);
       expect(step('serviceOpensClassAccount').data).toMatchObject({ createOneHolderAccount: { shareClassId: report.facts.item3.classA, status: 'PENDING' } });
+    });
+  });
+
+  describe('item 5: proposals (AG-18)', () => {
+    const ids = (name: string): string[] => ((step(name).data?.proposals as Array<{ id: string }> | undefined) ?? []).map((row) => row.id);
+    const total = (name: string): unknown => (step(name).data?.aggregateProposal as { _count: { _all: number } } | undefined)?._count._all;
+    const p = (): Record<string, string> => report.facts.item5;
+
+    it("serves every proposal of the office to a member who sees all its entities", () => {
+      expect(step('proposals_olga').errors).toEqual([]);
+      expect(ids('proposals_olga')).toEqual([p().p1, p().p2, p().p0]);
+      expect(total('proposals_olga')).toBe(3);
+      const [first] = step('proposals_olga').data?.proposals as Array<Record<string, unknown>>;
+      expect(first).toMatchObject({ fromAmount: '250000', toAmount: '250000', currency: 'USD', status: 'NEW', clauses: ['hold 12m'] });
+    });
+
+    it("serves a listed member and an auditor only the proposals of their entities, none naming no entity", () => {
+      expect(ids('proposals_lea')).toEqual([p().p1]);
+      expect(total('proposals_lea')).toBe(1);
+      expect(step('proposalByIdLea').data).toEqual({ proposal: null });
+      expect(ids('proposals_aud')).toEqual([p().p2]);
+    });
+
+    it("serves none to a member with no entity scope, the manager's members, another organisation or no identity", () => {
+      for (const who of ['mem', 'pm', 'outsider']) {
+        expect(step(`proposals_${who}`).errors, who).toEqual([]);
+        expect(ids(`proposals_${who}`), who).toEqual([]);
+        expect(total(`proposals_${who}`), who).toBe(0);
+      }
+      expect(step('proposals_anonymous').codes).toContain('UNAUTHENTICATED');
+    });
+
+    it("keeps writes the service's, and names the currency refusal", () => {
+      expect(step('userCreatesProposal').codes).toEqual(['FORBIDDEN']);
+      expect(step('serviceProposalNoCurrency').served).toEqual([{ code: 'BAD_USER_INPUT', reason: 'proposal_currency' }]);
     });
   });
 });

@@ -157,6 +157,18 @@ export const REGISTER_MODELS = ['HolderAccount'] as const;
  * auditors (`src/auth/office-governance-scope.ts`), in every mode; an
  * unauthenticated read is refused; every generated write is the service's.
  */
+/**
+ * An allocator office's own records about its entities, born in Wave 4
+ * (AG-18): allocation proposals (`Proposal`). Each names its office and, when
+ * it concerns one, an entity, by column (no relation, so no `_count` reaches
+ * it from another root). A row is read within the reader's entity scope in
+ * the office ({@link OfficeScope}): every row of an office where they see all
+ * entities, otherwise only the rows of the entities they see; a row naming no
+ * entity only by those who see all. In every mode; an unauthenticated read
+ * is refused; writes are the service's.
+ */
+export const OFFICE_ENTITY_RECORD_MODELS = ['Proposal'] as const;
+
 export const OFFICE_GOVERNANCE_MODELS = ['PolicyVersion', 'PolicyAllocationRange', 'ApprovalMatrixRule', 'Absence'] as const;
 
 /**
@@ -222,6 +234,7 @@ export const READ_SCOPED_MODELS = [
   ...ORGANISATION_DECISION_MODELS,
   ...FUND_RECORD_MODELS,
   ...OFFICE_GOVERNANCE_MODELS,
+  ...OFFICE_ENTITY_RECORD_MODELS,
 ] as const;
 
 /**
@@ -250,6 +263,7 @@ export const OFFICE_SCOPED_MODELS: ReadonlySet<string> = new Set<string>([
   'InvestorDocument',
   'TaxDocument',
   'HolderAccount',
+  ...OFFICE_ENTITY_RECORD_MODELS,
   'AuditorGrant',
   'EntityGroup',
 ]);
@@ -367,6 +381,7 @@ const PLURAL_FIELD: Record<ScopedModel, string> = {
   PolicyAllocationRange: 'policyAllocationRanges',
   ApprovalMatrixRule: 'approvalMatrixRules',
   Absence: 'absences',
+  Proposal: 'proposals',
 };
 
 /** The read fields typegraphql-prisma generates for a model. */
@@ -697,6 +712,27 @@ export type WhereFragment = Record<string, unknown>;
  * kind), and an authored strategy only in a fund they belong to. An authored
  * row with no fund belongs to no fund, so no user reads it.
  */
+/**
+ * The read scope of an office's own records about its entities
+ * ({@link OFFICE_ENTITY_RECORD_MODELS}), by their `officeId` and
+ * `investorId` columns: every row of an office where the reader sees all
+ * entities, otherwise the rows of the entities they see there. No other row,
+ * and none at all without an office scope.
+ *
+ * @param office - The reader's office scope.
+ */
+function officeEntityRecordScope(office: OfficeScope): WhereFragment {
+  return {
+    OR: [
+      { officeId: { in: [...office.allOfficeIds] } },
+      ...office.listed.map((entry) => ({
+        officeId: { equals: entry.officeId },
+        investorId: { in: [...entry.investorIds] },
+      })),
+    ],
+  };
+}
+
 function strategyReadScope(fundIds: string[]): WhereFragment {
   return { OR: [{ kind: { equals: null } }, { fundId: { in: fundIds } }] };
 }
@@ -831,6 +867,8 @@ export function buildScopeWhere(
     case 'ApprovalMatrixRule':
     case 'Absence':
       return { officeId: { in: [...governanceOfficeIds] } };
+    case 'Proposal':
+      return officeEntityRecordScope(office);
     case 'PolicyAllocationRange':
       return { policyVersion: { is: { officeId: { in: [...governanceOfficeIds] } } } };
     case 'FundDealingState':
@@ -1150,6 +1188,7 @@ function singleDataInScope(
     case 'PolicyAllocationRange':
     case 'ApprovalMatrixRule':
     case 'Absence':
+    case 'Proposal':
       // Read-scoped only: no create is classified, and the mutation guard
       // holds every generated write of an access model, an entity, an
       // approval or a dealing record to the service.
@@ -1390,6 +1429,7 @@ function readAlreadyScoped(
     case 'PolicyAllocationRange':
     case 'ApprovalMatrixRule':
     case 'Absence':
+    case 'Proposal':
       // Always enforced: the scope is injected whatever this says.
       return false;
   }

@@ -9342,3 +9342,81 @@ model Absence {
   @@index([userId])
   @@map(name: "absences")
 }
+
+// Where an allocation proposal stands (AG-18).
+enum ProposalStatus {
+  NEW
+  SENT
+  APPROVED
+  REFUSED
+  EXPIRED
+  ADJUSTED
+}
+
+// An allocation proposal to an allocator office (AG-18): move an amount from
+// one fund to another, with its reasoning, clauses, alternatives and the
+// exposure before and after. Amounts are Decimal and name their currency (a
+// check holds it); a value not set is null. Read within the reader's entity
+// scope in the office (a proposal naming no entity by every member who sees
+// all entities); written by the service only.
+//
+// `officeId` and `investorId` are held by a trigger (an existing allocator
+// office; an entity of that office), not by Prisma relations: a relation
+// would add `Organization._count.proposals` and `Investor._count.proposals`,
+// which count rows outside the reader's entity scope.
+model Proposal {
+  /// Unique identifier for the proposal. TYPESTRING.SKIP=true
+  id String @id @default(uuid()) @db.Uuid
+
+  /// The allocator office the proposal is made to. TYPESTRING.SKIP=true
+  officeId String @db.Uuid
+
+  /// The entity (Investor) the proposal concerns, when it names one. TYPESTRING.SKIP=true
+  investorId String? @db.Uuid
+
+  /// The fund the money leaves, when it leaves one. TYPESTRING.SKIP=true
+  fromFundId String? @db.Uuid
+
+  /// The amount that leaves `fromFundId`. Null when none is set.
+  fromAmount Decimal? @db.Decimal(30, 10)
+
+  /// The fund the money goes to, when it goes to one. TYPESTRING.SKIP=true
+  toFundId String? @db.Uuid
+
+  /// The amount that goes to `toFundId`. Null when none is set.
+  toAmount Decimal? @db.Decimal(30, 10)
+
+  /// ISO 4217 currency of the amounts; required whenever an amount is set.
+  currency String? @db.VarChar(3)
+
+  /// Why the move is proposed.
+  reasoning String
+
+  /// The proposal's clauses, in order (JSON array).
+  clauses Json
+
+  /// The alternatives considered (JSON array).
+  alternatives Json
+
+  /// Exposure before the move (JSON). Null when not measured.
+  exposureBefore Json?
+
+  /// Exposure after the move (JSON). Null when not measured.
+  exposureAfter Json?
+
+  /// Where the proposal stands.
+  status ProposalStatus @default(NEW)
+
+  /// When the proposal expires. Null for none.
+  expiresAt DateTime?
+
+  /// Timestamp when the proposal was created. TYPESTRING.SKIP=true
+  createdAt DateTime @default(now())
+
+  /// Timestamp when the proposal was last updated. TYPESTRING.SKIP=true
+  updatedAt DateTime @updatedAt
+
+  @@index([officeId, status])
+  @@index([investorId])
+  @@map(name: "proposals")
+}

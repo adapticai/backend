@@ -28,7 +28,7 @@ async function outcome(write: Promise<unknown>): Promise<string> {
     return 'ok';
   } catch (error: unknown) {
     const message = withoutCodeFrame(String((error as Error).message));
-    const named = message.match(/office_policy_[a-z_]+|(policy_versions|policy_allocation_ranges|approval_matrix_rules|absences)_[a-z_]+_check/);
+    const named = message.match(/office_policy_[a-z_]+|proposal_reference_invalid|(policy_versions|policy_allocation_ranges|approval_matrix_rules|absences|proposals)_[a-z_]+_check/);
     if (named) return named[0];
     if ((error as { code?: unknown }).code === 'P2002') return 'unique_violation';
     return message.slice(-300);
@@ -134,5 +134,25 @@ describe('approval-matrix rules and absences (AG-16)', () => {
     expect(await outcome(prisma.absence.create({ data: { userId, officeId, delegateUserId: userId, from, to } }))).toBe('absences_values_check');
     expect(await outcome(prisma.absence.create({ data: { userId, officeId, delegateUserId: randomUUID(), from: to, to: from } }))).toBe('absences_values_check');
     expect(await outcome(prisma.absence.create({ data: { userId, officeId: managerId, delegateUserId: randomUUID(), from, to } }))).toBe('office_policy_mandate_mismatch');
+  });
+});
+
+describe('proposals (AG-18)', () => {
+  it('takes a proposal with its currency, and refuses an amount without one', async () => {
+    const investor = await prisma.investor.create({ data: { name: 'Entity', organizationId: managerId, officeOrganizationId: officeId } });
+    const base = { officeId, investorId: investor.id, reasoning: 'rebalance', clauses: [], alternatives: [] };
+    expect(await outcome(prisma.proposal.create({ data: { ...base, fromAmount: '100', toAmount: '100', currency: 'USD' } }))).toBe('ok');
+    expect(await outcome(prisma.proposal.create({ data: { ...base, fromAmount: '100' } }))).toBe('proposals_currency_check');
+    expect(await outcome(prisma.proposal.create({ data: { ...base, toAmount: '5' } }))).toBe('proposals_currency_check');
+    expect(await outcome(prisma.proposal.create({ data: { ...base } }))).toBe('ok');
+  });
+
+  it('refuses a proposal to a manager, about another office\'s entity, or naming a fund that does not exist', async () => {
+    const otherOffice = await prisma.organization.create({ data: { name: 'Other office', slug: `oo-${randomUUID().slice(0, 8)}`, kind: 'ALLOCATOR_OFFICE' } });
+    const stranger = await prisma.investor.create({ data: { name: 'Stranger', organizationId: managerId, officeOrganizationId: otherOffice.id } });
+    const base = { reasoning: 'r', clauses: [], alternatives: [] };
+    expect(await outcome(prisma.proposal.create({ data: { ...base, officeId: managerId } }))).toBe('proposal_reference_invalid');
+    expect(await outcome(prisma.proposal.create({ data: { ...base, officeId, investorId: stranger.id } }))).toBe('proposal_reference_invalid');
+    expect(await outcome(prisma.proposal.create({ data: { ...base, officeId, toFundId: randomUUID() } }))).toBe('proposal_reference_invalid');
   });
 });
