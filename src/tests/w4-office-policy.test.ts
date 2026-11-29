@@ -77,6 +77,7 @@ describe('policy versions (AG-15)', () => {
     expect(await outcome(prisma.policyAllocationRange.create({ data: { policyVersionId: policy.id, assetClass: 'credit', minPct: '0', targetPct: '5', maxPct: '10' } }))).toBe('office_policy_version_immutable');
     expect(await outcome(prisma.policyAllocationRange.deleteMany({ where: { policyVersionId: policy.id } }))).toBe('office_policy_version_immutable');
     expect(await outcome(prisma.policyVersion.delete({ where: { id: policy.id } }))).toBe('office_policy_version_immutable');
+    expect(await outcome(prisma.mandateVersion.update({ where: { id: mandateVersionId }, data: { status: 'DRAFTED' } }))).toBe('office_policy_version_immutable');
     const stored = await prisma.policyVersion.findUniqueOrThrow({ where: { id: policy.id }, include: { allocationRanges: true } });
     expect(String(stored.maxDrawdownPct)).toBe('15');
     expect(stored.allocationRanges.map((range) => range.assetClass).sort()).toEqual(['cash', 'equity']);

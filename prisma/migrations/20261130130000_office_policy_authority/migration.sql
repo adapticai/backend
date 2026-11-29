@@ -282,3 +282,19 @@ $$;
 
 CREATE TRIGGER "absences_office_guard" BEFORE INSERT ON "absences"
   FOR EACH ROW EXECUTE FUNCTION "absences_office_guard"();
+
+-- A mandate version that carries an office policy or rules never returns to
+-- DRAFTED once it has left it, so its content cannot be reopened.
+CREATE FUNCTION "office_policy_version_not_redrafted"() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF OLD."status" <> 'DRAFTED' AND NEW."status" = 'DRAFTED' AND (
+       EXISTS (SELECT 1 FROM "policy_versions" WHERE "mandateVersionId" = OLD."id")
+       OR EXISTS (SELECT 1 FROM "approval_matrix_rules" WHERE "mandateVersionId" = OLD."id")) THEN
+    RAISE EXCEPTION 'office_policy_version_immutable' USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER "mandate_versions_office_policy_not_redrafted" BEFORE UPDATE OF "status" ON "mandate_versions"
+  FOR EACH ROW EXECUTE FUNCTION "office_policy_version_not_redrafted"();
