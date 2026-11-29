@@ -648,6 +648,14 @@ async function main(): Promise<void> {
     data: { officeId: office.id, byUserId: lea.id, at: new Date(now).toISOString(), reason: 'again' },
   });
 
+  // Counts of root-scoped records from another row.
+  const ORG_COUNT = `query($id: String!) { organization(where: { id: $id }) { id _count { policyVersions absences approvalMatrixRules } } }`;
+  steps.officeCountMember = await run(schema, prisma, asUser(mem), ORG_COUNT, { id: office.id });
+  steps.officeCountService = await run(schema, prisma, SERVICE, ORG_COUNT, { id: office.id });
+  steps.managerApprovalCountPm = await run(schema, prisma, asUser(pat), `query($id: String!) { organization(where: { id: $id }) { id _count { approvals } } }`, { id: manager.id });
+  steps.fundClassCountPm = await run(schema, prisma, asUser(pat), `query($id: String!) { fund(where: { id: $id }) { id _count { shareClasses fundTermsVersions holderFreezes } } }`, { id: fund.id });
+  steps.fundHoldingCountPm = await run(schema, prisma, asUser(pat), `query($id: String!) { fund(where: { id: $id }) { id _count { holdings } } }`, { id: fund.id });
+
   await prisma.$disconnect();
   process.stdout.write(
     `<<<RESULTS>>>${JSON.stringify({ steps, facts })}<<<END>>>\n`

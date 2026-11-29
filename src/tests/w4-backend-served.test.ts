@@ -411,4 +411,20 @@ describe('Wave 4 backend on the served schema', () => {
       expect(step('serviceSecondPause').served).toEqual([{ code: 'BAD_USER_INPUT', reason: 'office_pause_active' }]);
     });
   });
+
+  describe('counts of root-scoped records from another row', () => {
+    it("refuses a member's count of the office's policy, rules and absences, and serves the service's", () => {
+      expect(step('officeCountMember').codes).toContain('FORBIDDEN');
+      expect(step('officeCountMember').data).toMatchObject({ organization: { _count: null } });
+      expect(step('officeCountService').errors).toEqual([]);
+      expect(step('officeCountService').data).toMatchObject({ organization: { _count: { policyVersions: 1, absences: 2, approvalMatrixRules: 1 } } });
+    });
+
+    it("refuses counts of approvals, share classes, terms and freezes, and leaves an entity's records counted as before", () => {
+      expect(step('managerApprovalCountPm').codes).toContain('FORBIDDEN');
+      expect(step('fundClassCountPm').codes).toContain('FORBIDDEN');
+      expect(step('fundHoldingCountPm').errors).toEqual([]);
+      expect(step('fundHoldingCountPm').data).toMatchObject({ fund: { _count: { holdings: expect.any(Number) } } });
+    });
+  });
 });

@@ -237,7 +237,7 @@ describe('resolveAuditTenancy', () => {
     ).resolves.toEqual({ organizationId: OFFICE, investorId: INV });
   });
 
-  it('changes the tenancy columns of no model but Approval', () => {
+  it("changes the tenancy columns of no model but Approval and the Wave 4 office records, whose relation-less investorId is the record's investor", () => {
     const changed = MODELS.filter((m) => {
       const columns = tenancyColumnsOf(m);
       const viaRelation = m.fields.some(
@@ -245,7 +245,7 @@ describe('resolveAuditTenancy', () => {
       );
       return m.name !== 'Investor' && columns.investor !== null && !viaRelation;
     }).map((m) => m.name);
-    expect(changed).toEqual(['Approval']);
+    expect(changed).toEqual(['Approval', 'Proposal', 'CashBalance']);
   });
 
   it('keeps both unknown, and does not throw, when a lookup fails', async () => {

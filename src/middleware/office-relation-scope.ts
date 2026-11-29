@@ -22,7 +22,12 @@
  */
 
 import { Prisma } from '@prisma/client';
-import { INVESTOR_RECORD_MODELS } from '../auth/tenancy-scope';
+import {
+  FUND_RECORD_MODELS,
+  INVESTOR_RECORD_MODELS,
+  OFFICE_GOVERNANCE_MODELS,
+  ORGANISATION_DECISION_MODELS,
+} from '../auth/tenancy-scope';
 
 /** A relation count that counts office entities or their records. */
 export interface CountedRecordRelation {
@@ -86,6 +91,52 @@ export function countedRecordRelations(
 
 const COUNTED: ReadonlyMap<string, CountedRecordRelation> =
   countedRecordRelations(Prisma.dmmf.datamodel as unknown as DataModel);
+
+/**
+ * The models whose rows are read only through their own root, under a scope
+ * that is not the investor rule (an approval's workspace, a fund record's
+ * organisation, an office's governance), so no count from another row can be
+ * held to it: the approvals and dealing records, the fund records, and an
+ * office's policy and authority.
+ */
+export const ROOT_SCOPED_ONLY_MODELS: ReadonlySet<string> = new Set<string>([
+  ...ORGANISATION_DECISION_MODELS,
+  ...FUND_RECORD_MODELS,
+  ...OFFICE_GOVERNANCE_MODELS,
+]);
+
+/**
+ * Every relation count of a {@link ROOT_SCOPED_ONLY_MODELS} model, as the
+ * count type and field GraphQL resolves (`OrganizationCount.approvals`,
+ * `FundCount.shareClasses`). The relations themselves are off the GraphQL
+ * output, but a `_count` still counts every row, so a reader of the parent
+ * would learn how many rows exist that they may not read.
+ *
+ * @param dataModel - The Prisma data model.
+ * @param models - The root-scoped models.
+ * @returns `<Model>Count.<relation>` for each such count.
+ */
+export function rootScopedCounts(dataModel: DataModel, models: ReadonlySet<string> = ROOT_SCOPED_ONLY_MODELS): ReadonlySet<string> {
+  const counts = new Set<string>();
+  for (const model of dataModel.models) {
+    for (const field of model.fields) {
+      if (field.kind === 'object' && field.isList && models.has(field.type)) counts.add(`${model.name}Count.${field.name}`);
+    }
+  }
+  return counts;
+}
+
+const ROOT_SCOPED_COUNTS: ReadonlySet<string> = rootScopedCounts(Prisma.dmmf.datamodel as unknown as DataModel);
+
+/**
+ * Whether a count field counts a root-scoped model (see {@link rootScopedCounts}).
+ *
+ * @param typeName - The count type (`OrganizationCount`).
+ * @param fieldName - The count field (`approvals`).
+ */
+export function countsRootScopedModel(typeName: string, fieldName: string): boolean {
+  return ROOT_SCOPED_COUNTS.has(`${typeName}.${fieldName}`);
+}
 
 /** The model types whose `_count` holds a {@link CountedRecordRelation}. */
 const COUNT_PARENTS: ReadonlySet<string> = new Set(

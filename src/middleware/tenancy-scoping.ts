@@ -92,7 +92,13 @@ import {
   type WhereFragment,
 } from '../auth/tenancy-scope';
 import { tenancyScopingDecisionsTotal } from '../config/metrics';
-import { countedRecordRelation, countParentOf, countsRecords, markCountParent } from './office-relation-scope';
+import {
+  countedRecordRelation,
+  countParentOf,
+  countsRecords,
+  countsRootScopedModel,
+  markCountParent,
+} from './office-relation-scope';
 import { logger } from '../utils/logger';
 import { TENANT_PARENT_TYPES, tenantParentGate } from './tenant-parent-gate';
 import { holdsScopedRelationFilter, ordersByScopedRelationCount, rewriteWhere } from './investor-filter-scope';
@@ -620,6 +626,13 @@ export function createTenancyScopingMiddleware(
       }
       if (info.returnType !== undefined && getNamedType(info.returnType).name === 'Investor') {
         return visibleInvestorRelation(context, now, proceed);
+      }
+      // A count of approvals, dealing records, fund records or an office's
+      // policy and authority from another row cannot be held to their own
+      // scope: refused, in every mode, so no reader learns how many exist.
+      if (!privileged && parentTypeName !== undefined && countsRootScopedModel(parentTypeName, info.fieldName)) {
+        tenancyScopingDecisionsTotal.inc({ mode: 'enforce', model: parentTypeName, operation: info.fieldName, decision: 'deny' });
+        throw forbidden('Access denied: these records are counted through their own reads');
       }
       // A nested field with arguments (a relation's `where`, a `_count`
       // field's `where`) is held to the same filter rule as a root: counting
