@@ -509,6 +509,35 @@ async function main(): Promise<void> {
     data: { investor: { connect: { id: inv1.id } }, fund: { connect: { id: otherFund.id } } },
   });
   steps.holdingAccountNull = await run(schema, prisma, SERVICE, `query($id: String!) { holding(where: { id: $id }) { id holderAccountId } }`, { id: legacyHolding.id });
+  // An account of an entity no office owns is not open to every reader.
+  const accLegacy = await prisma.holderAccount.create({ data: { investorId: legacyInvestor.id, fundId: fund.id, status: 'PENDING' } });
+  facts.item3 = { ...(facts.item3 as Record<string, string>), accLegacy: accLegacy.id };
+  for (const [who, principal] of [
+    ['pm', asUser(pat)],
+    ['outsider', asUser(mal)],
+    ['role', asUser(ova)],
+    ['anonymous', null],
+  ] as const) {
+    steps[`accountLegacy_${who}`] = await run(schema, prisma, principal, ACCOUNT, { id: accLegacy.id });
+  }
+  // A user's nested write through the relations a transaction now carries.
+  const tx = await prisma.investorTransaction.create({ data: { investorId: legacyInvestor.id, fundId: fund.id, type: 'SUBSCRIPTION' } });
+  const UPDATE_TX = `mutation($id: String!, $data: InvestorTransactionUpdateInput!) { updateOneInvestorTransaction(where: { id: $id }, data: $data) { id shareClassId holderAccountId } }`;
+  for (const [name, data] of [
+    ['classConnect', { shareClass: { connect: { id: classA.id } } }],
+    ['classCreate', { shareClass: { create: { fund: { connect: { id: fund.id } }, code: 'Z', name: 'Z', currency: 'USD' } } }],
+    ['accountConnect', { holderAccount: { connect: { id: acc1.id } } }],
+    ['accountCreate', { holderAccount: { create: { investor: { connect: { id: inv1.id } }, fund: { connect: { id: otherFund.id } } } } }],
+  ] as const) {
+    steps[`userTx_${name}`] = await run(schema, prisma, asUser(pat), UPDATE_TX, { id: tx.id, data });
+    process.env.MUTATION_AUTH_MODE = 'enforce';
+    steps[`userTxEnforce_${name}`] = await run(schema, prisma, asUser(pat), UPDATE_TX, { id: tx.id, data });
+    delete process.env.MUTATION_AUTH_MODE;
+  }
+  steps.userTxPlain = await run(schema, prisma, asUser(pat), UPDATE_TX, { id: tx.id, data: { notes: { set: 'checked' } } });
+  facts.txAfterUser = await prisma.investorTransaction.findUnique({ where: { id: tx.id }, select: { shareClassId: true, holderAccountId: true } });
+  facts.classZ = await prisma.shareClass.count({ where: { fundId: fund.id, code: 'Z' } });
+
   // Every input field that could filter holder accounts from another root.
   const accountFilterInputs: string[] = [];
   for (const type of Object.values(schema.getTypeMap())) {

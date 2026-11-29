@@ -737,6 +737,41 @@ function officeEntityRecordScope(office: OfficeScope): WhereFragment {
   };
 }
 
+/** Matches no row. */
+const NOTHING_SCOPE: WhereFragment = { id: { in: [] } };
+
+/**
+ * The read scope of a holder account: within the reader's entity scope in
+ * the entity's office, or on a register of a manager the reader belongs to
+ * (the account's fund's organisation, or the entity's register). Unlike the
+ * older entity records, an account of an entity no office owns is not open
+ * to every reader: the model was born after the guard, so it has no reader
+ * to keep.
+ *
+ * @param office - The reader's office scope.
+ */
+function holderAccountReadScope(office: OfficeScope): WhereFragment {
+  return {
+    OR: [
+      { fund: { is: { organizationId: { in: [...office.managerOrgIds] } } } },
+      {
+        investor: {
+          is: {
+            OR: [
+              { organizationId: { in: [...office.managerOrgIds] } },
+              { officeOrganizationId: { in: [...office.allOfficeIds] } },
+              ...office.listed.map((entry) => ({
+                officeOrganizationId: { equals: entry.officeId },
+                id: { in: [...entry.investorIds] },
+              })),
+            ],
+          },
+        },
+      },
+    ],
+  };
+}
+
 function strategyReadScope(fundIds: string[]): WhereFragment {
   return { OR: [{ kind: { equals: null } }, { fundId: { in: fundIds } }] };
 }
@@ -858,8 +893,9 @@ export function buildScopeWhere(
     case 'Holding':
     case 'InvestorTransaction':
     case 'TaxDocument':
-    case 'HolderAccount':
       return { investor: { is: investorReadScope(office) } };
+    case 'HolderAccount':
+      return holderAccountReadScope(office);
     case 'InvestorDocument':
       // A fund-wide document names no investor and keeps its reach.
       return { OR: [{ investorId: { equals: null } }, { investor: { is: investorReadScope(office) } }] };
@@ -918,8 +954,9 @@ export function investorRecordReadScope(model: string, office: OfficeScope | nul
     case 'Holding':
     case 'InvestorTransaction':
     case 'TaxDocument':
-    case 'HolderAccount':
       return { investor: { is: investor } };
+    case 'HolderAccount':
+      return office === null ? NOTHING_SCOPE : holderAccountReadScope(office);
     case 'InvestorDocument':
       return { OR: [{ investorId: { equals: null } }, { investor: { is: investor } }] };
     default:
@@ -1031,8 +1068,9 @@ export function anonymousScopeWhere(model: ScopedModel): WhereFragment | null {
     case 'Holding':
     case 'InvestorTransaction':
     case 'TaxDocument':
-    case 'HolderAccount':
       return { investor: { is: INVESTOR_NOT_OFFICE_OWNED } };
+    case 'HolderAccount':
+      return NOTHING_SCOPE;
     case 'InvestorDocument':
       return { OR: [{ investorId: { equals: null } }, { investor: { is: INVESTOR_NOT_OFFICE_OWNED } }] };
     default:

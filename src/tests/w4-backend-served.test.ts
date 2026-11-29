@@ -26,6 +26,8 @@ interface Report {
     item5: Record<string, string>;
     item6: Record<string, string>;
     accountFilterInputs: string[];
+    txAfterUser: { shareClassId: string | null; holderAccountId: string | null } | null;
+    classZ: number;
   };
 }
 
@@ -425,6 +427,31 @@ describe('Wave 4 backend on the served schema', () => {
       expect(step('fundClassCountPm').codes).toContain('FORBIDDEN');
       expect(step('fundHoldingCountPm').errors).toEqual([]);
       expect(step('fundHoldingCountPm').data).toMatchObject({ fund: { _count: { holdings: expect.any(Number) } } });
+    });
+  });
+
+  describe('item 3: an account of an entity no office owns, and user writes through the new relations', () => {
+    it("serves it to the fund organisation's members only", () => {
+      expect(step('accountLegacy_pm').data).toMatchObject({ holderAccount: { id: report.facts.item3.accLegacy } });
+      for (const who of ['outsider', 'role', 'anonymous']) expect(step(`accountLegacy_${who}`).data, who).toEqual({ holderAccount: null });
+    });
+
+    it("refuses a user's nested create of a class or an account in every mode, and writes none", () => {
+      for (const name of ['classCreate', 'accountCreate']) {
+        expect(step(`userTx_${name}`).codes, name).toEqual(['FORBIDDEN']);
+        expect(step(`userTxEnforce_${name}`).codes, name).toEqual(['FORBIDDEN']);
+      }
+      expect(report.facts.classZ).toBe(0);
+    });
+
+    it("refuses a user's connect of a class or an account under enforcement; under shadow it is the transaction's staged rule", () => {
+      for (const name of ['classConnect', 'accountConnect']) {
+        expect(step(`userTxEnforce_${name}`).codes, name).toEqual(['FORBIDDEN']);
+      }
+      // MUTATION_AUTH_MODE unset is shadow: InvestorTransaction had live user
+      // writers before the guard, so its writes (and the parent-side connect,
+      // which writes only the transaction row) are logged, not refused.
+      expect(step('userTx_classConnect').codes).toEqual([]);
     });
   });
 });
