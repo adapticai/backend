@@ -73,6 +73,7 @@ import { Follow } from './Follow';
 import { Fund } from './Fund';
 import { FundAssignment } from './FundAssignment';
 import { FundDealingState } from './FundDealingState';
+import { FundTermsVersion } from './FundTermsVersion';
 import { HolderFreeze } from './HolderFreeze';
 import { Holding } from './Holding';
 import { InstitutionalFlowSignal } from './InstitutionalFlowSignal';
@@ -116,6 +117,7 @@ import { RiskEscalationEvent } from './RiskEscalationEvent';
 import { RoleAssignment } from './RoleAssignment';
 import { ScheduledOptionOrder } from './ScheduledOptionOrder';
 import { Session } from './Session';
+import { ShareClass } from './ShareClass';
 import { SignalGeneratorMetrics } from './SignalGeneratorMetrics';
 import { SignalLineage } from './SignalLineage';
 import { SignalOutcome } from './SignalOutcome';
@@ -176,6 +178,7 @@ const adaptic = {
   fund: Fund,
   fundAssignment: FundAssignment,
   fundDealingState: FundDealingState,
+  fundTermsVersion: FundTermsVersion,
   holderFreeze: HolderFreeze,
   holding: Holding,
   institutionalFlowSignal: InstitutionalFlowSignal,
@@ -219,6 +222,7 @@ const adaptic = {
   roleAssignment: RoleAssignment,
   scheduledOptionOrder: ScheduledOptionOrder,
   session: Session,
+  shareClass: ShareClass,
   signalGeneratorMetrics: SignalGeneratorMetrics,
   signalLineage: SignalLineage,
   signalOutcome: SignalOutcome,

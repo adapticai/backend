@@ -96,7 +96,13 @@ import {
   type MembershipVerdict,
 } from './membership-write-authority';
 import type { BackendPrincipal } from './token-verifier';
-import { ACCESS_MODELS, DESK_MODELS, GOVERNED_MODELS, ORGANISATION_DECISION_MODELS } from './tenancy-scope';
+import {
+  ACCESS_MODELS,
+  DESK_MODELS,
+  FUND_RECORD_MODELS,
+  GOVERNED_MODELS,
+  ORGANISATION_DECISION_MODELS,
+} from './tenancy-scope';
 
 /** Operating mode of the mutation guard. See the module doc. */
 export type MutationAuthMode = 'off' | 'shadow' | 'enforce';
@@ -216,6 +222,7 @@ export const ALWAYS_ENFORCED_MUTATION_MODELS: ReadonlySet<string> = new Set<stri
   ...DESK_MODELS,
   ...ACCESS_MODELS,
   ...ORGANISATION_DECISION_MODELS,
+  ...FUND_RECORD_MODELS,
   ...TOTP_CUSTOM_MUTATIONS,
   ...APPROVAL_DECISION_CUSTOM_MUTATIONS,
 ]);

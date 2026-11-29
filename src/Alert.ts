@@ -656,6 +656,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -698,6 +699,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -1336,6 +1338,7 @@ import { logger } from './utils/logger';
             regulatory: props.alpacaAccount.brokerageAccount.fund.regulatory !== undefined ? props.alpacaAccount.brokerageAccount.fund.regulatory : undefined,
             serviceProviders: props.alpacaAccount.brokerageAccount.fund.serviceProviders !== undefined ? props.alpacaAccount.brokerageAccount.fund.serviceProviders : undefined,
             tradingOverrides: props.alpacaAccount.brokerageAccount.fund.tradingOverrides !== undefined ? props.alpacaAccount.brokerageAccount.fund.tradingOverrides : undefined,
+            stage: props.alpacaAccount.brokerageAccount.fund.stage !== undefined ? props.alpacaAccount.brokerageAccount.fund.stage : undefined,
             deletedAt: props.alpacaAccount.brokerageAccount.fund.deletedAt !== undefined ? props.alpacaAccount.brokerageAccount.fund.deletedAt : undefined,
           },
         }
@@ -1482,6 +1485,7 @@ import { logger } from './utils/logger';
             regulatory: item.fund.regulatory !== undefined ? item.fund.regulatory : undefined,
             serviceProviders: item.fund.serviceProviders !== undefined ? item.fund.serviceProviders : undefined,
             tradingOverrides: item.fund.tradingOverrides !== undefined ? item.fund.tradingOverrides : undefined,
+            stage: item.fund.stage !== undefined ? item.fund.stage : undefined,
             deletedAt: item.fund.deletedAt !== undefined ? item.fund.deletedAt : undefined,
           },
         }
@@ -3176,6 +3180,9 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? {
+                set: item.stage
+              } : undefined,
             deletedAt: item.deletedAt !== undefined ? {
                 set: item.deletedAt
               } : undefined,
@@ -3196,6 +3203,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -3266,6 +3274,9 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? {
+                set: item.stage
+              } : undefined,
             deletedAt: item.deletedAt !== undefined ? {
                 set: item.deletedAt
               } : undefined,
@@ -3286,6 +3297,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -4309,6 +4321,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -4351,6 +4364,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -5433,6 +5447,9 @@ import { logger } from './utils/logger';
             regulatory: props.alpacaAccount.brokerageAccount.fund.regulatory !== undefined ? props.alpacaAccount.brokerageAccount.fund.regulatory : undefined,
             serviceProviders: props.alpacaAccount.brokerageAccount.fund.serviceProviders !== undefined ? props.alpacaAccount.brokerageAccount.fund.serviceProviders : undefined,
             tradingOverrides: props.alpacaAccount.brokerageAccount.fund.tradingOverrides !== undefined ? props.alpacaAccount.brokerageAccount.fund.tradingOverrides : undefined,
+            stage: props.alpacaAccount.brokerageAccount.fund.stage !== undefined ? {
+                set: props.alpacaAccount.brokerageAccount.fund.stage
+              } : undefined,
             deletedAt: props.alpacaAccount.brokerageAccount.fund.deletedAt !== undefined ? {
                 set: props.alpacaAccount.brokerageAccount.fund.deletedAt
               } : undefined,
@@ -5453,6 +5470,7 @@ import { logger } from './utils/logger';
             regulatory: props.alpacaAccount.brokerageAccount.fund.regulatory !== undefined ? props.alpacaAccount.brokerageAccount.fund.regulatory : undefined,
             serviceProviders: props.alpacaAccount.brokerageAccount.fund.serviceProviders !== undefined ? props.alpacaAccount.brokerageAccount.fund.serviceProviders : undefined,
             tradingOverrides: props.alpacaAccount.brokerageAccount.fund.tradingOverrides !== undefined ? props.alpacaAccount.brokerageAccount.fund.tradingOverrides : undefined,
+            stage: props.alpacaAccount.brokerageAccount.fund.stage !== undefined ? props.alpacaAccount.brokerageAccount.fund.stage : undefined,
             deletedAt: props.alpacaAccount.brokerageAccount.fund.deletedAt !== undefined ? props.alpacaAccount.brokerageAccount.fund.deletedAt : undefined,
           },
         }
@@ -5522,6 +5540,7 @@ import { logger } from './utils/logger';
             regulatory: props.alpacaAccount.brokerageAccount.fund.regulatory !== undefined ? props.alpacaAccount.brokerageAccount.fund.regulatory : undefined,
             serviceProviders: props.alpacaAccount.brokerageAccount.fund.serviceProviders !== undefined ? props.alpacaAccount.brokerageAccount.fund.serviceProviders : undefined,
             tradingOverrides: props.alpacaAccount.brokerageAccount.fund.tradingOverrides !== undefined ? props.alpacaAccount.brokerageAccount.fund.tradingOverrides : undefined,
+            stage: props.alpacaAccount.brokerageAccount.fund.stage !== undefined ? props.alpacaAccount.brokerageAccount.fund.stage : undefined,
             deletedAt: props.alpacaAccount.brokerageAccount.fund.deletedAt !== undefined ? props.alpacaAccount.brokerageAccount.fund.deletedAt : undefined,
           },
         }
@@ -5842,6 +5861,9 @@ import { logger } from './utils/logger';
             regulatory: item.fund.regulatory !== undefined ? item.fund.regulatory : undefined,
             serviceProviders: item.fund.serviceProviders !== undefined ? item.fund.serviceProviders : undefined,
             tradingOverrides: item.fund.tradingOverrides !== undefined ? item.fund.tradingOverrides : undefined,
+            stage: item.fund.stage !== undefined ? {
+                set: item.fund.stage
+              } : undefined,
             deletedAt: item.fund.deletedAt !== undefined ? {
                 set: item.fund.deletedAt
               } : undefined,
@@ -5862,6 +5884,7 @@ import { logger } from './utils/logger';
             regulatory: item.fund.regulatory !== undefined ? item.fund.regulatory : undefined,
             serviceProviders: item.fund.serviceProviders !== undefined ? item.fund.serviceProviders : undefined,
             tradingOverrides: item.fund.tradingOverrides !== undefined ? item.fund.tradingOverrides : undefined,
+            stage: item.fund.stage !== undefined ? item.fund.stage : undefined,
             deletedAt: item.fund.deletedAt !== undefined ? item.fund.deletedAt : undefined,
           },
         }
@@ -5922,6 +5945,7 @@ import { logger } from './utils/logger';
             regulatory: item.fund.regulatory !== undefined ? item.fund.regulatory : undefined,
             serviceProviders: item.fund.serviceProviders !== undefined ? item.fund.serviceProviders : undefined,
             tradingOverrides: item.fund.tradingOverrides !== undefined ? item.fund.tradingOverrides : undefined,
+            stage: item.fund.stage !== undefined ? item.fund.stage : undefined,
             deletedAt: item.fund.deletedAt !== undefined ? item.fund.deletedAt : undefined,
           },
         }
@@ -6486,6 +6510,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -6528,6 +6553,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -7166,6 +7192,7 @@ import { logger } from './utils/logger';
             regulatory: props.alpacaAccount.brokerageAccount.fund.regulatory !== undefined ? props.alpacaAccount.brokerageAccount.fund.regulatory : undefined,
             serviceProviders: props.alpacaAccount.brokerageAccount.fund.serviceProviders !== undefined ? props.alpacaAccount.brokerageAccount.fund.serviceProviders : undefined,
             tradingOverrides: props.alpacaAccount.brokerageAccount.fund.tradingOverrides !== undefined ? props.alpacaAccount.brokerageAccount.fund.tradingOverrides : undefined,
+            stage: props.alpacaAccount.brokerageAccount.fund.stage !== undefined ? props.alpacaAccount.brokerageAccount.fund.stage : undefined,
             deletedAt: props.alpacaAccount.brokerageAccount.fund.deletedAt !== undefined ? props.alpacaAccount.brokerageAccount.fund.deletedAt : undefined,
           },
         }
@@ -7312,6 +7339,7 @@ import { logger } from './utils/logger';
             regulatory: item.fund.regulatory !== undefined ? item.fund.regulatory : undefined,
             serviceProviders: item.fund.serviceProviders !== undefined ? item.fund.serviceProviders : undefined,
             tradingOverrides: item.fund.tradingOverrides !== undefined ? item.fund.tradingOverrides : undefined,
+            stage: item.fund.stage !== undefined ? item.fund.stage : undefined,
             deletedAt: item.fund.deletedAt !== undefined ? item.fund.deletedAt : undefined,
           },
         }
@@ -8073,6 +8101,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -8115,6 +8144,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -8753,6 +8783,7 @@ import { logger } from './utils/logger';
             regulatory: props.alpacaAccount.brokerageAccount.fund.regulatory !== undefined ? props.alpacaAccount.brokerageAccount.fund.regulatory : undefined,
             serviceProviders: props.alpacaAccount.brokerageAccount.fund.serviceProviders !== undefined ? props.alpacaAccount.brokerageAccount.fund.serviceProviders : undefined,
             tradingOverrides: props.alpacaAccount.brokerageAccount.fund.tradingOverrides !== undefined ? props.alpacaAccount.brokerageAccount.fund.tradingOverrides : undefined,
+            stage: props.alpacaAccount.brokerageAccount.fund.stage !== undefined ? props.alpacaAccount.brokerageAccount.fund.stage : undefined,
             deletedAt: props.alpacaAccount.brokerageAccount.fund.deletedAt !== undefined ? props.alpacaAccount.brokerageAccount.fund.deletedAt : undefined,
           },
         }
@@ -8899,6 +8930,7 @@ import { logger } from './utils/logger';
             regulatory: item.fund.regulatory !== undefined ? item.fund.regulatory : undefined,
             serviceProviders: item.fund.serviceProviders !== undefined ? item.fund.serviceProviders : undefined,
             tradingOverrides: item.fund.tradingOverrides !== undefined ? item.fund.tradingOverrides : undefined,
+            stage: item.fund.stage !== undefined ? item.fund.stage : undefined,
             deletedAt: item.fund.deletedAt !== undefined ? item.fund.deletedAt : undefined,
           },
         }
@@ -10269,6 +10301,9 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? {
+                set: item.stage
+              } : undefined,
             deletedAt: item.deletedAt !== undefined ? {
                 set: item.deletedAt
               } : undefined,
@@ -10289,6 +10324,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -10359,6 +10395,9 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? {
+                set: item.stage
+              } : undefined,
             deletedAt: item.deletedAt !== undefined ? {
                 set: item.deletedAt
               } : undefined,
@@ -10379,6 +10418,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -11402,6 +11442,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -11444,6 +11485,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -12526,6 +12568,9 @@ import { logger } from './utils/logger';
             regulatory: props.alpacaAccount.brokerageAccount.fund.regulatory !== undefined ? props.alpacaAccount.brokerageAccount.fund.regulatory : undefined,
             serviceProviders: props.alpacaAccount.brokerageAccount.fund.serviceProviders !== undefined ? props.alpacaAccount.brokerageAccount.fund.serviceProviders : undefined,
             tradingOverrides: props.alpacaAccount.brokerageAccount.fund.tradingOverrides !== undefined ? props.alpacaAccount.brokerageAccount.fund.tradingOverrides : undefined,
+            stage: props.alpacaAccount.brokerageAccount.fund.stage !== undefined ? {
+                set: props.alpacaAccount.brokerageAccount.fund.stage
+              } : undefined,
             deletedAt: props.alpacaAccount.brokerageAccount.fund.deletedAt !== undefined ? {
                 set: props.alpacaAccount.brokerageAccount.fund.deletedAt
               } : undefined,
@@ -12546,6 +12591,7 @@ import { logger } from './utils/logger';
             regulatory: props.alpacaAccount.brokerageAccount.fund.regulatory !== undefined ? props.alpacaAccount.brokerageAccount.fund.regulatory : undefined,
             serviceProviders: props.alpacaAccount.brokerageAccount.fund.serviceProviders !== undefined ? props.alpacaAccount.brokerageAccount.fund.serviceProviders : undefined,
             tradingOverrides: props.alpacaAccount.brokerageAccount.fund.tradingOverrides !== undefined ? props.alpacaAccount.brokerageAccount.fund.tradingOverrides : undefined,
+            stage: props.alpacaAccount.brokerageAccount.fund.stage !== undefined ? props.alpacaAccount.brokerageAccount.fund.stage : undefined,
             deletedAt: props.alpacaAccount.brokerageAccount.fund.deletedAt !== undefined ? props.alpacaAccount.brokerageAccount.fund.deletedAt : undefined,
           },
         }
@@ -12615,6 +12661,7 @@ import { logger } from './utils/logger';
             regulatory: props.alpacaAccount.brokerageAccount.fund.regulatory !== undefined ? props.alpacaAccount.brokerageAccount.fund.regulatory : undefined,
             serviceProviders: props.alpacaAccount.brokerageAccount.fund.serviceProviders !== undefined ? props.alpacaAccount.brokerageAccount.fund.serviceProviders : undefined,
             tradingOverrides: props.alpacaAccount.brokerageAccount.fund.tradingOverrides !== undefined ? props.alpacaAccount.brokerageAccount.fund.tradingOverrides : undefined,
+            stage: props.alpacaAccount.brokerageAccount.fund.stage !== undefined ? props.alpacaAccount.brokerageAccount.fund.stage : undefined,
             deletedAt: props.alpacaAccount.brokerageAccount.fund.deletedAt !== undefined ? props.alpacaAccount.brokerageAccount.fund.deletedAt : undefined,
           },
         }
@@ -12935,6 +12982,9 @@ import { logger } from './utils/logger';
             regulatory: item.fund.regulatory !== undefined ? item.fund.regulatory : undefined,
             serviceProviders: item.fund.serviceProviders !== undefined ? item.fund.serviceProviders : undefined,
             tradingOverrides: item.fund.tradingOverrides !== undefined ? item.fund.tradingOverrides : undefined,
+            stage: item.fund.stage !== undefined ? {
+                set: item.fund.stage
+              } : undefined,
             deletedAt: item.fund.deletedAt !== undefined ? {
                 set: item.fund.deletedAt
               } : undefined,
@@ -12955,6 +13005,7 @@ import { logger } from './utils/logger';
             regulatory: item.fund.regulatory !== undefined ? item.fund.regulatory : undefined,
             serviceProviders: item.fund.serviceProviders !== undefined ? item.fund.serviceProviders : undefined,
             tradingOverrides: item.fund.tradingOverrides !== undefined ? item.fund.tradingOverrides : undefined,
+            stage: item.fund.stage !== undefined ? item.fund.stage : undefined,
             deletedAt: item.fund.deletedAt !== undefined ? item.fund.deletedAt : undefined,
           },
         }
@@ -13015,6 +13066,7 @@ import { logger } from './utils/logger';
             regulatory: item.fund.regulatory !== undefined ? item.fund.regulatory : undefined,
             serviceProviders: item.fund.serviceProviders !== undefined ? item.fund.serviceProviders : undefined,
             tradingOverrides: item.fund.tradingOverrides !== undefined ? item.fund.tradingOverrides : undefined,
+            stage: item.fund.stage !== undefined ? item.fund.stage : undefined,
             deletedAt: item.fund.deletedAt !== undefined ? item.fund.deletedAt : undefined,
           },
         }
@@ -13579,6 +13631,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -13621,6 +13674,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -14259,6 +14313,7 @@ import { logger } from './utils/logger';
             regulatory: props.alpacaAccount.brokerageAccount.fund.regulatory !== undefined ? props.alpacaAccount.brokerageAccount.fund.regulatory : undefined,
             serviceProviders: props.alpacaAccount.brokerageAccount.fund.serviceProviders !== undefined ? props.alpacaAccount.brokerageAccount.fund.serviceProviders : undefined,
             tradingOverrides: props.alpacaAccount.brokerageAccount.fund.tradingOverrides !== undefined ? props.alpacaAccount.brokerageAccount.fund.tradingOverrides : undefined,
+            stage: props.alpacaAccount.brokerageAccount.fund.stage !== undefined ? props.alpacaAccount.brokerageAccount.fund.stage : undefined,
             deletedAt: props.alpacaAccount.brokerageAccount.fund.deletedAt !== undefined ? props.alpacaAccount.brokerageAccount.fund.deletedAt : undefined,
           },
         }
@@ -14405,6 +14460,7 @@ import { logger } from './utils/logger';
             regulatory: item.fund.regulatory !== undefined ? item.fund.regulatory : undefined,
             serviceProviders: item.fund.serviceProviders !== undefined ? item.fund.serviceProviders : undefined,
             tradingOverrides: item.fund.tradingOverrides !== undefined ? item.fund.tradingOverrides : undefined,
+            stage: item.fund.stage !== undefined ? item.fund.stage : undefined,
             deletedAt: item.fund.deletedAt !== undefined ? item.fund.deletedAt : undefined,
           },
         }
@@ -15938,6 +15994,9 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? {
+                set: item.stage
+              } : undefined,
             deletedAt: item.deletedAt !== undefined ? {
                 set: item.deletedAt
               } : undefined,
@@ -15958,6 +16017,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -16028,6 +16088,9 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? {
+                set: item.stage
+              } : undefined,
             deletedAt: item.deletedAt !== undefined ? {
                 set: item.deletedAt
               } : undefined,
@@ -16048,6 +16111,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -17071,6 +17135,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -17113,6 +17178,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -18195,6 +18261,9 @@ import { logger } from './utils/logger';
             regulatory: prop.alpacaAccount.brokerageAccount.fund.regulatory !== undefined ? prop.alpacaAccount.brokerageAccount.fund.regulatory : undefined,
             serviceProviders: prop.alpacaAccount.brokerageAccount.fund.serviceProviders !== undefined ? prop.alpacaAccount.brokerageAccount.fund.serviceProviders : undefined,
             tradingOverrides: prop.alpacaAccount.brokerageAccount.fund.tradingOverrides !== undefined ? prop.alpacaAccount.brokerageAccount.fund.tradingOverrides : undefined,
+            stage: prop.alpacaAccount.brokerageAccount.fund.stage !== undefined ? {
+                set: prop.alpacaAccount.brokerageAccount.fund.stage
+              } : undefined,
             deletedAt: prop.alpacaAccount.brokerageAccount.fund.deletedAt !== undefined ? {
                 set: prop.alpacaAccount.brokerageAccount.fund.deletedAt
               } : undefined,
@@ -18215,6 +18284,7 @@ import { logger } from './utils/logger';
             regulatory: prop.alpacaAccount.brokerageAccount.fund.regulatory !== undefined ? prop.alpacaAccount.brokerageAccount.fund.regulatory : undefined,
             serviceProviders: prop.alpacaAccount.brokerageAccount.fund.serviceProviders !== undefined ? prop.alpacaAccount.brokerageAccount.fund.serviceProviders : undefined,
             tradingOverrides: prop.alpacaAccount.brokerageAccount.fund.tradingOverrides !== undefined ? prop.alpacaAccount.brokerageAccount.fund.tradingOverrides : undefined,
+            stage: prop.alpacaAccount.brokerageAccount.fund.stage !== undefined ? prop.alpacaAccount.brokerageAccount.fund.stage : undefined,
             deletedAt: prop.alpacaAccount.brokerageAccount.fund.deletedAt !== undefined ? prop.alpacaAccount.brokerageAccount.fund.deletedAt : undefined,
           },
         }
@@ -18284,6 +18354,7 @@ import { logger } from './utils/logger';
             regulatory: prop.alpacaAccount.brokerageAccount.fund.regulatory !== undefined ? prop.alpacaAccount.brokerageAccount.fund.regulatory : undefined,
             serviceProviders: prop.alpacaAccount.brokerageAccount.fund.serviceProviders !== undefined ? prop.alpacaAccount.brokerageAccount.fund.serviceProviders : undefined,
             tradingOverrides: prop.alpacaAccount.brokerageAccount.fund.tradingOverrides !== undefined ? prop.alpacaAccount.brokerageAccount.fund.tradingOverrides : undefined,
+            stage: prop.alpacaAccount.brokerageAccount.fund.stage !== undefined ? prop.alpacaAccount.brokerageAccount.fund.stage : undefined,
             deletedAt: prop.alpacaAccount.brokerageAccount.fund.deletedAt !== undefined ? prop.alpacaAccount.brokerageAccount.fund.deletedAt : undefined,
           },
         }
@@ -18604,6 +18675,9 @@ import { logger } from './utils/logger';
             regulatory: item.fund.regulatory !== undefined ? item.fund.regulatory : undefined,
             serviceProviders: item.fund.serviceProviders !== undefined ? item.fund.serviceProviders : undefined,
             tradingOverrides: item.fund.tradingOverrides !== undefined ? item.fund.tradingOverrides : undefined,
+            stage: item.fund.stage !== undefined ? {
+                set: item.fund.stage
+              } : undefined,
             deletedAt: item.fund.deletedAt !== undefined ? {
                 set: item.fund.deletedAt
               } : undefined,
@@ -18624,6 +18698,7 @@ import { logger } from './utils/logger';
             regulatory: item.fund.regulatory !== undefined ? item.fund.regulatory : undefined,
             serviceProviders: item.fund.serviceProviders !== undefined ? item.fund.serviceProviders : undefined,
             tradingOverrides: item.fund.tradingOverrides !== undefined ? item.fund.tradingOverrides : undefined,
+            stage: item.fund.stage !== undefined ? item.fund.stage : undefined,
             deletedAt: item.fund.deletedAt !== undefined ? item.fund.deletedAt : undefined,
           },
         }
@@ -18684,6 +18759,7 @@ import { logger } from './utils/logger';
             regulatory: item.fund.regulatory !== undefined ? item.fund.regulatory : undefined,
             serviceProviders: item.fund.serviceProviders !== undefined ? item.fund.serviceProviders : undefined,
             tradingOverrides: item.fund.tradingOverrides !== undefined ? item.fund.tradingOverrides : undefined,
+            stage: item.fund.stage !== undefined ? item.fund.stage : undefined,
             deletedAt: item.fund.deletedAt !== undefined ? item.fund.deletedAt : undefined,
           },
         }
@@ -19248,6 +19324,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -19290,6 +19367,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -19928,6 +20006,7 @@ import { logger } from './utils/logger';
             regulatory: prop.alpacaAccount.brokerageAccount.fund.regulatory !== undefined ? prop.alpacaAccount.brokerageAccount.fund.regulatory : undefined,
             serviceProviders: prop.alpacaAccount.brokerageAccount.fund.serviceProviders !== undefined ? prop.alpacaAccount.brokerageAccount.fund.serviceProviders : undefined,
             tradingOverrides: prop.alpacaAccount.brokerageAccount.fund.tradingOverrides !== undefined ? prop.alpacaAccount.brokerageAccount.fund.tradingOverrides : undefined,
+            stage: prop.alpacaAccount.brokerageAccount.fund.stage !== undefined ? prop.alpacaAccount.brokerageAccount.fund.stage : undefined,
             deletedAt: prop.alpacaAccount.brokerageAccount.fund.deletedAt !== undefined ? prop.alpacaAccount.brokerageAccount.fund.deletedAt : undefined,
           },
         }
@@ -20074,6 +20153,7 @@ import { logger } from './utils/logger';
             regulatory: item.fund.regulatory !== undefined ? item.fund.regulatory : undefined,
             serviceProviders: item.fund.serviceProviders !== undefined ? item.fund.serviceProviders : undefined,
             tradingOverrides: item.fund.tradingOverrides !== undefined ? item.fund.tradingOverrides : undefined,
+            stage: item.fund.stage !== undefined ? item.fund.stage : undefined,
             deletedAt: item.fund.deletedAt !== undefined ? item.fund.deletedAt : undefined,
           },
         }

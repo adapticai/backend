@@ -18,7 +18,7 @@ interface StepResult {
 }
 interface Report {
   steps: Record<string, StepResult>;
-  facts: { ids: Record<string, string> };
+  facts: { ids: Record<string, string>; item2: Record<string, string> };
 }
 
 const DATABASE_URL = process.env.W4_SERVED_DATABASE_URL;
@@ -162,6 +162,62 @@ describe('Wave 4 backend on the served schema', () => {
 
     it('still refuses a user token on the generated decision write', () => {
       expect(step('userCreatesDecision').codes).toEqual(['FORBIDDEN']);
+    });
+  });
+
+  describe('item 2: share classes and fund terms (AG-12, AG-19, GAP-MO-FND-05)', () => {
+    const fundOf = (name: string, root: string): string[] =>
+      ((step(name).data?.[root] as Array<{ fundId: string }> | undefined) ?? []).map((row) => row.fundId);
+    const item2 = (): Record<string, string> => report.facts.item2;
+
+    it("serves the fund's classes and terms to its organisation's members", () => {
+      for (const who of ['owner', 'pm']) {
+        expect(step(`classes_${who}`).errors, who).toEqual([]);
+        expect(fundOf(`classes_${who}`, 'shareClasses'), who).toEqual([item2().fund]);
+        expect(fundOf(`terms_${who}`, 'fundTermsVersions'), who).toEqual([item2().fund, item2().fund]);
+      }
+    });
+
+    it('serves them to an in-force role holder (ROLE-03), read-only', () => {
+      expect(fundOf('classes_role', 'shareClasses')).toEqual([item2().fund]);
+      expect(fundOf('terms_role', 'fundTermsVersions')).toEqual([item2().fund, item2().fund]);
+    });
+
+    it('serves none to an ended role, an assignment to the fund alone, or another organisation', () => {
+      for (const who of ['ended', 'assignee']) {
+        expect(step(`classes_${who}`).errors, who).toEqual([]);
+        expect(fundOf(`classes_${who}`, 'shareClasses'), who).toEqual([]);
+        expect(fundOf(`terms_${who}`, 'fundTermsVersions'), who).toEqual([]);
+      }
+      // The other organisation's owner reads its own fund's rows only.
+      expect(fundOf('classes_outsider', 'shareClasses')).toEqual([item2().otherFund]);
+      expect(fundOf('terms_outsider', 'fundTermsVersions')).toEqual([item2().otherFund]);
+      expect(step('classByIdOutsider').data).toEqual({ shareClass: null });
+      expect(step('classCountOutsider').data).toEqual({ aggregateShareClass: { _count: { _all: 1 } } });
+    });
+
+    it('refuses an unauthenticated read', () => {
+      expect(step('classes_anonymous').codes).toEqual(['UNAUTHENTICATED']);
+      expect(step('terms_anonymous').codes).toEqual(['UNAUTHENTICATED']);
+    });
+
+    it('serves money as decimal strings and an unrecorded value as null', () => {
+      const [cls] = step('classes_owner').data?.shareClasses as Array<Record<string, unknown>>;
+      expect(cls).toMatchObject({ code: 'A', currency: 'USD', status: 'OPEN', nav: '101.2500000001', managementFeeBps: 150, minInitial: '100000' });
+      const terms = step('terms_owner').data?.fundTermsVersions as Array<Record<string, unknown>>;
+      expect(terms[0]).toMatchObject({ shareClassId: null, version: 1, dealingFrequency: 'MONTHLY', cutOffLocalTime: '17:00', noticeDays: 30, gate: '0.25', dealingWeekday: null });
+    });
+
+    it("keeps every write the service's: a member is refused, the service writes", () => {
+      expect(step('userCreatesClass').codes).toEqual(['FORBIDDEN']);
+      expect(step('userUpdatesTerms').codes).toEqual(['FORBIDDEN']);
+      expect(step('serviceCreatesClass').errors).toEqual([]);
+      expect(step('serviceCreatesClass').data).toMatchObject({ createOneShareClass: { code: 'I', status: 'OPEN' } });
+    });
+
+    it('reads an existing holding with no class, and a fund with no stage, as null', () => {
+      expect(step('holdingClassNull').data).toMatchObject({ holding: { id: item2().legacyHolding, shareClassId: null } });
+      expect(step('fundStageNull').data).toMatchObject({ fund: { id: item2().fund, stage: null } });
     });
   });
 });

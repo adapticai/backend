@@ -383,6 +383,67 @@ async function main(): Promise<void> {
   });
   steps.readThree = await run(schema, prisma, SERVICE, READ, { id: three.id });
 
+  // Item 2: share classes and fund terms. Read by the fund organisation's
+  // members and its in-force role holders; not by an assignment to the fund
+  // alone, an ended role, another organisation or no identity.
+  const [ova, exa, asa, mal] = await Promise.all(
+    ['ova', 'exa', 'asa', 'mal'].map((who) => prisma.user.create({ data: { email: `w4-${who}-${tag}@example.test` } }))
+  );
+  const other = await prisma.organization.create({ data: { name: `Other ${tag}`, slug: `w4-other-${tag}`, kind: 'MANAGER' } });
+  await prisma.orgMembership.create({ data: { organizationId: other.id, userId: mal.id, role: 'OWNER' } });
+  const fund = await prisma.fund.create({ data: { name: `Fund ${tag}`, slug: `w4-fund-${tag}`, organizationId: manager.id } });
+  const otherFund = await prisma.fund.create({ data: { name: `Other fund ${tag}`, slug: `w4-ofund-${tag}`, organizationId: other.id } });
+  await prisma.fundAssignment.create({ data: { fundId: fund.id, userId: asa.id, role: 'ANALYST' } });
+  const DAY_MS = 86_400_000;
+  const now = Date.now();
+  await prisma.roleAssignment.createMany({
+    data: [
+      { organizationId: manager.id, userId: ova.id, role: 'OVERSIGHT', workspace: 'FUND', scopeType: 'ORGANIZATION', startsAt: new Date(now - DAY_MS), grantedById: owen.id },
+      { organizationId: manager.id, userId: exa.id, role: 'OVERSIGHT', workspace: 'FUND', scopeType: 'ORGANIZATION', startsAt: new Date(now - 3 * DAY_MS), endsAt: new Date(now - DAY_MS), grantedById: owen.id },
+    ],
+  });
+  const classA = await prisma.shareClass.create({
+    data: { fundId: fund.id, code: 'A', name: 'Class A', currency: 'USD', nav: '101.2500000001', navDate: new Date(now), managementFeeBps: 150, minInitial: '100000' },
+  });
+  await prisma.shareClass.create({ data: { fundId: otherFund.id, code: 'A', name: 'Other A', currency: 'EUR' } });
+  await prisma.fundTermsVersion.create({
+    data: { fundId: fund.id, version: 1, effectiveFrom: new Date(now), dealingFrequency: 'MONTHLY', cutOffLocalTime: '17:00', noticeDays: 30, gate: '0.25' },
+  });
+  await prisma.fundTermsVersion.create({
+    data: { fundId: fund.id, shareClassId: classA.id, version: 1, effectiveFrom: new Date(now), dealingFrequency: 'WEEKLY', dealingWeekday: 3 },
+  });
+  await prisma.fundTermsVersion.create({ data: { fundId: otherFund.id, version: 1, effectiveFrom: new Date(now), dealingFrequency: 'DAILY' } });
+  const legacyInvestor = await prisma.investor.create({ data: { name: 'Pre class LP', organizationId: manager.id } });
+  const legacyHolding = await prisma.holding.create({ data: { investorId: legacyInvestor.id, fundId: fund.id, units: '5' } });
+  facts.item2 = { fund: fund.id, otherFund: otherFund.id, classA: classA.id, legacyHolding: legacyHolding.id };
+
+  const CLASSES = `query { shareClasses(orderBy: [{ code: asc }]) { id fundId code currency status nav navDate managementFeeBps minInitial } }`;
+  const TERMS = `query { fundTermsVersions(orderBy: [{ createdAt: asc }]) { id fundId shareClassId version dealingFrequency dealingWeekday cutOffLocalTime noticeDays gate } }`;
+  const asUser = (user: { id: string }): BackendPrincipal => ({ kind: 'user', sub: user.id, roles: [] });
+  for (const [who, principal] of [
+    ['owner', asUser(owen)],
+    ['pm', asUser(pat)],
+    ['role', asUser(ova)],
+    ['ended', asUser(exa)],
+    ['assignee', asUser(asa)],
+    ['outsider', asUser(mal)],
+    ['anonymous', null],
+  ] as const) {
+    steps[`classes_${who}`] = await run(schema, prisma, principal, CLASSES);
+    steps[`terms_${who}`] = await run(schema, prisma, principal, TERMS);
+  }
+  steps.classByIdOutsider = await run(schema, prisma, asUser(mal), `query($id: String!) { shareClass(where: { id: $id }) { id } }`, { id: classA.id });
+  steps.classCountOutsider = await run(schema, prisma, asUser(mal), `query { aggregateShareClass { _count { _all } } }`);
+  steps.userCreatesClass = await run(schema, prisma, asUser(owen), `mutation($data: ShareClassCreateInput!) { createOneShareClass(data: $data) { id } }`, {
+    data: { fund: { connect: { id: fund.id } }, code: 'B', name: 'B', currency: 'USD' },
+  });
+  steps.userUpdatesTerms = await run(schema, prisma, asUser(owen), `mutation($id: String!) { updateManyFundTermsVersion(where: { fundId: { equals: $id } }, data: { noticeDays: { set: 1 } }) { count } }`, { id: fund.id });
+  steps.serviceCreatesClass = await run(schema, prisma, SERVICE, `mutation($data: ShareClassCreateInput!) { createOneShareClass(data: $data) { id code status } }`, {
+    data: { fund: { connect: { id: fund.id } }, code: 'I', name: 'Institutional', currency: 'USD' },
+  });
+  steps.holdingClassNull = await run(schema, prisma, SERVICE, `query($id: String!) { holding(where: { id: $id }) { id shareClassId units } }`, { id: legacyHolding.id });
+  steps.fundStageNull = await run(schema, prisma, SERVICE, `query($id: String!) { fund(where: { id: $id }) { id stage } }`, { id: fund.id });
+
   await prisma.$disconnect();
   process.stdout.write(
     `<<<RESULTS>>>${JSON.stringify({ steps, facts })}<<<END>>>\n`

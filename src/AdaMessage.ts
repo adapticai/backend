@@ -501,6 +501,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -543,6 +544,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -920,6 +922,7 @@ import { logger } from './utils/logger';
           regulatory: props.conversation.fund.regulatory !== undefined ? props.conversation.fund.regulatory : undefined,
           serviceProviders: props.conversation.fund.serviceProviders !== undefined ? props.conversation.fund.serviceProviders : undefined,
           tradingOverrides: props.conversation.fund.tradingOverrides !== undefined ? props.conversation.fund.tradingOverrides : undefined,
+          stage: props.conversation.fund.stage !== undefined ? props.conversation.fund.stage : undefined,
           deletedAt: props.conversation.fund.deletedAt !== undefined ? props.conversation.fund.deletedAt : undefined,
       organization: props.conversation.fund.organization ? 
         typeof props.conversation.fund.organization === 'object' && Object.keys(props.conversation.fund.organization).length === 1 && Object.keys(props.conversation.fund.organization)[0] === 'id'
@@ -2574,6 +2577,9 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? {
+                set: item.stage
+              } : undefined,
             deletedAt: item.deletedAt !== undefined ? {
                 set: item.deletedAt
               } : undefined,
@@ -2594,6 +2600,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -2664,6 +2671,9 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? {
+                set: item.stage
+              } : undefined,
             deletedAt: item.deletedAt !== undefined ? {
                 set: item.deletedAt
               } : undefined,
@@ -2684,6 +2694,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -3714,6 +3725,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -3756,6 +3768,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -4164,6 +4177,9 @@ import { logger } from './utils/logger';
           regulatory: props.conversation.fund.regulatory !== undefined ? props.conversation.fund.regulatory : undefined,
           serviceProviders: props.conversation.fund.serviceProviders !== undefined ? props.conversation.fund.serviceProviders : undefined,
           tradingOverrides: props.conversation.fund.tradingOverrides !== undefined ? props.conversation.fund.tradingOverrides : undefined,
+          stage: props.conversation.fund.stage !== undefined ? {
+              set: props.conversation.fund.stage
+            } : undefined,
           deletedAt: props.conversation.fund.deletedAt !== undefined ? {
               set: props.conversation.fund.deletedAt
             } : undefined,
@@ -4610,6 +4626,9 @@ import { logger } from './utils/logger';
             status: item.status !== undefined ? {
                 equals: item.status
               } : undefined,
+            shareClassId: item.shareClassId !== undefined ? {
+                equals: item.shareClassId
+              } : undefined,
           },
           update: {
             id: item.id !== undefined ? {
@@ -4672,6 +4691,9 @@ import { logger } from './utils/logger';
               } : undefined,
             holdingId: item.holdingId !== undefined ? {
                 equals: item.holdingId
+              } : undefined,
+            shareClassId: item.shareClassId !== undefined ? {
+                equals: item.shareClassId
               } : undefined,
             type: item.type !== undefined ? {
                 equals: item.type
@@ -5214,6 +5236,7 @@ import { logger } from './utils/logger';
           regulatory: props.conversation.fund.regulatory !== undefined ? props.conversation.fund.regulatory : undefined,
           serviceProviders: props.conversation.fund.serviceProviders !== undefined ? props.conversation.fund.serviceProviders : undefined,
           tradingOverrides: props.conversation.fund.tradingOverrides !== undefined ? props.conversation.fund.tradingOverrides : undefined,
+          stage: props.conversation.fund.stage !== undefined ? props.conversation.fund.stage : undefined,
           deletedAt: props.conversation.fund.deletedAt !== undefined ? props.conversation.fund.deletedAt : undefined,
       organization: props.conversation.fund.organization ? 
         typeof props.conversation.fund.organization === 'object' && Object.keys(props.conversation.fund.organization).length === 1 && Object.keys(props.conversation.fund.organization)[0] === 'id'
@@ -6095,6 +6118,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -6137,6 +6161,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -6514,6 +6539,7 @@ import { logger } from './utils/logger';
           regulatory: props.conversation.fund.regulatory !== undefined ? props.conversation.fund.regulatory : undefined,
           serviceProviders: props.conversation.fund.serviceProviders !== undefined ? props.conversation.fund.serviceProviders : undefined,
           tradingOverrides: props.conversation.fund.tradingOverrides !== undefined ? props.conversation.fund.tradingOverrides : undefined,
+          stage: props.conversation.fund.stage !== undefined ? props.conversation.fund.stage : undefined,
           deletedAt: props.conversation.fund.deletedAt !== undefined ? props.conversation.fund.deletedAt : undefined,
       organization: props.conversation.fund.organization ? 
         typeof props.conversation.fund.organization === 'object' && Object.keys(props.conversation.fund.organization).length === 1 && Object.keys(props.conversation.fund.organization)[0] === 'id'
@@ -7577,6 +7603,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -7619,6 +7646,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -7996,6 +8024,7 @@ import { logger } from './utils/logger';
           regulatory: props.conversation.fund.regulatory !== undefined ? props.conversation.fund.regulatory : undefined,
           serviceProviders: props.conversation.fund.serviceProviders !== undefined ? props.conversation.fund.serviceProviders : undefined,
           tradingOverrides: props.conversation.fund.tradingOverrides !== undefined ? props.conversation.fund.tradingOverrides : undefined,
+          stage: props.conversation.fund.stage !== undefined ? props.conversation.fund.stage : undefined,
           deletedAt: props.conversation.fund.deletedAt !== undefined ? props.conversation.fund.deletedAt : undefined,
       organization: props.conversation.fund.organization ? 
         typeof props.conversation.fund.organization === 'object' && Object.keys(props.conversation.fund.organization).length === 1 && Object.keys(props.conversation.fund.organization)[0] === 'id'
@@ -9338,6 +9367,9 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? {
+                set: item.stage
+              } : undefined,
             deletedAt: item.deletedAt !== undefined ? {
                 set: item.deletedAt
               } : undefined,
@@ -9358,6 +9390,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -9428,6 +9461,9 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? {
+                set: item.stage
+              } : undefined,
             deletedAt: item.deletedAt !== undefined ? {
                 set: item.deletedAt
               } : undefined,
@@ -9448,6 +9484,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -10478,6 +10515,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -10520,6 +10558,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -10928,6 +10967,9 @@ import { logger } from './utils/logger';
           regulatory: props.conversation.fund.regulatory !== undefined ? props.conversation.fund.regulatory : undefined,
           serviceProviders: props.conversation.fund.serviceProviders !== undefined ? props.conversation.fund.serviceProviders : undefined,
           tradingOverrides: props.conversation.fund.tradingOverrides !== undefined ? props.conversation.fund.tradingOverrides : undefined,
+          stage: props.conversation.fund.stage !== undefined ? {
+              set: props.conversation.fund.stage
+            } : undefined,
           deletedAt: props.conversation.fund.deletedAt !== undefined ? {
               set: props.conversation.fund.deletedAt
             } : undefined,
@@ -11374,6 +11416,9 @@ import { logger } from './utils/logger';
             status: item.status !== undefined ? {
                 equals: item.status
               } : undefined,
+            shareClassId: item.shareClassId !== undefined ? {
+                equals: item.shareClassId
+              } : undefined,
           },
           update: {
             id: item.id !== undefined ? {
@@ -11436,6 +11481,9 @@ import { logger } from './utils/logger';
               } : undefined,
             holdingId: item.holdingId !== undefined ? {
                 equals: item.holdingId
+              } : undefined,
+            shareClassId: item.shareClassId !== undefined ? {
+                equals: item.shareClassId
               } : undefined,
             type: item.type !== undefined ? {
                 equals: item.type
@@ -11978,6 +12026,7 @@ import { logger } from './utils/logger';
           regulatory: props.conversation.fund.regulatory !== undefined ? props.conversation.fund.regulatory : undefined,
           serviceProviders: props.conversation.fund.serviceProviders !== undefined ? props.conversation.fund.serviceProviders : undefined,
           tradingOverrides: props.conversation.fund.tradingOverrides !== undefined ? props.conversation.fund.tradingOverrides : undefined,
+          stage: props.conversation.fund.stage !== undefined ? props.conversation.fund.stage : undefined,
           deletedAt: props.conversation.fund.deletedAt !== undefined ? props.conversation.fund.deletedAt : undefined,
       organization: props.conversation.fund.organization ? 
         typeof props.conversation.fund.organization === 'object' && Object.keys(props.conversation.fund.organization).length === 1 && Object.keys(props.conversation.fund.organization)[0] === 'id'
@@ -12859,6 +12908,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -12901,6 +12951,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -13278,6 +13329,7 @@ import { logger } from './utils/logger';
           regulatory: props.conversation.fund.regulatory !== undefined ? props.conversation.fund.regulatory : undefined,
           serviceProviders: props.conversation.fund.serviceProviders !== undefined ? props.conversation.fund.serviceProviders : undefined,
           tradingOverrides: props.conversation.fund.tradingOverrides !== undefined ? props.conversation.fund.tradingOverrides : undefined,
+          stage: props.conversation.fund.stage !== undefined ? props.conversation.fund.stage : undefined,
           deletedAt: props.conversation.fund.deletedAt !== undefined ? props.conversation.fund.deletedAt : undefined,
       organization: props.conversation.fund.organization ? 
         typeof props.conversation.fund.organization === 'object' && Object.keys(props.conversation.fund.organization).length === 1 && Object.keys(props.conversation.fund.organization)[0] === 'id'
@@ -14780,6 +14832,9 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? {
+                set: item.stage
+              } : undefined,
             deletedAt: item.deletedAt !== undefined ? {
                 set: item.deletedAt
               } : undefined,
@@ -14800,6 +14855,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -14870,6 +14926,9 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? {
+                set: item.stage
+              } : undefined,
             deletedAt: item.deletedAt !== undefined ? {
                 set: item.deletedAt
               } : undefined,
@@ -14890,6 +14949,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -15920,6 +15980,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -15962,6 +16023,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -16370,6 +16432,9 @@ import { logger } from './utils/logger';
           regulatory: prop.conversation.fund.regulatory !== undefined ? prop.conversation.fund.regulatory : undefined,
           serviceProviders: prop.conversation.fund.serviceProviders !== undefined ? prop.conversation.fund.serviceProviders : undefined,
           tradingOverrides: prop.conversation.fund.tradingOverrides !== undefined ? prop.conversation.fund.tradingOverrides : undefined,
+          stage: prop.conversation.fund.stage !== undefined ? {
+              set: prop.conversation.fund.stage
+            } : undefined,
           deletedAt: prop.conversation.fund.deletedAt !== undefined ? {
               set: prop.conversation.fund.deletedAt
             } : undefined,
@@ -16816,6 +16881,9 @@ import { logger } from './utils/logger';
             status: item.status !== undefined ? {
                 equals: item.status
               } : undefined,
+            shareClassId: item.shareClassId !== undefined ? {
+                equals: item.shareClassId
+              } : undefined,
           },
           update: {
             id: item.id !== undefined ? {
@@ -16878,6 +16946,9 @@ import { logger } from './utils/logger';
               } : undefined,
             holdingId: item.holdingId !== undefined ? {
                 equals: item.holdingId
+              } : undefined,
+            shareClassId: item.shareClassId !== undefined ? {
+                equals: item.shareClassId
               } : undefined,
             type: item.type !== undefined ? {
                 equals: item.type
@@ -17420,6 +17491,7 @@ import { logger } from './utils/logger';
           regulatory: prop.conversation.fund.regulatory !== undefined ? prop.conversation.fund.regulatory : undefined,
           serviceProviders: prop.conversation.fund.serviceProviders !== undefined ? prop.conversation.fund.serviceProviders : undefined,
           tradingOverrides: prop.conversation.fund.tradingOverrides !== undefined ? prop.conversation.fund.tradingOverrides : undefined,
+          stage: prop.conversation.fund.stage !== undefined ? prop.conversation.fund.stage : undefined,
           deletedAt: prop.conversation.fund.deletedAt !== undefined ? prop.conversation.fund.deletedAt : undefined,
       organization: prop.conversation.fund.organization ? 
         typeof prop.conversation.fund.organization === 'object' && Object.keys(prop.conversation.fund.organization).length === 1 && Object.keys(prop.conversation.fund.organization)[0] === 'id'
@@ -18301,6 +18373,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -18343,6 +18416,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -18720,6 +18794,7 @@ import { logger } from './utils/logger';
           regulatory: prop.conversation.fund.regulatory !== undefined ? prop.conversation.fund.regulatory : undefined,
           serviceProviders: prop.conversation.fund.serviceProviders !== undefined ? prop.conversation.fund.serviceProviders : undefined,
           tradingOverrides: prop.conversation.fund.tradingOverrides !== undefined ? prop.conversation.fund.tradingOverrides : undefined,
+          stage: prop.conversation.fund.stage !== undefined ? prop.conversation.fund.stage : undefined,
           deletedAt: prop.conversation.fund.deletedAt !== undefined ? prop.conversation.fund.deletedAt : undefined,
       organization: prop.conversation.fund.organization ? 
         typeof prop.conversation.fund.organization === 'object' && Object.keys(prop.conversation.fund.organization).length === 1 && Object.keys(prop.conversation.fund.organization)[0] === 'id'

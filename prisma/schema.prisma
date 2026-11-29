@@ -6535,6 +6535,17 @@ model Fund {
   /// @TypeGraphQL.omit(output: true, input: true)
   dealingState FundDealingState?
 
+  /// Where the fund stands in its life (GAP-MO-FND-05). Null where it was never recorded (every fund before Wave 4); never derived from `status`.
+  stage FundStage?
+
+  /// The fund's share classes. TYPESTRING.SKIP=true GQL.SKIP=true Read through the root adaptic.<model>.* resolvers, which scope rows to the caller's organizations; the back-relation is on neither the GraphQL output nor any input, so it can neither be read nor written around that scope.
+  /// @TypeGraphQL.omit(output: true, input: true)
+  shareClasses ShareClass[]
+
+  /// Every version of the fund's dealing terms. TYPESTRING.SKIP=true GQL.SKIP=true Read through the root adaptic.<model>.* resolvers, which scope rows to the caller's organizations; the back-relation is on neither the GraphQL output nor any input, so it can neither be read nor written around that scope.
+  /// @TypeGraphQL.omit(output: true, input: true)
+  fundTermsVersions FundTermsVersion[]
+
   /// Holder freezes in this fund. TYPESTRING.SKIP=true GQL.SKIP=true Read through the root adaptic.<model>.* resolvers, which scope rows to the caller's organizations; the back-relation is on neither the GraphQL output nor any input, so it can neither be read nor written around that scope.
   /// @TypeGraphQL.omit(output: true, input: true)
   holderFreezes HolderFreeze[]
@@ -7209,6 +7220,13 @@ model Holding {
   /// Capital-ledger transactions affecting this holding. TYPESTRING.SKIP=true GQL.SKIP=true
   transactions InvestorTransaction[]
 
+  /// The share class the units are in. Null where none is recorded (every holding before Wave 4); never guessed. TYPESTRING.SKIP=true
+  shareClassId String? @db.Uuid
+
+  /// Relation to the share class. TYPESTRING.SKIP=true GQL.SKIP=true Read the class by shareClassId through the share-class reads; the relation is on neither the GraphQL output nor any input.
+  /// @TypeGraphQL.omit(output: true, input: true)
+  shareClass ShareClass? @relation(fields: [shareClassId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
   /// Timestamp when the holding was created. TYPESTRING.SKIP=true
   createdAt DateTime @default(now())
 
@@ -7221,6 +7239,7 @@ model Holding {
   @@unique([investorId, fundId])
   @@index([fundId])
   @@index([investorId])
+  @@index([shareClassId])
   @@map(name: "holdings")
 }
 
@@ -7245,6 +7264,13 @@ model InvestorTransaction {
 
   /// Relation to the affected Holding. TYPESTRING.SKIP=true GQL.SKIP=true
   holding Holding? @relation(fields: [holdingId], references: [id], onDelete: SetNull)
+
+  /// The share class the transaction deals in. Null where none is recorded (every transaction before Wave 4); never guessed. TYPESTRING.SKIP=true
+  shareClassId String? @db.Uuid
+
+  /// Relation to the share class. TYPESTRING.SKIP=true GQL.SKIP=true Read the class by shareClassId through the share-class reads; the relation is on neither the GraphQL output nor any input.
+  /// @TypeGraphQL.omit(output: true, input: true)
+  shareClass ShareClass? @relation(fields: [shareClassId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   /// Type of capital transaction.
   type InvestorTransactionType
@@ -7308,6 +7334,7 @@ model InvestorTransaction {
   @@index([holdingId])
   @@index([status])
   @@index([type])
+  @@index([shareClassId])
   @@map(name: "investor_transactions")
 }
 
@@ -8823,4 +8850,184 @@ model HolderFreeze {
   @@index([fundId, releasedAt])
   @@index([investorId])
   @@map(name: "holder_freezes")
+}
+
+// Where a fund stands in its life (GAP-MO-FND-05).
+enum FundStage {
+  /// Being set up.
+  DRAFT
+
+  /// Submitted for approval.
+  IN_APPROVAL
+
+  /// Running on paper.
+  PAPER
+
+  /// Live with capital.
+  LIVE
+
+  /// Closed.
+  CLOSED
+}
+
+// Whether a share class takes new money (AG-12).
+enum ShareClassStatus {
+  /// Open to subscriptions.
+  OPEN
+
+  /// Open to existing holders only.
+  SOFT_CLOSED
+
+  /// Closed to subscriptions.
+  CLOSED
+}
+
+// How often a fund deals (AG-19, GAP-MO-FND-05).
+enum DealingFrequency {
+  DAILY
+  WEEKLY
+  MONTHLY
+  QUARTERLY
+  SEMI_ANNUAL
+  ANNUAL
+}
+
+// A share class of a fund (AG-12, GAP-MO-FND-05): its currency, fees,
+// hurdle and minimum. Money and rates are Decimal (a decimal string on the
+// wire); a value not recorded is null, never zero. Written by the service
+// only; read by the fund organisation's members and its in-force role holders.
+model ShareClass {
+  /// Unique identifier for the share class. TYPESTRING.SKIP=true
+  id String @id @default(uuid()) @db.Uuid
+
+  /// The fund the class belongs to. TYPESTRING.SKIP=true
+  fundId String @db.Uuid
+
+  /// Relation to the fund. TYPESTRING.SKIP=true GQL.INCLUDE=['id','name','slug','organizationId']
+  fund Fund @relation(fields: [fundId], references: [id], onDelete: Cascade)
+
+  /// Short class code, unique within the fund (`A`, `I-USD`).
+  code String @db.VarChar(32)
+
+  /// Display name.
+  name String
+
+  /// ISO 4217 currency of the class.
+  currency String @db.VarChar(3)
+
+  /// Whether the class takes new money.
+  status ShareClassStatus @default(OPEN)
+
+  /// Latest struck NAV per unit. Null until one is struck.
+  nav Decimal? @db.Decimal(30, 10)
+
+  /// When `nav` was struck. Set exactly when `nav` is.
+  navDate DateTime?
+
+  /// Management fee, in basis points per year. Null when not recorded.
+  managementFeeBps Int?
+
+  /// Performance fee, in basis points of the gain. Null when not recorded.
+  performanceFeeBps Int?
+
+  /// Hurdle rate, as a fraction (0.08 = 8%). Null when none is recorded.
+  hurdle Decimal? @db.Decimal(30, 10)
+
+  /// High-water mark NAV per unit. Null when none is recorded.
+  highWaterMark Decimal? @db.Decimal(30, 10)
+
+  /// Minimum initial subscription, in the class currency. Null when none is recorded.
+  minInitial Decimal? @db.Decimal(30, 10)
+
+  /// On-chain token address or identifier, when the class is tokenised (the plan's `token`; named so the credential vocabulary does not read it as a secret). Null when the class is not tokenised.
+  tokenAddress String?
+
+  /// The class's dealing terms, every version. TYPESTRING.SKIP=true GQL.SKIP=true
+  /// @TypeGraphQL.omit(output: true, input: true)
+  termsVersions FundTermsVersion[]
+
+  /// Holdings in the class. TYPESTRING.SKIP=true GQL.SKIP=true
+  /// @TypeGraphQL.omit(output: true, input: true)
+  holdings Holding[]
+
+  /// Transactions in the class. TYPESTRING.SKIP=true GQL.SKIP=true
+  /// @TypeGraphQL.omit(output: true, input: true)
+  investorTransactions InvestorTransaction[]
+
+  /// Timestamp when the class was created. TYPESTRING.SKIP=true
+  createdAt DateTime @default(now())
+
+  /// Timestamp when the class was last updated. TYPESTRING.SKIP=true
+  updatedAt DateTime @updatedAt
+
+  @@unique([fundId, code])
+  @@unique([id, fundId])
+  @@map(name: "share_classes")
+}
+
+// One version of a fund's dealing terms (AG-19, GAP-MO-FND-05; the plan's
+// `FundTerms`, named `FundTermsVersion` because a model whose plural equals
+// its singular gets generated roots `findManyFundTerms`/`findUniqueFundTerms`
+// that neither the tenancy classifier nor the client generator name), for the
+// whole fund (`shareClassId` null) or one class. A change is a new version;
+// `Fund.terms` (untyped JSON) stays as it was and no new reader reads it.
+model FundTermsVersion {
+  /// Unique identifier for the version. TYPESTRING.SKIP=true
+  id String @id @default(uuid()) @db.Uuid
+
+  /// The fund. TYPESTRING.SKIP=true
+  fundId String @db.Uuid
+
+  /// Relation to the fund. TYPESTRING.SKIP=true GQL.INCLUDE=['id','name','slug','organizationId']
+  fund Fund @relation(fields: [fundId], references: [id], onDelete: Cascade)
+
+  /// The class these terms govern; null for the whole fund. A class of another fund is refused (a composite foreign key). TYPESTRING.SKIP=true
+  shareClassId String? @db.Uuid
+
+  /// Relation to the class. TYPESTRING.SKIP=true GQL.SKIP=true Read the class by shareClassId through the share-class reads.
+  /// @TypeGraphQL.omit(output: true, input: true)
+  shareClass ShareClass? @relation(fields: [shareClassId, fundId], references: [id, fundId], onDelete: Cascade)
+
+  /// Version within (fund, class), from 1.
+  version Int
+
+  /// When the version takes effect.
+  effectiveFrom DateTime
+
+  /// How often the fund deals.
+  dealingFrequency DealingFrequency
+
+  /// ISO weekday of dealing (1 = Monday … 7 = Sunday), for a weekly fund. Null when not recorded.
+  dealingWeekday Int?
+
+  /// Cut-off time, local to the fund (`HH:MM`). Null when not recorded.
+  cutOffLocalTime String? @db.VarChar(5)
+
+  /// Redemption notice, in days. Null when not recorded.
+  noticeDays Int?
+
+  /// Settlement, in business days after dealing. Null when not recorded.
+  settlementDays Int?
+
+  /// Lock-up, in months. Null when none is recorded.
+  lockUpMonths Int?
+
+  /// Redemption gate, as a fraction of NAV per dealing date. Null when none is recorded.
+  gate Decimal? @db.Decimal(30, 10)
+
+  /// Minimum redemption, in the class (or fund) currency. Null when none is recorded.
+  minRedemption Decimal? @db.Decimal(30, 10)
+
+  /// NAV tolerance, in percent, before a strike is held for review. Null when none is recorded.
+  navTolerancePct Decimal? @db.Decimal(30, 10)
+
+  /// The user who signed the version. No foreign key: the record outlives that user's row. TYPESTRING.SKIP=true
+  signedById String? @db.Uuid
+
+  /// Timestamp when the version was recorded. TYPESTRING.SKIP=true
+  createdAt DateTime @default(now())
+
+  @@unique([fundId, shareClassId, version])
+  @@index([shareClassId])
+  @@map(name: "fund_terms")
 }

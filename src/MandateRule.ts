@@ -224,6 +224,7 @@ import { logger } from './utils/logger';
             regulatory: props.mandateVersion.mandate.fund.regulatory !== undefined ? props.mandateVersion.mandate.fund.regulatory : undefined,
             serviceProviders: props.mandateVersion.mandate.fund.serviceProviders !== undefined ? props.mandateVersion.mandate.fund.serviceProviders : undefined,
             tradingOverrides: props.mandateVersion.mandate.fund.tradingOverrides !== undefined ? props.mandateVersion.mandate.fund.tradingOverrides : undefined,
+            stage: props.mandateVersion.mandate.fund.stage !== undefined ? props.mandateVersion.mandate.fund.stage : undefined,
             deletedAt: props.mandateVersion.mandate.fund.deletedAt !== undefined ? props.mandateVersion.mandate.fund.deletedAt : undefined,
           },
         }
@@ -698,6 +699,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -740,6 +742,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -1227,6 +1230,7 @@ import { logger } from './utils/logger';
             regulatory: props.mandateVersion.activeFor.fund.regulatory !== undefined ? props.mandateVersion.activeFor.fund.regulatory : undefined,
             serviceProviders: props.mandateVersion.activeFor.fund.serviceProviders !== undefined ? props.mandateVersion.activeFor.fund.serviceProviders : undefined,
             tradingOverrides: props.mandateVersion.activeFor.fund.tradingOverrides !== undefined ? props.mandateVersion.activeFor.fund.tradingOverrides : undefined,
+            stage: props.mandateVersion.activeFor.fund.stage !== undefined ? props.mandateVersion.activeFor.fund.stage : undefined,
             deletedAt: props.mandateVersion.activeFor.fund.deletedAt !== undefined ? props.mandateVersion.activeFor.fund.deletedAt : undefined,
           },
         }
@@ -1903,6 +1907,9 @@ import { logger } from './utils/logger';
             regulatory: props.mandateVersion.mandate.fund.regulatory !== undefined ? props.mandateVersion.mandate.fund.regulatory : undefined,
             serviceProviders: props.mandateVersion.mandate.fund.serviceProviders !== undefined ? props.mandateVersion.mandate.fund.serviceProviders : undefined,
             tradingOverrides: props.mandateVersion.mandate.fund.tradingOverrides !== undefined ? props.mandateVersion.mandate.fund.tradingOverrides : undefined,
+            stage: props.mandateVersion.mandate.fund.stage !== undefined ? {
+                set: props.mandateVersion.mandate.fund.stage
+              } : undefined,
             deletedAt: props.mandateVersion.mandate.fund.deletedAt !== undefined ? {
                 set: props.mandateVersion.mandate.fund.deletedAt
               } : undefined,
@@ -1923,6 +1930,7 @@ import { logger } from './utils/logger';
             regulatory: props.mandateVersion.mandate.fund.regulatory !== undefined ? props.mandateVersion.mandate.fund.regulatory : undefined,
             serviceProviders: props.mandateVersion.mandate.fund.serviceProviders !== undefined ? props.mandateVersion.mandate.fund.serviceProviders : undefined,
             tradingOverrides: props.mandateVersion.mandate.fund.tradingOverrides !== undefined ? props.mandateVersion.mandate.fund.tradingOverrides : undefined,
+            stage: props.mandateVersion.mandate.fund.stage !== undefined ? props.mandateVersion.mandate.fund.stage : undefined,
             deletedAt: props.mandateVersion.mandate.fund.deletedAt !== undefined ? props.mandateVersion.mandate.fund.deletedAt : undefined,
           },
         }
@@ -2163,6 +2171,7 @@ import { logger } from './utils/logger';
             regulatory: props.mandateVersion.mandate.fund.regulatory !== undefined ? props.mandateVersion.mandate.fund.regulatory : undefined,
             serviceProviders: props.mandateVersion.mandate.fund.serviceProviders !== undefined ? props.mandateVersion.mandate.fund.serviceProviders : undefined,
             tradingOverrides: props.mandateVersion.mandate.fund.tradingOverrides !== undefined ? props.mandateVersion.mandate.fund.tradingOverrides : undefined,
+            stage: props.mandateVersion.mandate.fund.stage !== undefined ? props.mandateVersion.mandate.fund.stage : undefined,
             deletedAt: props.mandateVersion.mandate.fund.deletedAt !== undefined ? props.mandateVersion.mandate.fund.deletedAt : undefined,
           },
         }
@@ -3057,6 +3066,9 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? {
+                set: item.stage
+              } : undefined,
             deletedAt: item.deletedAt !== undefined ? {
                 set: item.deletedAt
               } : undefined,
@@ -3077,6 +3089,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -3147,6 +3160,9 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? {
+                set: item.stage
+              } : undefined,
             deletedAt: item.deletedAt !== undefined ? {
                 set: item.deletedAt
               } : undefined,
@@ -3167,6 +3183,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -4179,6 +4196,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -4221,6 +4239,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -4925,6 +4944,9 @@ import { logger } from './utils/logger';
             regulatory: props.mandateVersion.activeFor.fund.regulatory !== undefined ? props.mandateVersion.activeFor.fund.regulatory : undefined,
             serviceProviders: props.mandateVersion.activeFor.fund.serviceProviders !== undefined ? props.mandateVersion.activeFor.fund.serviceProviders : undefined,
             tradingOverrides: props.mandateVersion.activeFor.fund.tradingOverrides !== undefined ? props.mandateVersion.activeFor.fund.tradingOverrides : undefined,
+            stage: props.mandateVersion.activeFor.fund.stage !== undefined ? {
+                set: props.mandateVersion.activeFor.fund.stage
+              } : undefined,
             deletedAt: props.mandateVersion.activeFor.fund.deletedAt !== undefined ? {
                 set: props.mandateVersion.activeFor.fund.deletedAt
               } : undefined,
@@ -4945,6 +4967,7 @@ import { logger } from './utils/logger';
             regulatory: props.mandateVersion.activeFor.fund.regulatory !== undefined ? props.mandateVersion.activeFor.fund.regulatory : undefined,
             serviceProviders: props.mandateVersion.activeFor.fund.serviceProviders !== undefined ? props.mandateVersion.activeFor.fund.serviceProviders : undefined,
             tradingOverrides: props.mandateVersion.activeFor.fund.tradingOverrides !== undefined ? props.mandateVersion.activeFor.fund.tradingOverrides : undefined,
+            stage: props.mandateVersion.activeFor.fund.stage !== undefined ? props.mandateVersion.activeFor.fund.stage : undefined,
             deletedAt: props.mandateVersion.activeFor.fund.deletedAt !== undefined ? props.mandateVersion.activeFor.fund.deletedAt : undefined,
           },
         }
@@ -5182,6 +5205,7 @@ import { logger } from './utils/logger';
             regulatory: props.mandateVersion.activeFor.fund.regulatory !== undefined ? props.mandateVersion.activeFor.fund.regulatory : undefined,
             serviceProviders: props.mandateVersion.activeFor.fund.serviceProviders !== undefined ? props.mandateVersion.activeFor.fund.serviceProviders : undefined,
             tradingOverrides: props.mandateVersion.activeFor.fund.tradingOverrides !== undefined ? props.mandateVersion.activeFor.fund.tradingOverrides : undefined,
+            stage: props.mandateVersion.activeFor.fund.stage !== undefined ? props.mandateVersion.activeFor.fund.stage : undefined,
             deletedAt: props.mandateVersion.activeFor.fund.deletedAt !== undefined ? props.mandateVersion.activeFor.fund.deletedAt : undefined,
           },
         }
@@ -5362,6 +5386,7 @@ import { logger } from './utils/logger';
             regulatory: props.mandateVersion.mandate.fund.regulatory !== undefined ? props.mandateVersion.mandate.fund.regulatory : undefined,
             serviceProviders: props.mandateVersion.mandate.fund.serviceProviders !== undefined ? props.mandateVersion.mandate.fund.serviceProviders : undefined,
             tradingOverrides: props.mandateVersion.mandate.fund.tradingOverrides !== undefined ? props.mandateVersion.mandate.fund.tradingOverrides : undefined,
+            stage: props.mandateVersion.mandate.fund.stage !== undefined ? props.mandateVersion.mandate.fund.stage : undefined,
             deletedAt: props.mandateVersion.mandate.fund.deletedAt !== undefined ? props.mandateVersion.mandate.fund.deletedAt : undefined,
           },
         }
@@ -5836,6 +5861,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -5878,6 +5904,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -6365,6 +6392,7 @@ import { logger } from './utils/logger';
             regulatory: props.mandateVersion.activeFor.fund.regulatory !== undefined ? props.mandateVersion.activeFor.fund.regulatory : undefined,
             serviceProviders: props.mandateVersion.activeFor.fund.serviceProviders !== undefined ? props.mandateVersion.activeFor.fund.serviceProviders : undefined,
             tradingOverrides: props.mandateVersion.activeFor.fund.tradingOverrides !== undefined ? props.mandateVersion.activeFor.fund.tradingOverrides : undefined,
+            stage: props.mandateVersion.activeFor.fund.stage !== undefined ? props.mandateVersion.activeFor.fund.stage : undefined,
             deletedAt: props.mandateVersion.activeFor.fund.deletedAt !== undefined ? props.mandateVersion.activeFor.fund.deletedAt : undefined,
           },
         }
@@ -6739,6 +6767,7 @@ import { logger } from './utils/logger';
             regulatory: props.mandateVersion.mandate.fund.regulatory !== undefined ? props.mandateVersion.mandate.fund.regulatory : undefined,
             serviceProviders: props.mandateVersion.mandate.fund.serviceProviders !== undefined ? props.mandateVersion.mandate.fund.serviceProviders : undefined,
             tradingOverrides: props.mandateVersion.mandate.fund.tradingOverrides !== undefined ? props.mandateVersion.mandate.fund.tradingOverrides : undefined,
+            stage: props.mandateVersion.mandate.fund.stage !== undefined ? props.mandateVersion.mandate.fund.stage : undefined,
             deletedAt: props.mandateVersion.mandate.fund.deletedAt !== undefined ? props.mandateVersion.mandate.fund.deletedAt : undefined,
           },
         }
@@ -7213,6 +7242,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -7255,6 +7285,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -7742,6 +7773,7 @@ import { logger } from './utils/logger';
             regulatory: props.mandateVersion.activeFor.fund.regulatory !== undefined ? props.mandateVersion.activeFor.fund.regulatory : undefined,
             serviceProviders: props.mandateVersion.activeFor.fund.serviceProviders !== undefined ? props.mandateVersion.activeFor.fund.serviceProviders : undefined,
             tradingOverrides: props.mandateVersion.activeFor.fund.tradingOverrides !== undefined ? props.mandateVersion.activeFor.fund.tradingOverrides : undefined,
+            stage: props.mandateVersion.activeFor.fund.stage !== undefined ? props.mandateVersion.activeFor.fund.stage : undefined,
             deletedAt: props.mandateVersion.activeFor.fund.deletedAt !== undefined ? props.mandateVersion.activeFor.fund.deletedAt : undefined,
           },
         }
@@ -8094,6 +8126,9 @@ import { logger } from './utils/logger';
             regulatory: props.mandateVersion.mandate.fund.regulatory !== undefined ? props.mandateVersion.mandate.fund.regulatory : undefined,
             serviceProviders: props.mandateVersion.mandate.fund.serviceProviders !== undefined ? props.mandateVersion.mandate.fund.serviceProviders : undefined,
             tradingOverrides: props.mandateVersion.mandate.fund.tradingOverrides !== undefined ? props.mandateVersion.mandate.fund.tradingOverrides : undefined,
+            stage: props.mandateVersion.mandate.fund.stage !== undefined ? {
+                set: props.mandateVersion.mandate.fund.stage
+              } : undefined,
             deletedAt: props.mandateVersion.mandate.fund.deletedAt !== undefined ? {
                 set: props.mandateVersion.mandate.fund.deletedAt
               } : undefined,
@@ -8114,6 +8149,7 @@ import { logger } from './utils/logger';
             regulatory: props.mandateVersion.mandate.fund.regulatory !== undefined ? props.mandateVersion.mandate.fund.regulatory : undefined,
             serviceProviders: props.mandateVersion.mandate.fund.serviceProviders !== undefined ? props.mandateVersion.mandate.fund.serviceProviders : undefined,
             tradingOverrides: props.mandateVersion.mandate.fund.tradingOverrides !== undefined ? props.mandateVersion.mandate.fund.tradingOverrides : undefined,
+            stage: props.mandateVersion.mandate.fund.stage !== undefined ? props.mandateVersion.mandate.fund.stage : undefined,
             deletedAt: props.mandateVersion.mandate.fund.deletedAt !== undefined ? props.mandateVersion.mandate.fund.deletedAt : undefined,
           },
         }
@@ -8354,6 +8390,7 @@ import { logger } from './utils/logger';
             regulatory: props.mandateVersion.mandate.fund.regulatory !== undefined ? props.mandateVersion.mandate.fund.regulatory : undefined,
             serviceProviders: props.mandateVersion.mandate.fund.serviceProviders !== undefined ? props.mandateVersion.mandate.fund.serviceProviders : undefined,
             tradingOverrides: props.mandateVersion.mandate.fund.tradingOverrides !== undefined ? props.mandateVersion.mandate.fund.tradingOverrides : undefined,
+            stage: props.mandateVersion.mandate.fund.stage !== undefined ? props.mandateVersion.mandate.fund.stage : undefined,
             deletedAt: props.mandateVersion.mandate.fund.deletedAt !== undefined ? props.mandateVersion.mandate.fund.deletedAt : undefined,
           },
         }
@@ -9248,6 +9285,9 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? {
+                set: item.stage
+              } : undefined,
             deletedAt: item.deletedAt !== undefined ? {
                 set: item.deletedAt
               } : undefined,
@@ -9268,6 +9308,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -9338,6 +9379,9 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? {
+                set: item.stage
+              } : undefined,
             deletedAt: item.deletedAt !== undefined ? {
                 set: item.deletedAt
               } : undefined,
@@ -9358,6 +9402,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -10370,6 +10415,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -10412,6 +10458,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -11116,6 +11163,9 @@ import { logger } from './utils/logger';
             regulatory: props.mandateVersion.activeFor.fund.regulatory !== undefined ? props.mandateVersion.activeFor.fund.regulatory : undefined,
             serviceProviders: props.mandateVersion.activeFor.fund.serviceProviders !== undefined ? props.mandateVersion.activeFor.fund.serviceProviders : undefined,
             tradingOverrides: props.mandateVersion.activeFor.fund.tradingOverrides !== undefined ? props.mandateVersion.activeFor.fund.tradingOverrides : undefined,
+            stage: props.mandateVersion.activeFor.fund.stage !== undefined ? {
+                set: props.mandateVersion.activeFor.fund.stage
+              } : undefined,
             deletedAt: props.mandateVersion.activeFor.fund.deletedAt !== undefined ? {
                 set: props.mandateVersion.activeFor.fund.deletedAt
               } : undefined,
@@ -11136,6 +11186,7 @@ import { logger } from './utils/logger';
             regulatory: props.mandateVersion.activeFor.fund.regulatory !== undefined ? props.mandateVersion.activeFor.fund.regulatory : undefined,
             serviceProviders: props.mandateVersion.activeFor.fund.serviceProviders !== undefined ? props.mandateVersion.activeFor.fund.serviceProviders : undefined,
             tradingOverrides: props.mandateVersion.activeFor.fund.tradingOverrides !== undefined ? props.mandateVersion.activeFor.fund.tradingOverrides : undefined,
+            stage: props.mandateVersion.activeFor.fund.stage !== undefined ? props.mandateVersion.activeFor.fund.stage : undefined,
             deletedAt: props.mandateVersion.activeFor.fund.deletedAt !== undefined ? props.mandateVersion.activeFor.fund.deletedAt : undefined,
           },
         }
@@ -11373,6 +11424,7 @@ import { logger } from './utils/logger';
             regulatory: props.mandateVersion.activeFor.fund.regulatory !== undefined ? props.mandateVersion.activeFor.fund.regulatory : undefined,
             serviceProviders: props.mandateVersion.activeFor.fund.serviceProviders !== undefined ? props.mandateVersion.activeFor.fund.serviceProviders : undefined,
             tradingOverrides: props.mandateVersion.activeFor.fund.tradingOverrides !== undefined ? props.mandateVersion.activeFor.fund.tradingOverrides : undefined,
+            stage: props.mandateVersion.activeFor.fund.stage !== undefined ? props.mandateVersion.activeFor.fund.stage : undefined,
             deletedAt: props.mandateVersion.activeFor.fund.deletedAt !== undefined ? props.mandateVersion.activeFor.fund.deletedAt : undefined,
           },
         }
@@ -11553,6 +11605,7 @@ import { logger } from './utils/logger';
             regulatory: props.mandateVersion.mandate.fund.regulatory !== undefined ? props.mandateVersion.mandate.fund.regulatory : undefined,
             serviceProviders: props.mandateVersion.mandate.fund.serviceProviders !== undefined ? props.mandateVersion.mandate.fund.serviceProviders : undefined,
             tradingOverrides: props.mandateVersion.mandate.fund.tradingOverrides !== undefined ? props.mandateVersion.mandate.fund.tradingOverrides : undefined,
+            stage: props.mandateVersion.mandate.fund.stage !== undefined ? props.mandateVersion.mandate.fund.stage : undefined,
             deletedAt: props.mandateVersion.mandate.fund.deletedAt !== undefined ? props.mandateVersion.mandate.fund.deletedAt : undefined,
           },
         }
@@ -12027,6 +12080,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -12069,6 +12123,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -12556,6 +12611,7 @@ import { logger } from './utils/logger';
             regulatory: props.mandateVersion.activeFor.fund.regulatory !== undefined ? props.mandateVersion.activeFor.fund.regulatory : undefined,
             serviceProviders: props.mandateVersion.activeFor.fund.serviceProviders !== undefined ? props.mandateVersion.activeFor.fund.serviceProviders : undefined,
             tradingOverrides: props.mandateVersion.activeFor.fund.tradingOverrides !== undefined ? props.mandateVersion.activeFor.fund.tradingOverrides : undefined,
+            stage: props.mandateVersion.activeFor.fund.stage !== undefined ? props.mandateVersion.activeFor.fund.stage : undefined,
             deletedAt: props.mandateVersion.activeFor.fund.deletedAt !== undefined ? props.mandateVersion.activeFor.fund.deletedAt : undefined,
           },
         }
@@ -13071,6 +13127,9 @@ import { logger } from './utils/logger';
             regulatory: prop.mandateVersion.mandate.fund.regulatory !== undefined ? prop.mandateVersion.mandate.fund.regulatory : undefined,
             serviceProviders: prop.mandateVersion.mandate.fund.serviceProviders !== undefined ? prop.mandateVersion.mandate.fund.serviceProviders : undefined,
             tradingOverrides: prop.mandateVersion.mandate.fund.tradingOverrides !== undefined ? prop.mandateVersion.mandate.fund.tradingOverrides : undefined,
+            stage: prop.mandateVersion.mandate.fund.stage !== undefined ? {
+                set: prop.mandateVersion.mandate.fund.stage
+              } : undefined,
             deletedAt: prop.mandateVersion.mandate.fund.deletedAt !== undefined ? {
                 set: prop.mandateVersion.mandate.fund.deletedAt
               } : undefined,
@@ -13091,6 +13150,7 @@ import { logger } from './utils/logger';
             regulatory: prop.mandateVersion.mandate.fund.regulatory !== undefined ? prop.mandateVersion.mandate.fund.regulatory : undefined,
             serviceProviders: prop.mandateVersion.mandate.fund.serviceProviders !== undefined ? prop.mandateVersion.mandate.fund.serviceProviders : undefined,
             tradingOverrides: prop.mandateVersion.mandate.fund.tradingOverrides !== undefined ? prop.mandateVersion.mandate.fund.tradingOverrides : undefined,
+            stage: prop.mandateVersion.mandate.fund.stage !== undefined ? prop.mandateVersion.mandate.fund.stage : undefined,
             deletedAt: prop.mandateVersion.mandate.fund.deletedAt !== undefined ? prop.mandateVersion.mandate.fund.deletedAt : undefined,
           },
         }
@@ -13331,6 +13391,7 @@ import { logger } from './utils/logger';
             regulatory: prop.mandateVersion.mandate.fund.regulatory !== undefined ? prop.mandateVersion.mandate.fund.regulatory : undefined,
             serviceProviders: prop.mandateVersion.mandate.fund.serviceProviders !== undefined ? prop.mandateVersion.mandate.fund.serviceProviders : undefined,
             tradingOverrides: prop.mandateVersion.mandate.fund.tradingOverrides !== undefined ? prop.mandateVersion.mandate.fund.tradingOverrides : undefined,
+            stage: prop.mandateVersion.mandate.fund.stage !== undefined ? prop.mandateVersion.mandate.fund.stage : undefined,
             deletedAt: prop.mandateVersion.mandate.fund.deletedAt !== undefined ? prop.mandateVersion.mandate.fund.deletedAt : undefined,
           },
         }
@@ -14225,6 +14286,9 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? {
+                set: item.stage
+              } : undefined,
             deletedAt: item.deletedAt !== undefined ? {
                 set: item.deletedAt
               } : undefined,
@@ -14245,6 +14309,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -14315,6 +14380,9 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? {
+                set: item.stage
+              } : undefined,
             deletedAt: item.deletedAt !== undefined ? {
                 set: item.deletedAt
               } : undefined,
@@ -14335,6 +14403,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -15347,6 +15416,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -15389,6 +15459,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -16093,6 +16164,9 @@ import { logger } from './utils/logger';
             regulatory: prop.mandateVersion.activeFor.fund.regulatory !== undefined ? prop.mandateVersion.activeFor.fund.regulatory : undefined,
             serviceProviders: prop.mandateVersion.activeFor.fund.serviceProviders !== undefined ? prop.mandateVersion.activeFor.fund.serviceProviders : undefined,
             tradingOverrides: prop.mandateVersion.activeFor.fund.tradingOverrides !== undefined ? prop.mandateVersion.activeFor.fund.tradingOverrides : undefined,
+            stage: prop.mandateVersion.activeFor.fund.stage !== undefined ? {
+                set: prop.mandateVersion.activeFor.fund.stage
+              } : undefined,
             deletedAt: prop.mandateVersion.activeFor.fund.deletedAt !== undefined ? {
                 set: prop.mandateVersion.activeFor.fund.deletedAt
               } : undefined,
@@ -16113,6 +16187,7 @@ import { logger } from './utils/logger';
             regulatory: prop.mandateVersion.activeFor.fund.regulatory !== undefined ? prop.mandateVersion.activeFor.fund.regulatory : undefined,
             serviceProviders: prop.mandateVersion.activeFor.fund.serviceProviders !== undefined ? prop.mandateVersion.activeFor.fund.serviceProviders : undefined,
             tradingOverrides: prop.mandateVersion.activeFor.fund.tradingOverrides !== undefined ? prop.mandateVersion.activeFor.fund.tradingOverrides : undefined,
+            stage: prop.mandateVersion.activeFor.fund.stage !== undefined ? prop.mandateVersion.activeFor.fund.stage : undefined,
             deletedAt: prop.mandateVersion.activeFor.fund.deletedAt !== undefined ? prop.mandateVersion.activeFor.fund.deletedAt : undefined,
           },
         }
@@ -16350,6 +16425,7 @@ import { logger } from './utils/logger';
             regulatory: prop.mandateVersion.activeFor.fund.regulatory !== undefined ? prop.mandateVersion.activeFor.fund.regulatory : undefined,
             serviceProviders: prop.mandateVersion.activeFor.fund.serviceProviders !== undefined ? prop.mandateVersion.activeFor.fund.serviceProviders : undefined,
             tradingOverrides: prop.mandateVersion.activeFor.fund.tradingOverrides !== undefined ? prop.mandateVersion.activeFor.fund.tradingOverrides : undefined,
+            stage: prop.mandateVersion.activeFor.fund.stage !== undefined ? prop.mandateVersion.activeFor.fund.stage : undefined,
             deletedAt: prop.mandateVersion.activeFor.fund.deletedAt !== undefined ? prop.mandateVersion.activeFor.fund.deletedAt : undefined,
           },
         }
@@ -16530,6 +16606,7 @@ import { logger } from './utils/logger';
             regulatory: prop.mandateVersion.mandate.fund.regulatory !== undefined ? prop.mandateVersion.mandate.fund.regulatory : undefined,
             serviceProviders: prop.mandateVersion.mandate.fund.serviceProviders !== undefined ? prop.mandateVersion.mandate.fund.serviceProviders : undefined,
             tradingOverrides: prop.mandateVersion.mandate.fund.tradingOverrides !== undefined ? prop.mandateVersion.mandate.fund.tradingOverrides : undefined,
+            stage: prop.mandateVersion.mandate.fund.stage !== undefined ? prop.mandateVersion.mandate.fund.stage : undefined,
             deletedAt: prop.mandateVersion.mandate.fund.deletedAt !== undefined ? prop.mandateVersion.mandate.fund.deletedAt : undefined,
           },
         }
@@ -17004,6 +17081,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -17046,6 +17124,7 @@ import { logger } from './utils/logger';
             regulatory: item.regulatory !== undefined ? item.regulatory : undefined,
             serviceProviders: item.serviceProviders !== undefined ? item.serviceProviders : undefined,
             tradingOverrides: item.tradingOverrides !== undefined ? item.tradingOverrides : undefined,
+            stage: item.stage !== undefined ? item.stage : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
           },
         }))
@@ -17533,6 +17612,7 @@ import { logger } from './utils/logger';
             regulatory: prop.mandateVersion.activeFor.fund.regulatory !== undefined ? prop.mandateVersion.activeFor.fund.regulatory : undefined,
             serviceProviders: prop.mandateVersion.activeFor.fund.serviceProviders !== undefined ? prop.mandateVersion.activeFor.fund.serviceProviders : undefined,
             tradingOverrides: prop.mandateVersion.activeFor.fund.tradingOverrides !== undefined ? prop.mandateVersion.activeFor.fund.tradingOverrides : undefined,
+            stage: prop.mandateVersion.activeFor.fund.stage !== undefined ? prop.mandateVersion.activeFor.fund.stage : undefined,
             deletedAt: prop.mandateVersion.activeFor.fund.deletedAt !== undefined ? prop.mandateVersion.activeFor.fund.deletedAt : undefined,
           },
         }

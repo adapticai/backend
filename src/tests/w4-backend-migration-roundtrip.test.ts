@@ -37,6 +37,9 @@ const SUITE_TIMEOUT_MS = 120_000;
 /** The columns each Wave 4 migration adds to a pre-existing table, which read null. */
 const ADDED_COLUMNS: Readonly<Record<string, readonly string[]>> = {
   approval_decisions: ['step'],
+  funds: ['stage'],
+  holdings: ['shareClassId'],
+  investor_transactions: ['shareClassId'],
 };
 
 type Row = Record<string, unknown>;
