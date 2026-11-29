@@ -87,6 +87,7 @@ import { logger } from './utils/logger';
   navTolerancePct: props.navTolerancePct !== undefined ? props.navTolerancePct : undefined,
   signedById: props.signedById !== undefined ? props.signedById : undefined,
   fund: props.fund && props.fund.id !== undefined ? { connect: { id: props.fund.id } } : undefined,
+  shareClass: props.shareClass && props.shareClass.id !== undefined ? { connect: { id: props.shareClass.id } } : undefined,
 
             },
           };
@@ -448,6 +449,7 @@ import { logger } from './utils/logger';
             set: props.createdAt 
            } : undefined,
   fund: props.fund && props.fund.id !== undefined ? { connect: { id: props.fund.id } } : undefined,
+  shareClass: props.shareClass && props.shareClass.id !== undefined ? { connect: { id: props.shareClass.id } } : undefined,
       },
         };
 
@@ -619,6 +621,7 @@ import { logger } from './utils/logger';
   navTolerancePct: props.navTolerancePct !== undefined ? props.navTolerancePct : undefined,
   signedById: props.signedById !== undefined ? props.signedById : undefined,
   fund: props.fund && props.fund.id !== undefined ? { connect: { id: props.fund.id } } : undefined,
+  shareClass: props.shareClass && props.shareClass.id !== undefined ? { connect: { id: props.shareClass.id } } : undefined,
       },
           update: {
       version: props.version !== undefined ? {
@@ -658,6 +661,7 @@ import { logger } from './utils/logger';
             set: props.signedById 
            } : undefined,
   fund: props.fund && props.fund.id !== undefined ? { connect: { id: props.fund.id } } : undefined,
+  shareClass: props.shareClass && props.shareClass.id !== undefined ? { connect: { id: props.shareClass.id } } : undefined,
       },
         };
 
@@ -857,6 +861,7 @@ import { logger } from './utils/logger';
             set: prop.createdAt 
            } : undefined,
   fund: prop.fund && prop.fund.id !== undefined ? { connect: { id: prop.fund.id } } : undefined,
+  shareClass: prop.shareClass && prop.shareClass.id !== undefined ? { connect: { id: prop.shareClass.id } } : undefined,
 
           },
         }));

@@ -521,6 +521,80 @@ async function main(): Promise<void> {
   }
   facts.accountFilterInputs = accountFilterInputs.sort();
 
+  // Item 4: the office's policy and authority. Read by its allocator roles
+  // and auditors only.
+  const [mem, offAud] = await Promise.all(
+    ['mem', 'offaud'].map((who) => prisma.user.create({ data: { email: `w4-${who}-${tag}@example.test` } }))
+  );
+  await prisma.orgMembership.createMany({
+    data: [
+      { organizationId: office.id, userId: mem.id, role: 'MEMBER' },
+      { organizationId: office.id, userId: offAud.id, role: 'AUDITOR' },
+    ],
+  });
+  const policyMandate = await prisma.mandate.create({ data: { klass: 'RISK_POLICY', name: 'Investment policy', organizationId: office.id } });
+  const policyMv = await prisma.mandateVersion.create({ data: { mandateId: policyMandate.id, versionLabel: 'v1', versionSeq: 1 } });
+  const policy = await prisma.policyVersion.create({
+    data: {
+      mandateVersionId: policyMv.id,
+      officeId: office.id,
+      objectives: ['preserve capital'],
+      maxDrawdownPct: '12.5',
+      principalThreshold: '1000000',
+      currency: 'USD',
+      allocationRanges: { create: [{ assetClass: 'equity', minPct: '30', targetPct: '45', maxPct: '60' }] },
+    },
+  });
+  const matrixMandate = await prisma.mandate.create({ data: { klass: 'APPROVAL_MATRIX', name: 'Authority', organizationId: office.id } });
+  const matrixMv = await prisma.mandateVersion.create({ data: { mandateId: matrixMandate.id, versionLabel: 'v1', versionSeq: 1 } });
+  await prisma.approvalMatrixRule.create({
+    data: { mandateVersionId: matrixMv.id, officeId: office.id, action: 'commitment', maxAmount: '500000', currency: 'USD', approverRole: 'ALLOCATOR_PRINCIPAL', onDeadline: 'ESCALATE' },
+  });
+  await prisma.absence.create({
+    data: { userId: olga.id, officeId: office.id, delegateUserId: lea.id, from: new Date(now), to: new Date(now + 7 * DAY_MS), limit: '100000', currency: 'USD' },
+  });
+  facts.item4 = { policy: policy.id, office: office.id };
+  const GOVERNANCE = `query {
+    policyVersions { id officeId objectives maxDrawdownPct principalThreshold currency allocationRanges { assetClass minPct targetPct maxPct } }
+    policyAllocationRanges { id assetClass }
+    approvalMatrixRules { id action maxAmount currency approverRole onDeadline }
+    absences { id userId delegateUserId limit currency }
+  }`;
+  for (const [who, principal] of [
+    ['olga', asUser(olga)],
+    ['lea', asUser(lea)],
+    ['offaud', asUser(offAud)],
+    ['aud', asUser(aud)],
+    ['mem', asUser(mem)],
+    ['pm', asUser(pat)],
+    ['outsider', asUser(mal)],
+    ['anonymous', null],
+  ] as const) {
+    steps[`governance_${who}`] = await run(schema, prisma, principal, GOVERNANCE);
+  }
+  steps.userCreatesAbsence = await run(schema, prisma, asUser(olga), `mutation($data: AbsenceCreateInput!) { createOneAbsence(data: $data) { id } }`, {
+    data: { userId: olga.id, office: { connect: { id: office.id } }, delegateUserId: lea.id, from: new Date(now).toISOString(), to: new Date(now + DAY_MS).toISOString() },
+  });
+  steps.serviceCreatesAbsence = await run(schema, prisma, SERVICE, `mutation($data: AbsenceCreateInput!) { createOneAbsence(data: $data) { id officeId } }`, {
+    data: { userId: lea.id, office: { connect: { id: office.id } }, delegateUserId: olga.id, from: new Date(now).toISOString(), to: new Date(now + DAY_MS).toISOString() },
+  });
+  // The service books existing records to a class and an account (the Wave 5 writers).
+  steps.serviceBooksHolding = await run(
+    schema,
+    prisma,
+    SERVICE,
+    `mutation($id: String!, $cls: String!, $acc: String!) { updateOneHolding(where: { id: $id }, data: { shareClass: { connect: { id: $cls } }, holderAccount: { connect: { id: $acc } } }) { id shareClassId holderAccountId } }`,
+    { id: legacyHolding.id, cls: classA.id, acc: acc1.id }
+  );
+  steps.serviceOpensClassAccount = await run(
+    schema,
+    prisma,
+    SERVICE,
+    `mutation($inv: String!, $fund: String!, $cls: String!) { createOneHolderAccount(data: { investor: { connect: { id: $inv } }, fund: { connect: { id: $fund } }, shareClass: { connect: { id: $cls } } }) { id shareClassId status } }`,
+    { inv: inv2.id, fund: fund.id, cls: classA.id }
+  );
+  steps.serviceUpdatesPolicy = await run(schema, prisma, SERVICE, `mutation($id: String!) { updateOnePolicyVersion(where: { id: $id }, data: { maxDrawdownPct: { set: "99" } }) { id } }`, { id: policy.id });
+
   await prisma.$disconnect();
   process.stdout.write(
     `<<<RESULTS>>>${JSON.stringify({ steps, facts })}<<<END>>>\n`

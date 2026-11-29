@@ -35,6 +35,7 @@ export type {
 
 
 import { ABTest } from './ABTest';
+import { Absence } from './Absence';
 import { Account } from './Account';
 import { AccountDecisionRecord } from './AccountDecisionRecord';
 import { AccountLinkingRequest } from './AccountLinkingRequest';
@@ -49,6 +50,7 @@ import { AnalyticsConfiguration } from './AnalyticsConfiguration';
 import { AnalyticsSnapshot } from './AnalyticsSnapshot';
 import { Approval } from './Approval';
 import { ApprovalDecision } from './ApprovalDecision';
+import { ApprovalMatrixRule } from './ApprovalMatrixRule';
 import { Asset } from './Asset';
 import { AuditLog } from './AuditLog';
 import { AuditorGrant } from './AuditorGrant';
@@ -111,7 +113,9 @@ import { OptionsPositionEvent } from './OptionsPositionEvent';
 import { OptionsTradeExecution } from './OptionsTradeExecution';
 import { OrgMembership } from './OrgMembership';
 import { Organization } from './Organization';
+import { PolicyAllocationRange } from './PolicyAllocationRange';
 import { PolicyOverlay } from './PolicyOverlay';
+import { PolicyVersion } from './PolicyVersion';
 import { PortfolioGreeksHistory } from './PortfolioGreeksHistory';
 import { PushSubscription } from './PushSubscription';
 import { RiskEscalationEvent } from './RiskEscalationEvent';
@@ -141,6 +145,7 @@ import { WaitlistEntry } from './WaitlistEntry';
 
 const adaptic = {
   aBTest: ABTest,
+  absence: Absence,
   account: Account,
   accountDecisionRecord: AccountDecisionRecord,
   accountLinkingRequest: AccountLinkingRequest,
@@ -155,6 +160,7 @@ const adaptic = {
   analyticsSnapshot: AnalyticsSnapshot,
   approval: Approval,
   approvalDecision: ApprovalDecision,
+  approvalMatrixRule: ApprovalMatrixRule,
   asset: Asset,
   auditLog: AuditLog,
   auditorGrant: AuditorGrant,
@@ -217,7 +223,9 @@ const adaptic = {
   optionsTradeExecution: OptionsTradeExecution,
   orgMembership: OrgMembership,
   organization: Organization,
+  policyAllocationRange: PolicyAllocationRange,
   policyOverlay: PolicyOverlay,
+  policyVersion: PolicyVersion,
   portfolioGreeksHistory: PortfolioGreeksHistory,
   pushSubscription: PushSubscription,
   riskEscalationEvent: RiskEscalationEvent,

@@ -1321,9 +1321,13 @@ import { logger } from './utils/logger';
             firstInvestedAt: item.holding.firstInvestedAt !== undefined ? item.holding.firstInvestedAt : undefined,
             lastTransactionAt: item.holding.lastTransactionAt !== undefined ? item.holding.lastTransactionAt : undefined,
             deletedAt: item.holding.deletedAt !== undefined ? item.holding.deletedAt : undefined,
+        shareClass: item.holding.shareClass && item.holding.shareClass.id !== undefined ? { connect: { id: item.holding.shareClass.id } } : undefined,
+        holderAccount: item.holding.holderAccount && item.holding.holderAccount.id !== undefined ? { connect: { id: item.holding.holderAccount.id } } : undefined,
           },
         }
       } : undefined,
+      shareClass: item.shareClass && item.shareClass.id !== undefined ? { connect: { id: item.shareClass.id } } : undefined,
+      holderAccount: item.holderAccount && item.holderAccount.id !== undefined ? { connect: { id: item.holderAccount.id } } : undefined,
         },
       }))
     } : undefined,
@@ -3641,9 +3645,13 @@ import { logger } from './utils/logger';
             firstInvestedAt: item.holding.firstInvestedAt !== undefined ? item.holding.firstInvestedAt : undefined,
             lastTransactionAt: item.holding.lastTransactionAt !== undefined ? item.holding.lastTransactionAt : undefined,
             deletedAt: item.holding.deletedAt !== undefined ? item.holding.deletedAt : undefined,
+        shareClass: item.holding.shareClass && item.holding.shareClass.id !== undefined ? { connect: { id: item.holding.shareClass.id } } : undefined,
+        holderAccount: item.holding.holderAccount && item.holding.holderAccount.id !== undefined ? { connect: { id: item.holding.holderAccount.id } } : undefined,
           },
         }
       } : undefined,
+      shareClass: item.shareClass && item.shareClass.id !== undefined ? { connect: { id: item.shareClass.id } } : undefined,
+      holderAccount: item.holderAccount && item.holderAccount.id !== undefined ? { connect: { id: item.holderAccount.id } } : undefined,
         },
       }))
     } : undefined,
@@ -4634,6 +4642,8 @@ import { logger } from './utils/logger';
             firstInvestedAt: item.firstInvestedAt !== undefined ? item.firstInvestedAt : undefined,
             lastTransactionAt: item.lastTransactionAt !== undefined ? item.lastTransactionAt : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
+        shareClass: item.shareClass && item.shareClass.id !== undefined ? { connect: { id: item.shareClass.id } } : undefined,
+        holderAccount: item.holderAccount && item.holderAccount.id !== undefined ? { connect: { id: item.holderAccount.id } } : undefined,
           },
         }))
       } : undefined,
@@ -4958,6 +4968,8 @@ import { logger } from './utils/logger';
             firstInvestedAt: item.firstInvestedAt !== undefined ? item.firstInvestedAt : undefined,
             lastTransactionAt: item.lastTransactionAt !== undefined ? item.lastTransactionAt : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
+        shareClass: item.shareClass && item.shareClass.id !== undefined ? { connect: { id: item.shareClass.id } } : undefined,
+        holderAccount: item.holderAccount && item.holderAccount.id !== undefined ? { connect: { id: item.holderAccount.id } } : undefined,
           },
         }))
       } : undefined,
@@ -5213,9 +5225,13 @@ import { logger } from './utils/logger';
         },
       }
     } : undefined,
+    shareClass: item.shareClass && item.shareClass.id !== undefined ? { connect: { id: item.shareClass.id } } : undefined,
+    holderAccount: item.holderAccount && item.holderAccount.id !== undefined ? { connect: { id: item.holderAccount.id } } : undefined,
       },
     }))
   } : undefined,
+  shareClass: props.shareClass && props.shareClass.id !== undefined ? { connect: { id: props.shareClass.id } } : undefined,
+  holderAccount: props.holderAccount && props.holderAccount.id !== undefined ? { connect: { id: props.holderAccount.id } } : undefined,
 
             },
           };
@@ -9100,6 +9116,8 @@ import { logger } from './utils/logger';
             deletedAt: item.holding.deletedAt !== undefined ? {
                 set: item.holding.deletedAt
               } : undefined,
+        shareClass: item.holding.shareClass && item.holding.shareClass.id !== undefined ? { connect: { id: item.holding.shareClass.id } } : undefined,
+        holderAccount: item.holding.holderAccount && item.holding.holderAccount.id !== undefined ? { connect: { id: item.holding.holderAccount.id } } : undefined,
           },
           create: {
             units: item.holding.units !== undefined ? item.holding.units : undefined,
@@ -9111,9 +9129,13 @@ import { logger } from './utils/logger';
             firstInvestedAt: item.holding.firstInvestedAt !== undefined ? item.holding.firstInvestedAt : undefined,
             lastTransactionAt: item.holding.lastTransactionAt !== undefined ? item.holding.lastTransactionAt : undefined,
             deletedAt: item.holding.deletedAt !== undefined ? item.holding.deletedAt : undefined,
+        shareClass: item.holding.shareClass && item.holding.shareClass.id !== undefined ? { connect: { id: item.holding.shareClass.id } } : undefined,
+        holderAccount: item.holding.holderAccount && item.holding.holderAccount.id !== undefined ? { connect: { id: item.holding.holderAccount.id } } : undefined,
           },
         }
       } : undefined,
+      shareClass: item.shareClass && item.shareClass.id !== undefined ? { connect: { id: item.shareClass.id } } : undefined,
+      holderAccount: item.holderAccount && item.holderAccount.id !== undefined ? { connect: { id: item.holderAccount.id } } : undefined,
         },
         create: {
           type: item.type !== undefined ? item.type : undefined,
@@ -9205,9 +9227,13 @@ import { logger } from './utils/logger';
             firstInvestedAt: item.holding.firstInvestedAt !== undefined ? item.holding.firstInvestedAt : undefined,
             lastTransactionAt: item.holding.lastTransactionAt !== undefined ? item.holding.lastTransactionAt : undefined,
             deletedAt: item.holding.deletedAt !== undefined ? item.holding.deletedAt : undefined,
+        shareClass: item.holding.shareClass && item.holding.shareClass.id !== undefined ? { connect: { id: item.holding.shareClass.id } } : undefined,
+        holderAccount: item.holding.holderAccount && item.holding.holderAccount.id !== undefined ? { connect: { id: item.holding.holderAccount.id } } : undefined,
           },
         }
       } : undefined,
+      shareClass: item.shareClass && item.shareClass.id !== undefined ? { connect: { id: item.shareClass.id } } : undefined,
+      holderAccount: item.holderAccount && item.holderAccount.id !== undefined ? { connect: { id: item.holderAccount.id } } : undefined,
         },
       }))
     } : undefined,
@@ -11085,9 +11111,13 @@ import { logger } from './utils/logger';
             firstInvestedAt: item.holding.firstInvestedAt !== undefined ? item.holding.firstInvestedAt : undefined,
             lastTransactionAt: item.holding.lastTransactionAt !== undefined ? item.holding.lastTransactionAt : undefined,
             deletedAt: item.holding.deletedAt !== undefined ? item.holding.deletedAt : undefined,
+        shareClass: item.holding.shareClass && item.holding.shareClass.id !== undefined ? { connect: { id: item.holding.shareClass.id } } : undefined,
+        holderAccount: item.holding.holderAccount && item.holding.holderAccount.id !== undefined ? { connect: { id: item.holding.holderAccount.id } } : undefined,
           },
         }
       } : undefined,
+      shareClass: item.shareClass && item.shareClass.id !== undefined ? { connect: { id: item.shareClass.id } } : undefined,
+      holderAccount: item.holderAccount && item.holderAccount.id !== undefined ? { connect: { id: item.holderAccount.id } } : undefined,
         },
       }))
     } : undefined,
@@ -17373,6 +17403,8 @@ import { logger } from './utils/logger';
             deletedAt: item.holding.deletedAt !== undefined ? {
                 set: item.holding.deletedAt
               } : undefined,
+        shareClass: item.holding.shareClass && item.holding.shareClass.id !== undefined ? { connect: { id: item.holding.shareClass.id } } : undefined,
+        holderAccount: item.holding.holderAccount && item.holding.holderAccount.id !== undefined ? { connect: { id: item.holding.holderAccount.id } } : undefined,
           },
           create: {
             units: item.holding.units !== undefined ? item.holding.units : undefined,
@@ -17384,9 +17416,13 @@ import { logger } from './utils/logger';
             firstInvestedAt: item.holding.firstInvestedAt !== undefined ? item.holding.firstInvestedAt : undefined,
             lastTransactionAt: item.holding.lastTransactionAt !== undefined ? item.holding.lastTransactionAt : undefined,
             deletedAt: item.holding.deletedAt !== undefined ? item.holding.deletedAt : undefined,
+        shareClass: item.holding.shareClass && item.holding.shareClass.id !== undefined ? { connect: { id: item.holding.shareClass.id } } : undefined,
+        holderAccount: item.holding.holderAccount && item.holding.holderAccount.id !== undefined ? { connect: { id: item.holding.holderAccount.id } } : undefined,
           },
         }
       } : undefined,
+      shareClass: item.shareClass && item.shareClass.id !== undefined ? { connect: { id: item.shareClass.id } } : undefined,
+      holderAccount: item.holderAccount && item.holderAccount.id !== undefined ? { connect: { id: item.holderAccount.id } } : undefined,
         },
         create: {
           type: item.type !== undefined ? item.type : undefined,
@@ -17477,9 +17513,13 @@ import { logger } from './utils/logger';
             firstInvestedAt: item.holding.firstInvestedAt !== undefined ? item.holding.firstInvestedAt : undefined,
             lastTransactionAt: item.holding.lastTransactionAt !== undefined ? item.holding.lastTransactionAt : undefined,
             deletedAt: item.holding.deletedAt !== undefined ? item.holding.deletedAt : undefined,
+        shareClass: item.holding.shareClass && item.holding.shareClass.id !== undefined ? { connect: { id: item.holding.shareClass.id } } : undefined,
+        holderAccount: item.holding.holderAccount && item.holding.holderAccount.id !== undefined ? { connect: { id: item.holding.holderAccount.id } } : undefined,
           },
         }
       } : undefined,
+      shareClass: item.shareClass && item.shareClass.id !== undefined ? { connect: { id: item.shareClass.id } } : undefined,
+      holderAccount: item.holderAccount && item.holderAccount.id !== undefined ? { connect: { id: item.holderAccount.id } } : undefined,
         },
       }))
     } : undefined,
@@ -21791,9 +21831,13 @@ import { logger } from './utils/logger';
             firstInvestedAt: item.holding.firstInvestedAt !== undefined ? item.holding.firstInvestedAt : undefined,
             lastTransactionAt: item.holding.lastTransactionAt !== undefined ? item.holding.lastTransactionAt : undefined,
             deletedAt: item.holding.deletedAt !== undefined ? item.holding.deletedAt : undefined,
+        shareClass: item.holding.shareClass && item.holding.shareClass.id !== undefined ? { connect: { id: item.holding.shareClass.id } } : undefined,
+        holderAccount: item.holding.holderAccount && item.holding.holderAccount.id !== undefined ? { connect: { id: item.holding.holderAccount.id } } : undefined,
           },
         }
       } : undefined,
+      shareClass: item.shareClass && item.shareClass.id !== undefined ? { connect: { id: item.shareClass.id } } : undefined,
+      holderAccount: item.holderAccount && item.holderAccount.id !== undefined ? { connect: { id: item.holderAccount.id } } : undefined,
         },
       }))
     } : undefined,
@@ -23044,6 +23088,8 @@ import { logger } from './utils/logger';
             deletedAt: item.deletedAt !== undefined ? {
                 set: item.deletedAt
               } : undefined,
+        shareClass: item.shareClass && item.shareClass.id !== undefined ? { connect: { id: item.shareClass.id } } : undefined,
+        holderAccount: item.holderAccount && item.holderAccount.id !== undefined ? { connect: { id: item.holderAccount.id } } : undefined,
           },
           create: {
             units: item.units !== undefined ? item.units : undefined,
@@ -23055,6 +23101,8 @@ import { logger } from './utils/logger';
             firstInvestedAt: item.firstInvestedAt !== undefined ? item.firstInvestedAt : undefined,
             lastTransactionAt: item.lastTransactionAt !== undefined ? item.lastTransactionAt : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
+        shareClass: item.shareClass && item.shareClass.id !== undefined ? { connect: { id: item.shareClass.id } } : undefined,
+        holderAccount: item.holderAccount && item.holderAccount.id !== undefined ? { connect: { id: item.holderAccount.id } } : undefined,
           },
         }))
       } : undefined,
@@ -23362,6 +23410,8 @@ import { logger } from './utils/logger';
             firstInvestedAt: item.firstInvestedAt !== undefined ? item.firstInvestedAt : undefined,
             lastTransactionAt: item.lastTransactionAt !== undefined ? item.lastTransactionAt : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
+        shareClass: item.shareClass && item.shareClass.id !== undefined ? { connect: { id: item.shareClass.id } } : undefined,
+        holderAccount: item.holderAccount && item.holderAccount.id !== undefined ? { connect: { id: item.holderAccount.id } } : undefined,
           },
         }))
       } : undefined,
@@ -24000,6 +24050,8 @@ import { logger } from './utils/logger';
             deletedAt: item.deletedAt !== undefined ? {
                 set: item.deletedAt
               } : undefined,
+        shareClass: item.shareClass && item.shareClass.id !== undefined ? { connect: { id: item.shareClass.id } } : undefined,
+        holderAccount: item.holderAccount && item.holderAccount.id !== undefined ? { connect: { id: item.holderAccount.id } } : undefined,
           },
           create: {
             units: item.units !== undefined ? item.units : undefined,
@@ -24011,6 +24063,8 @@ import { logger } from './utils/logger';
             firstInvestedAt: item.firstInvestedAt !== undefined ? item.firstInvestedAt : undefined,
             lastTransactionAt: item.lastTransactionAt !== undefined ? item.lastTransactionAt : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
+        shareClass: item.shareClass && item.shareClass.id !== undefined ? { connect: { id: item.shareClass.id } } : undefined,
+        holderAccount: item.holderAccount && item.holderAccount.id !== undefined ? { connect: { id: item.holderAccount.id } } : undefined,
           },
         }))
       } : undefined,
@@ -24714,6 +24768,8 @@ import { logger } from './utils/logger';
             firstInvestedAt: item.firstInvestedAt !== undefined ? item.firstInvestedAt : undefined,
             lastTransactionAt: item.lastTransactionAt !== undefined ? item.lastTransactionAt : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
+        shareClass: item.shareClass && item.shareClass.id !== undefined ? { connect: { id: item.shareClass.id } } : undefined,
+        holderAccount: item.holderAccount && item.holderAccount.id !== undefined ? { connect: { id: item.holderAccount.id } } : undefined,
           },
         }))
       } : undefined,
@@ -24969,6 +25025,8 @@ import { logger } from './utils/logger';
         },
       }
     } : undefined,
+    shareClass: item.shareClass && item.shareClass.id !== undefined ? { connect: { id: item.shareClass.id } } : undefined,
+    holderAccount: item.holderAccount && item.holderAccount.id !== undefined ? { connect: { id: item.holderAccount.id } } : undefined,
       },
       create: {
         type: item.type !== undefined ? item.type : undefined,
@@ -25160,6 +25218,8 @@ import { logger } from './utils/logger';
             firstInvestedAt: item.firstInvestedAt !== undefined ? item.firstInvestedAt : undefined,
             lastTransactionAt: item.lastTransactionAt !== undefined ? item.lastTransactionAt : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
+        shareClass: item.shareClass && item.shareClass.id !== undefined ? { connect: { id: item.shareClass.id } } : undefined,
+        holderAccount: item.holderAccount && item.holderAccount.id !== undefined ? { connect: { id: item.holderAccount.id } } : undefined,
           },
         }))
       } : undefined,
@@ -25484,6 +25544,8 @@ import { logger } from './utils/logger';
             firstInvestedAt: item.firstInvestedAt !== undefined ? item.firstInvestedAt : undefined,
             lastTransactionAt: item.lastTransactionAt !== undefined ? item.lastTransactionAt : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
+        shareClass: item.shareClass && item.shareClass.id !== undefined ? { connect: { id: item.shareClass.id } } : undefined,
+        holderAccount: item.holderAccount && item.holderAccount.id !== undefined ? { connect: { id: item.holderAccount.id } } : undefined,
           },
         }))
       } : undefined,
@@ -25739,9 +25801,13 @@ import { logger } from './utils/logger';
         },
       }
     } : undefined,
+    shareClass: item.shareClass && item.shareClass.id !== undefined ? { connect: { id: item.shareClass.id } } : undefined,
+    holderAccount: item.holderAccount && item.holderAccount.id !== undefined ? { connect: { id: item.holderAccount.id } } : undefined,
       },
     }))
   } : undefined,
+  shareClass: props.shareClass && props.shareClass.id !== undefined ? { connect: { id: props.shareClass.id } } : undefined,
+  holderAccount: props.holderAccount && props.holderAccount.id !== undefined ? { connect: { id: props.holderAccount.id } } : undefined,
       },
         };
 
@@ -27153,9 +27219,13 @@ import { logger } from './utils/logger';
             firstInvestedAt: item.holding.firstInvestedAt !== undefined ? item.holding.firstInvestedAt : undefined,
             lastTransactionAt: item.holding.lastTransactionAt !== undefined ? item.holding.lastTransactionAt : undefined,
             deletedAt: item.holding.deletedAt !== undefined ? item.holding.deletedAt : undefined,
+        shareClass: item.holding.shareClass && item.holding.shareClass.id !== undefined ? { connect: { id: item.holding.shareClass.id } } : undefined,
+        holderAccount: item.holding.holderAccount && item.holding.holderAccount.id !== undefined ? { connect: { id: item.holding.holderAccount.id } } : undefined,
           },
         }
       } : undefined,
+      shareClass: item.shareClass && item.shareClass.id !== undefined ? { connect: { id: item.shareClass.id } } : undefined,
+      holderAccount: item.holderAccount && item.holderAccount.id !== undefined ? { connect: { id: item.holderAccount.id } } : undefined,
         },
       }))
     } : undefined,
@@ -29473,9 +29543,13 @@ import { logger } from './utils/logger';
             firstInvestedAt: item.holding.firstInvestedAt !== undefined ? item.holding.firstInvestedAt : undefined,
             lastTransactionAt: item.holding.lastTransactionAt !== undefined ? item.holding.lastTransactionAt : undefined,
             deletedAt: item.holding.deletedAt !== undefined ? item.holding.deletedAt : undefined,
+        shareClass: item.holding.shareClass && item.holding.shareClass.id !== undefined ? { connect: { id: item.holding.shareClass.id } } : undefined,
+        holderAccount: item.holding.holderAccount && item.holding.holderAccount.id !== undefined ? { connect: { id: item.holding.holderAccount.id } } : undefined,
           },
         }
       } : undefined,
+      shareClass: item.shareClass && item.shareClass.id !== undefined ? { connect: { id: item.shareClass.id } } : undefined,
+      holderAccount: item.holderAccount && item.holderAccount.id !== undefined ? { connect: { id: item.holderAccount.id } } : undefined,
         },
       }))
     } : undefined,
@@ -30466,6 +30540,8 @@ import { logger } from './utils/logger';
             firstInvestedAt: item.firstInvestedAt !== undefined ? item.firstInvestedAt : undefined,
             lastTransactionAt: item.lastTransactionAt !== undefined ? item.lastTransactionAt : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
+        shareClass: item.shareClass && item.shareClass.id !== undefined ? { connect: { id: item.shareClass.id } } : undefined,
+        holderAccount: item.holderAccount && item.holderAccount.id !== undefined ? { connect: { id: item.holderAccount.id } } : undefined,
           },
         }))
       } : undefined,
@@ -30790,6 +30866,8 @@ import { logger } from './utils/logger';
             firstInvestedAt: item.firstInvestedAt !== undefined ? item.firstInvestedAt : undefined,
             lastTransactionAt: item.lastTransactionAt !== undefined ? item.lastTransactionAt : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
+        shareClass: item.shareClass && item.shareClass.id !== undefined ? { connect: { id: item.shareClass.id } } : undefined,
+        holderAccount: item.holderAccount && item.holderAccount.id !== undefined ? { connect: { id: item.holderAccount.id } } : undefined,
           },
         }))
       } : undefined,
@@ -31045,9 +31123,13 @@ import { logger } from './utils/logger';
         },
       }
     } : undefined,
+    shareClass: item.shareClass && item.shareClass.id !== undefined ? { connect: { id: item.shareClass.id } } : undefined,
+    holderAccount: item.holderAccount && item.holderAccount.id !== undefined ? { connect: { id: item.holderAccount.id } } : undefined,
       },
     }))
   } : undefined,
+  shareClass: props.shareClass && props.shareClass.id !== undefined ? { connect: { id: props.shareClass.id } } : undefined,
+  holderAccount: props.holderAccount && props.holderAccount.id !== undefined ? { connect: { id: props.holderAccount.id } } : undefined,
       },
           update: {
       units: props.units !== undefined ? {
@@ -34608,6 +34690,8 @@ import { logger } from './utils/logger';
             deletedAt: item.holding.deletedAt !== undefined ? {
                 set: item.holding.deletedAt
               } : undefined,
+        shareClass: item.holding.shareClass && item.holding.shareClass.id !== undefined ? { connect: { id: item.holding.shareClass.id } } : undefined,
+        holderAccount: item.holding.holderAccount && item.holding.holderAccount.id !== undefined ? { connect: { id: item.holding.holderAccount.id } } : undefined,
           },
           create: {
             units: item.holding.units !== undefined ? item.holding.units : undefined,
@@ -34619,9 +34703,13 @@ import { logger } from './utils/logger';
             firstInvestedAt: item.holding.firstInvestedAt !== undefined ? item.holding.firstInvestedAt : undefined,
             lastTransactionAt: item.holding.lastTransactionAt !== undefined ? item.holding.lastTransactionAt : undefined,
             deletedAt: item.holding.deletedAt !== undefined ? item.holding.deletedAt : undefined,
+        shareClass: item.holding.shareClass && item.holding.shareClass.id !== undefined ? { connect: { id: item.holding.shareClass.id } } : undefined,
+        holderAccount: item.holding.holderAccount && item.holding.holderAccount.id !== undefined ? { connect: { id: item.holding.holderAccount.id } } : undefined,
           },
         }
       } : undefined,
+      shareClass: item.shareClass && item.shareClass.id !== undefined ? { connect: { id: item.shareClass.id } } : undefined,
+      holderAccount: item.holderAccount && item.holderAccount.id !== undefined ? { connect: { id: item.holderAccount.id } } : undefined,
         },
         create: {
           type: item.type !== undefined ? item.type : undefined,
@@ -34713,9 +34801,13 @@ import { logger } from './utils/logger';
             firstInvestedAt: item.holding.firstInvestedAt !== undefined ? item.holding.firstInvestedAt : undefined,
             lastTransactionAt: item.holding.lastTransactionAt !== undefined ? item.holding.lastTransactionAt : undefined,
             deletedAt: item.holding.deletedAt !== undefined ? item.holding.deletedAt : undefined,
+        shareClass: item.holding.shareClass && item.holding.shareClass.id !== undefined ? { connect: { id: item.holding.shareClass.id } } : undefined,
+        holderAccount: item.holding.holderAccount && item.holding.holderAccount.id !== undefined ? { connect: { id: item.holding.holderAccount.id } } : undefined,
           },
         }
       } : undefined,
+      shareClass: item.shareClass && item.shareClass.id !== undefined ? { connect: { id: item.shareClass.id } } : undefined,
+      holderAccount: item.holderAccount && item.holderAccount.id !== undefined ? { connect: { id: item.holderAccount.id } } : undefined,
         },
       }))
     } : undefined,
@@ -36593,9 +36685,13 @@ import { logger } from './utils/logger';
             firstInvestedAt: item.holding.firstInvestedAt !== undefined ? item.holding.firstInvestedAt : undefined,
             lastTransactionAt: item.holding.lastTransactionAt !== undefined ? item.holding.lastTransactionAt : undefined,
             deletedAt: item.holding.deletedAt !== undefined ? item.holding.deletedAt : undefined,
+        shareClass: item.holding.shareClass && item.holding.shareClass.id !== undefined ? { connect: { id: item.holding.shareClass.id } } : undefined,
+        holderAccount: item.holding.holderAccount && item.holding.holderAccount.id !== undefined ? { connect: { id: item.holding.holderAccount.id } } : undefined,
           },
         }
       } : undefined,
+      shareClass: item.shareClass && item.shareClass.id !== undefined ? { connect: { id: item.shareClass.id } } : undefined,
+      holderAccount: item.holderAccount && item.holderAccount.id !== undefined ? { connect: { id: item.holderAccount.id } } : undefined,
         },
       }))
     } : undefined,
@@ -42881,6 +42977,8 @@ import { logger } from './utils/logger';
             deletedAt: item.holding.deletedAt !== undefined ? {
                 set: item.holding.deletedAt
               } : undefined,
+        shareClass: item.holding.shareClass && item.holding.shareClass.id !== undefined ? { connect: { id: item.holding.shareClass.id } } : undefined,
+        holderAccount: item.holding.holderAccount && item.holding.holderAccount.id !== undefined ? { connect: { id: item.holding.holderAccount.id } } : undefined,
           },
           create: {
             units: item.holding.units !== undefined ? item.holding.units : undefined,
@@ -42892,9 +42990,13 @@ import { logger } from './utils/logger';
             firstInvestedAt: item.holding.firstInvestedAt !== undefined ? item.holding.firstInvestedAt : undefined,
             lastTransactionAt: item.holding.lastTransactionAt !== undefined ? item.holding.lastTransactionAt : undefined,
             deletedAt: item.holding.deletedAt !== undefined ? item.holding.deletedAt : undefined,
+        shareClass: item.holding.shareClass && item.holding.shareClass.id !== undefined ? { connect: { id: item.holding.shareClass.id } } : undefined,
+        holderAccount: item.holding.holderAccount && item.holding.holderAccount.id !== undefined ? { connect: { id: item.holding.holderAccount.id } } : undefined,
           },
         }
       } : undefined,
+      shareClass: item.shareClass && item.shareClass.id !== undefined ? { connect: { id: item.shareClass.id } } : undefined,
+      holderAccount: item.holderAccount && item.holderAccount.id !== undefined ? { connect: { id: item.holderAccount.id } } : undefined,
         },
         create: {
           type: item.type !== undefined ? item.type : undefined,
@@ -42985,9 +43087,13 @@ import { logger } from './utils/logger';
             firstInvestedAt: item.holding.firstInvestedAt !== undefined ? item.holding.firstInvestedAt : undefined,
             lastTransactionAt: item.holding.lastTransactionAt !== undefined ? item.holding.lastTransactionAt : undefined,
             deletedAt: item.holding.deletedAt !== undefined ? item.holding.deletedAt : undefined,
+        shareClass: item.holding.shareClass && item.holding.shareClass.id !== undefined ? { connect: { id: item.holding.shareClass.id } } : undefined,
+        holderAccount: item.holding.holderAccount && item.holding.holderAccount.id !== undefined ? { connect: { id: item.holding.holderAccount.id } } : undefined,
           },
         }
       } : undefined,
+      shareClass: item.shareClass && item.shareClass.id !== undefined ? { connect: { id: item.shareClass.id } } : undefined,
+      holderAccount: item.holderAccount && item.holderAccount.id !== undefined ? { connect: { id: item.holderAccount.id } } : undefined,
         },
       }))
     } : undefined,
@@ -47299,9 +47405,13 @@ import { logger } from './utils/logger';
             firstInvestedAt: item.holding.firstInvestedAt !== undefined ? item.holding.firstInvestedAt : undefined,
             lastTransactionAt: item.holding.lastTransactionAt !== undefined ? item.holding.lastTransactionAt : undefined,
             deletedAt: item.holding.deletedAt !== undefined ? item.holding.deletedAt : undefined,
+        shareClass: item.holding.shareClass && item.holding.shareClass.id !== undefined ? { connect: { id: item.holding.shareClass.id } } : undefined,
+        holderAccount: item.holding.holderAccount && item.holding.holderAccount.id !== undefined ? { connect: { id: item.holding.holderAccount.id } } : undefined,
           },
         }
       } : undefined,
+      shareClass: item.shareClass && item.shareClass.id !== undefined ? { connect: { id: item.shareClass.id } } : undefined,
+      holderAccount: item.holderAccount && item.holderAccount.id !== undefined ? { connect: { id: item.holderAccount.id } } : undefined,
         },
       }))
     } : undefined,
@@ -48552,6 +48662,8 @@ import { logger } from './utils/logger';
             deletedAt: item.deletedAt !== undefined ? {
                 set: item.deletedAt
               } : undefined,
+        shareClass: item.shareClass && item.shareClass.id !== undefined ? { connect: { id: item.shareClass.id } } : undefined,
+        holderAccount: item.holderAccount && item.holderAccount.id !== undefined ? { connect: { id: item.holderAccount.id } } : undefined,
           },
           create: {
             units: item.units !== undefined ? item.units : undefined,
@@ -48563,6 +48675,8 @@ import { logger } from './utils/logger';
             firstInvestedAt: item.firstInvestedAt !== undefined ? item.firstInvestedAt : undefined,
             lastTransactionAt: item.lastTransactionAt !== undefined ? item.lastTransactionAt : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
+        shareClass: item.shareClass && item.shareClass.id !== undefined ? { connect: { id: item.shareClass.id } } : undefined,
+        holderAccount: item.holderAccount && item.holderAccount.id !== undefined ? { connect: { id: item.holderAccount.id } } : undefined,
           },
         }))
       } : undefined,
@@ -48870,6 +48984,8 @@ import { logger } from './utils/logger';
             firstInvestedAt: item.firstInvestedAt !== undefined ? item.firstInvestedAt : undefined,
             lastTransactionAt: item.lastTransactionAt !== undefined ? item.lastTransactionAt : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
+        shareClass: item.shareClass && item.shareClass.id !== undefined ? { connect: { id: item.shareClass.id } } : undefined,
+        holderAccount: item.holderAccount && item.holderAccount.id !== undefined ? { connect: { id: item.holderAccount.id } } : undefined,
           },
         }))
       } : undefined,
@@ -49508,6 +49624,8 @@ import { logger } from './utils/logger';
             deletedAt: item.deletedAt !== undefined ? {
                 set: item.deletedAt
               } : undefined,
+        shareClass: item.shareClass && item.shareClass.id !== undefined ? { connect: { id: item.shareClass.id } } : undefined,
+        holderAccount: item.holderAccount && item.holderAccount.id !== undefined ? { connect: { id: item.holderAccount.id } } : undefined,
           },
           create: {
             units: item.units !== undefined ? item.units : undefined,
@@ -49519,6 +49637,8 @@ import { logger } from './utils/logger';
             firstInvestedAt: item.firstInvestedAt !== undefined ? item.firstInvestedAt : undefined,
             lastTransactionAt: item.lastTransactionAt !== undefined ? item.lastTransactionAt : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
+        shareClass: item.shareClass && item.shareClass.id !== undefined ? { connect: { id: item.shareClass.id } } : undefined,
+        holderAccount: item.holderAccount && item.holderAccount.id !== undefined ? { connect: { id: item.holderAccount.id } } : undefined,
           },
         }))
       } : undefined,
@@ -50222,6 +50342,8 @@ import { logger } from './utils/logger';
             firstInvestedAt: item.firstInvestedAt !== undefined ? item.firstInvestedAt : undefined,
             lastTransactionAt: item.lastTransactionAt !== undefined ? item.lastTransactionAt : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
+        shareClass: item.shareClass && item.shareClass.id !== undefined ? { connect: { id: item.shareClass.id } } : undefined,
+        holderAccount: item.holderAccount && item.holderAccount.id !== undefined ? { connect: { id: item.holderAccount.id } } : undefined,
           },
         }))
       } : undefined,
@@ -50477,6 +50599,8 @@ import { logger } from './utils/logger';
         },
       }
     } : undefined,
+    shareClass: item.shareClass && item.shareClass.id !== undefined ? { connect: { id: item.shareClass.id } } : undefined,
+    holderAccount: item.holderAccount && item.holderAccount.id !== undefined ? { connect: { id: item.holderAccount.id } } : undefined,
       },
       create: {
         type: item.type !== undefined ? item.type : undefined,
@@ -50668,6 +50792,8 @@ import { logger } from './utils/logger';
             firstInvestedAt: item.firstInvestedAt !== undefined ? item.firstInvestedAt : undefined,
             lastTransactionAt: item.lastTransactionAt !== undefined ? item.lastTransactionAt : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
+        shareClass: item.shareClass && item.shareClass.id !== undefined ? { connect: { id: item.shareClass.id } } : undefined,
+        holderAccount: item.holderAccount && item.holderAccount.id !== undefined ? { connect: { id: item.holderAccount.id } } : undefined,
           },
         }))
       } : undefined,
@@ -50992,6 +51118,8 @@ import { logger } from './utils/logger';
             firstInvestedAt: item.firstInvestedAt !== undefined ? item.firstInvestedAt : undefined,
             lastTransactionAt: item.lastTransactionAt !== undefined ? item.lastTransactionAt : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
+        shareClass: item.shareClass && item.shareClass.id !== undefined ? { connect: { id: item.shareClass.id } } : undefined,
+        holderAccount: item.holderAccount && item.holderAccount.id !== undefined ? { connect: { id: item.holderAccount.id } } : undefined,
           },
         }))
       } : undefined,
@@ -51247,9 +51375,13 @@ import { logger } from './utils/logger';
         },
       }
     } : undefined,
+    shareClass: item.shareClass && item.shareClass.id !== undefined ? { connect: { id: item.shareClass.id } } : undefined,
+    holderAccount: item.holderAccount && item.holderAccount.id !== undefined ? { connect: { id: item.holderAccount.id } } : undefined,
       },
     }))
   } : undefined,
+  shareClass: props.shareClass && props.shareClass.id !== undefined ? { connect: { id: props.shareClass.id } } : undefined,
+  holderAccount: props.holderAccount && props.holderAccount.id !== undefined ? { connect: { id: props.holderAccount.id } } : undefined,
       },
         };
 
@@ -54973,6 +55105,8 @@ import { logger } from './utils/logger';
             deletedAt: item.holding.deletedAt !== undefined ? {
                 set: item.holding.deletedAt
               } : undefined,
+        shareClass: item.holding.shareClass && item.holding.shareClass.id !== undefined ? { connect: { id: item.holding.shareClass.id } } : undefined,
+        holderAccount: item.holding.holderAccount && item.holding.holderAccount.id !== undefined ? { connect: { id: item.holding.holderAccount.id } } : undefined,
           },
           create: {
             units: item.holding.units !== undefined ? item.holding.units : undefined,
@@ -54984,9 +55118,13 @@ import { logger } from './utils/logger';
             firstInvestedAt: item.holding.firstInvestedAt !== undefined ? item.holding.firstInvestedAt : undefined,
             lastTransactionAt: item.holding.lastTransactionAt !== undefined ? item.holding.lastTransactionAt : undefined,
             deletedAt: item.holding.deletedAt !== undefined ? item.holding.deletedAt : undefined,
+        shareClass: item.holding.shareClass && item.holding.shareClass.id !== undefined ? { connect: { id: item.holding.shareClass.id } } : undefined,
+        holderAccount: item.holding.holderAccount && item.holding.holderAccount.id !== undefined ? { connect: { id: item.holding.holderAccount.id } } : undefined,
           },
         }
       } : undefined,
+      shareClass: item.shareClass && item.shareClass.id !== undefined ? { connect: { id: item.shareClass.id } } : undefined,
+      holderAccount: item.holderAccount && item.holderAccount.id !== undefined ? { connect: { id: item.holderAccount.id } } : undefined,
         },
         create: {
           type: item.type !== undefined ? item.type : undefined,
@@ -55078,9 +55216,13 @@ import { logger } from './utils/logger';
             firstInvestedAt: item.holding.firstInvestedAt !== undefined ? item.holding.firstInvestedAt : undefined,
             lastTransactionAt: item.holding.lastTransactionAt !== undefined ? item.holding.lastTransactionAt : undefined,
             deletedAt: item.holding.deletedAt !== undefined ? item.holding.deletedAt : undefined,
+        shareClass: item.holding.shareClass && item.holding.shareClass.id !== undefined ? { connect: { id: item.holding.shareClass.id } } : undefined,
+        holderAccount: item.holding.holderAccount && item.holding.holderAccount.id !== undefined ? { connect: { id: item.holding.holderAccount.id } } : undefined,
           },
         }
       } : undefined,
+      shareClass: item.shareClass && item.shareClass.id !== undefined ? { connect: { id: item.shareClass.id } } : undefined,
+      holderAccount: item.holderAccount && item.holderAccount.id !== undefined ? { connect: { id: item.holderAccount.id } } : undefined,
         },
       }))
     } : undefined,
@@ -56958,9 +57100,13 @@ import { logger } from './utils/logger';
             firstInvestedAt: item.holding.firstInvestedAt !== undefined ? item.holding.firstInvestedAt : undefined,
             lastTransactionAt: item.holding.lastTransactionAt !== undefined ? item.holding.lastTransactionAt : undefined,
             deletedAt: item.holding.deletedAt !== undefined ? item.holding.deletedAt : undefined,
+        shareClass: item.holding.shareClass && item.holding.shareClass.id !== undefined ? { connect: { id: item.holding.shareClass.id } } : undefined,
+        holderAccount: item.holding.holderAccount && item.holding.holderAccount.id !== undefined ? { connect: { id: item.holding.holderAccount.id } } : undefined,
           },
         }
       } : undefined,
+      shareClass: item.shareClass && item.shareClass.id !== undefined ? { connect: { id: item.shareClass.id } } : undefined,
+      holderAccount: item.holderAccount && item.holderAccount.id !== undefined ? { connect: { id: item.holderAccount.id } } : undefined,
         },
       }))
     } : undefined,
@@ -63246,6 +63392,8 @@ import { logger } from './utils/logger';
             deletedAt: item.holding.deletedAt !== undefined ? {
                 set: item.holding.deletedAt
               } : undefined,
+        shareClass: item.holding.shareClass && item.holding.shareClass.id !== undefined ? { connect: { id: item.holding.shareClass.id } } : undefined,
+        holderAccount: item.holding.holderAccount && item.holding.holderAccount.id !== undefined ? { connect: { id: item.holding.holderAccount.id } } : undefined,
           },
           create: {
             units: item.holding.units !== undefined ? item.holding.units : undefined,
@@ -63257,9 +63405,13 @@ import { logger } from './utils/logger';
             firstInvestedAt: item.holding.firstInvestedAt !== undefined ? item.holding.firstInvestedAt : undefined,
             lastTransactionAt: item.holding.lastTransactionAt !== undefined ? item.holding.lastTransactionAt : undefined,
             deletedAt: item.holding.deletedAt !== undefined ? item.holding.deletedAt : undefined,
+        shareClass: item.holding.shareClass && item.holding.shareClass.id !== undefined ? { connect: { id: item.holding.shareClass.id } } : undefined,
+        holderAccount: item.holding.holderAccount && item.holding.holderAccount.id !== undefined ? { connect: { id: item.holding.holderAccount.id } } : undefined,
           },
         }
       } : undefined,
+      shareClass: item.shareClass && item.shareClass.id !== undefined ? { connect: { id: item.shareClass.id } } : undefined,
+      holderAccount: item.holderAccount && item.holderAccount.id !== undefined ? { connect: { id: item.holderAccount.id } } : undefined,
         },
         create: {
           type: item.type !== undefined ? item.type : undefined,
@@ -63350,9 +63502,13 @@ import { logger } from './utils/logger';
             firstInvestedAt: item.holding.firstInvestedAt !== undefined ? item.holding.firstInvestedAt : undefined,
             lastTransactionAt: item.holding.lastTransactionAt !== undefined ? item.holding.lastTransactionAt : undefined,
             deletedAt: item.holding.deletedAt !== undefined ? item.holding.deletedAt : undefined,
+        shareClass: item.holding.shareClass && item.holding.shareClass.id !== undefined ? { connect: { id: item.holding.shareClass.id } } : undefined,
+        holderAccount: item.holding.holderAccount && item.holding.holderAccount.id !== undefined ? { connect: { id: item.holding.holderAccount.id } } : undefined,
           },
         }
       } : undefined,
+      shareClass: item.shareClass && item.shareClass.id !== undefined ? { connect: { id: item.shareClass.id } } : undefined,
+      holderAccount: item.holderAccount && item.holderAccount.id !== undefined ? { connect: { id: item.holderAccount.id } } : undefined,
         },
       }))
     } : undefined,
@@ -67664,9 +67820,13 @@ import { logger } from './utils/logger';
             firstInvestedAt: item.holding.firstInvestedAt !== undefined ? item.holding.firstInvestedAt : undefined,
             lastTransactionAt: item.holding.lastTransactionAt !== undefined ? item.holding.lastTransactionAt : undefined,
             deletedAt: item.holding.deletedAt !== undefined ? item.holding.deletedAt : undefined,
+        shareClass: item.holding.shareClass && item.holding.shareClass.id !== undefined ? { connect: { id: item.holding.shareClass.id } } : undefined,
+        holderAccount: item.holding.holderAccount && item.holding.holderAccount.id !== undefined ? { connect: { id: item.holding.holderAccount.id } } : undefined,
           },
         }
       } : undefined,
+      shareClass: item.shareClass && item.shareClass.id !== undefined ? { connect: { id: item.shareClass.id } } : undefined,
+      holderAccount: item.holderAccount && item.holderAccount.id !== undefined ? { connect: { id: item.holderAccount.id } } : undefined,
         },
       }))
     } : undefined,
@@ -68917,6 +69077,8 @@ import { logger } from './utils/logger';
             deletedAt: item.deletedAt !== undefined ? {
                 set: item.deletedAt
               } : undefined,
+        shareClass: item.shareClass && item.shareClass.id !== undefined ? { connect: { id: item.shareClass.id } } : undefined,
+        holderAccount: item.holderAccount && item.holderAccount.id !== undefined ? { connect: { id: item.holderAccount.id } } : undefined,
           },
           create: {
             units: item.units !== undefined ? item.units : undefined,
@@ -68928,6 +69090,8 @@ import { logger } from './utils/logger';
             firstInvestedAt: item.firstInvestedAt !== undefined ? item.firstInvestedAt : undefined,
             lastTransactionAt: item.lastTransactionAt !== undefined ? item.lastTransactionAt : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
+        shareClass: item.shareClass && item.shareClass.id !== undefined ? { connect: { id: item.shareClass.id } } : undefined,
+        holderAccount: item.holderAccount && item.holderAccount.id !== undefined ? { connect: { id: item.holderAccount.id } } : undefined,
           },
         }))
       } : undefined,
@@ -69235,6 +69399,8 @@ import { logger } from './utils/logger';
             firstInvestedAt: item.firstInvestedAt !== undefined ? item.firstInvestedAt : undefined,
             lastTransactionAt: item.lastTransactionAt !== undefined ? item.lastTransactionAt : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
+        shareClass: item.shareClass && item.shareClass.id !== undefined ? { connect: { id: item.shareClass.id } } : undefined,
+        holderAccount: item.holderAccount && item.holderAccount.id !== undefined ? { connect: { id: item.holderAccount.id } } : undefined,
           },
         }))
       } : undefined,
@@ -69873,6 +70039,8 @@ import { logger } from './utils/logger';
             deletedAt: item.deletedAt !== undefined ? {
                 set: item.deletedAt
               } : undefined,
+        shareClass: item.shareClass && item.shareClass.id !== undefined ? { connect: { id: item.shareClass.id } } : undefined,
+        holderAccount: item.holderAccount && item.holderAccount.id !== undefined ? { connect: { id: item.holderAccount.id } } : undefined,
           },
           create: {
             units: item.units !== undefined ? item.units : undefined,
@@ -69884,6 +70052,8 @@ import { logger } from './utils/logger';
             firstInvestedAt: item.firstInvestedAt !== undefined ? item.firstInvestedAt : undefined,
             lastTransactionAt: item.lastTransactionAt !== undefined ? item.lastTransactionAt : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
+        shareClass: item.shareClass && item.shareClass.id !== undefined ? { connect: { id: item.shareClass.id } } : undefined,
+        holderAccount: item.holderAccount && item.holderAccount.id !== undefined ? { connect: { id: item.holderAccount.id } } : undefined,
           },
         }))
       } : undefined,
@@ -70587,6 +70757,8 @@ import { logger } from './utils/logger';
             firstInvestedAt: item.firstInvestedAt !== undefined ? item.firstInvestedAt : undefined,
             lastTransactionAt: item.lastTransactionAt !== undefined ? item.lastTransactionAt : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
+        shareClass: item.shareClass && item.shareClass.id !== undefined ? { connect: { id: item.shareClass.id } } : undefined,
+        holderAccount: item.holderAccount && item.holderAccount.id !== undefined ? { connect: { id: item.holderAccount.id } } : undefined,
           },
         }))
       } : undefined,
@@ -70842,6 +71014,8 @@ import { logger } from './utils/logger';
         },
       }
     } : undefined,
+    shareClass: item.shareClass && item.shareClass.id !== undefined ? { connect: { id: item.shareClass.id } } : undefined,
+    holderAccount: item.holderAccount && item.holderAccount.id !== undefined ? { connect: { id: item.holderAccount.id } } : undefined,
       },
       create: {
         type: item.type !== undefined ? item.type : undefined,
@@ -71033,6 +71207,8 @@ import { logger } from './utils/logger';
             firstInvestedAt: item.firstInvestedAt !== undefined ? item.firstInvestedAt : undefined,
             lastTransactionAt: item.lastTransactionAt !== undefined ? item.lastTransactionAt : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
+        shareClass: item.shareClass && item.shareClass.id !== undefined ? { connect: { id: item.shareClass.id } } : undefined,
+        holderAccount: item.holderAccount && item.holderAccount.id !== undefined ? { connect: { id: item.holderAccount.id } } : undefined,
           },
         }))
       } : undefined,
@@ -71357,6 +71533,8 @@ import { logger } from './utils/logger';
             firstInvestedAt: item.firstInvestedAt !== undefined ? item.firstInvestedAt : undefined,
             lastTransactionAt: item.lastTransactionAt !== undefined ? item.lastTransactionAt : undefined,
             deletedAt: item.deletedAt !== undefined ? item.deletedAt : undefined,
+        shareClass: item.shareClass && item.shareClass.id !== undefined ? { connect: { id: item.shareClass.id } } : undefined,
+        holderAccount: item.holderAccount && item.holderAccount.id !== undefined ? { connect: { id: item.holderAccount.id } } : undefined,
           },
         }))
       } : undefined,
@@ -71612,9 +71790,13 @@ import { logger } from './utils/logger';
         },
       }
     } : undefined,
+    shareClass: item.shareClass && item.shareClass.id !== undefined ? { connect: { id: item.shareClass.id } } : undefined,
+    holderAccount: item.holderAccount && item.holderAccount.id !== undefined ? { connect: { id: item.holderAccount.id } } : undefined,
       },
     }))
   } : undefined,
+  shareClass: prop.shareClass && prop.shareClass.id !== undefined ? { connect: { id: prop.shareClass.id } } : undefined,
+  holderAccount: prop.holderAccount && prop.holderAccount.id !== undefined ? { connect: { id: prop.holderAccount.id } } : undefined,
 
           },
         }));

@@ -74,6 +74,7 @@ import { logger } from './utils/logger';
   closedAt: props.closedAt !== undefined ? props.closedAt : undefined,
   investor: props.investor && props.investor.id !== undefined ? { connect: { id: props.investor.id } } : undefined,
   fund: props.fund && props.fund.id !== undefined ? { connect: { id: props.fund.id } } : undefined,
+  shareClass: props.shareClass && props.shareClass.id !== undefined ? { connect: { id: props.shareClass.id } } : undefined,
 
             },
           };
@@ -408,6 +409,7 @@ import { logger } from './utils/logger';
            } : undefined,
   investor: props.investor && props.investor.id !== undefined ? { connect: { id: props.investor.id } } : undefined,
   fund: props.fund && props.fund.id !== undefined ? { connect: { id: props.fund.id } } : undefined,
+  shareClass: props.shareClass && props.shareClass.id !== undefined ? { connect: { id: props.shareClass.id } } : undefined,
       },
         };
 
@@ -578,6 +580,7 @@ import { logger } from './utils/logger';
   closedAt: props.closedAt !== undefined ? props.closedAt : undefined,
   investor: props.investor && props.investor.id !== undefined ? { connect: { id: props.investor.id } } : undefined,
   fund: props.fund && props.fund.id !== undefined ? { connect: { id: props.fund.id } } : undefined,
+  shareClass: props.shareClass && props.shareClass.id !== undefined ? { connect: { id: props.shareClass.id } } : undefined,
       },
           update: {
       registryRef: props.registryRef !== undefined ? {
@@ -594,6 +597,7 @@ import { logger } from './utils/logger';
            } : undefined,
   investor: props.investor && props.investor.id !== undefined ? { connect: { id: props.investor.id } } : undefined,
   fund: props.fund && props.fund.id !== undefined ? { connect: { id: props.fund.id } } : undefined,
+  shareClass: props.shareClass && props.shareClass.id !== undefined ? { connect: { id: props.shareClass.id } } : undefined,
       },
         };
 
@@ -773,6 +777,7 @@ import { logger } from './utils/logger';
            } : undefined,
   investor: prop.investor && prop.investor.id !== undefined ? { connect: { id: prop.investor.id } } : undefined,
   fund: prop.fund && prop.fund.id !== undefined ? { connect: { id: prop.fund.id } } : undefined,
+  shareClass: prop.shareClass && prop.shareClass.id !== undefined ? { connect: { id: prop.shareClass.id } } : undefined,
 
           },
         }));

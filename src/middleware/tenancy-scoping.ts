@@ -56,6 +56,10 @@ import {
 } from '../auth/approval-scope';
 import type { BackendPrincipal } from '../auth/token-verifier';
 import {
+  resolveOfficeGovernanceOfficeIds,
+  type OfficeGovernancePrismaClient,
+} from '../auth/office-governance-scope';
+import {
   anonymousScopeWhere,
   buildScopeWhere,
   buildWriteScopeWhere,
@@ -68,6 +72,7 @@ import {
   investorRecordReadScope,
   investorRowVisible,
   isAlwaysEnforced,
+  OFFICE_GOVERNANCE_MODELS,
   OFFICE_SCOPED_MODELS,
   parentScopedCreateInScope,
   resolveEntitlement,
@@ -111,6 +116,8 @@ export interface TenancyScopingContext {
   __tenancyParentShadowLogged?: Set<string>;
   /** @internal per-request memoised approval read scope. */
   __tenancyApprovalScope?: Promise<ApprovalReadScope>;
+  /** @internal per-request memoised offices whose policy and authority the caller reads. */
+  __tenancyGovernanceOfficeIds?: Promise<string[]>;
 }
 
 /**
@@ -219,6 +226,24 @@ function getApprovalScope(context: TenancyScopingContext, userId: string, now: (
 
 /** The models whose read scope is the caller's approval scope. */
 const APPROVAL_MODELS: ReadonlySet<string> = new Set(['Approval', 'ApprovalDecision']);
+
+/**
+ * Resolve (and memoise for the request) the offices whose policy and
+ * authority the caller reads. Rejects when the Prisma client is missing, so
+ * the caller fails closed.
+ */
+function getGovernanceOfficeIds(context: TenancyScopingContext, userId: string, now: () => Date): Promise<string[]> {
+  if (!context.__tenancyGovernanceOfficeIds) {
+    const prisma = context.prisma as OfficeGovernancePrismaClient | undefined;
+    context.__tenancyGovernanceOfficeIds = prisma
+      ? resolveOfficeGovernanceOfficeIds(prisma, userId, now())
+      : Promise.reject(new Error('tenancy scoping: Prisma client missing from context'));
+  }
+  return context.__tenancyGovernanceOfficeIds;
+}
+
+/** The models whose read scope is the offices the caller governs or audits. */
+const GOVERNANCE_MODELS: ReadonlySet<string> = new Set<string>(OFFICE_GOVERNANCE_MODELS);
 
 /**
  * The office scope a relation read of an entity's records is held to: the
@@ -818,12 +843,26 @@ export function createTenancyScopingMiddleware(
         throw forbidden('Access denied: approval scope unavailable');
       }
     }
+    let governanceOfficeIds: string[] = [];
+    if (GOVERNANCE_MODELS.has(governed.model)) {
+      try {
+        governanceOfficeIds = await getGovernanceOfficeIds(context, userId, now);
+      } catch (error) {
+        logger.error('[tenancy-scope] enforce: office governance scope resolution failed — denying', {
+          model: governed.model,
+          operation: info.fieldName,
+          userId,
+          detail: error instanceof Error ? error.message : String(error),
+        });
+        throw forbidden('Access denied: office governance scope unavailable');
+      }
+    }
     if (governed.opKind === 'whereScope') {
       const scoped = injectScopeWhere(
         (args.where as WhereFragment | undefined) ?? undefined,
         parentTypeName === 'Mutation'
           ? buildWriteScopeWhere(governed.model, entitlement, office)
-          : buildScopeWhere(governed.model, entitlement, office, approvals)
+          : buildScopeWhere(governed.model, entitlement, office, approvals, governanceOfficeIds)
       );
       (args as { where?: unknown }).where = scoped;
       return proceed();

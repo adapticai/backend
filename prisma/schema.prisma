@@ -6244,6 +6244,18 @@ model Organization {
   /// @TypeGraphQL.omit(output: true, input: true)
   approvals Approval[]
 
+  /// The office's investment-policy versions (AG-15). TYPESTRING.SKIP=true GQL.SKIP=true Read through the root adaptic.<model>.* resolvers, which hold an office's policy and authority to its allocator roles and auditors; the back-relation is on neither the GraphQL output nor any input.
+  /// @TypeGraphQL.omit(output: true, input: true)
+  policyVersions PolicyVersion[]
+
+  /// The office's approval-matrix rules (AG-16). TYPESTRING.SKIP=true GQL.SKIP=true Read through the root adaptic.<model>.* resolvers, which hold an office's policy and authority to its allocator roles and auditors; the back-relation is on neither the GraphQL output nor any input.
+  /// @TypeGraphQL.omit(output: true, input: true)
+  approvalMatrixRules ApprovalMatrixRule[]
+
+  /// Absences and delegations recorded in the office (AG-16). TYPESTRING.SKIP=true GQL.SKIP=true Read through the root adaptic.<model>.* resolvers, which hold an office's policy and authority to its allocator roles and auditors; the back-relation is on neither the GraphQL output nor any input.
+  /// @TypeGraphQL.omit(output: true, input: true)
+  absences Absence[]
+
   /// Timestamp when the organization was created. TYPESTRING.SKIP=true
   createdAt DateTime @default(now())
 
@@ -7231,15 +7243,15 @@ model Holding {
   /// The share class the units are in. Null where none is recorded (every holding before Wave 4); never guessed. TYPESTRING.SKIP=true
   shareClassId String? @db.Uuid
 
-  /// Relation to the share class. TYPESTRING.SKIP=true GQL.SKIP=true Read the class by shareClassId through the share-class reads; the relation is on neither the GraphQL output nor any input.
-  /// @TypeGraphQL.omit(output: true, input: true)
+  /// Relation to the share class. TYPESTRING.SKIP=true GQL.SKIP=true Read the class by shareClassId through the share-class reads; the relation is not on the GraphQL output and filters nothing; the service sets it on write.
+  /// @TypeGraphQL.omit(output: true, input: ["where", "orderBy"])
   shareClass ShareClass? @relation(fields: [shareClassId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   /// The holder account the record is booked to (AG-11). Null where none is recorded (every record before Wave 4); never guessed. TYPESTRING.SKIP=true
   holderAccountId String? @db.Uuid
 
-  /// Relation to the holder account. TYPESTRING.SKIP=true GQL.SKIP=true Read the account by holderAccountId through the holder-account reads; the relation is on neither the GraphQL output nor any input.
-  /// @TypeGraphQL.omit(output: true, input: true)
+  /// Relation to the holder account. TYPESTRING.SKIP=true GQL.SKIP=true Read the account by holderAccountId through the holder-account reads; the relation is not on the GraphQL output and filters nothing; the service sets it on write.
+  /// @TypeGraphQL.omit(output: true, input: ["where", "orderBy"])
   holderAccount HolderAccount? @relation(fields: [holderAccountId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   /// Timestamp when the holding was created. TYPESTRING.SKIP=true
@@ -7284,15 +7296,15 @@ model InvestorTransaction {
   /// The share class the transaction deals in. Null where none is recorded (every transaction before Wave 4); never guessed. TYPESTRING.SKIP=true
   shareClassId String? @db.Uuid
 
-  /// Relation to the share class. TYPESTRING.SKIP=true GQL.SKIP=true Read the class by shareClassId through the share-class reads; the relation is on neither the GraphQL output nor any input.
-  /// @TypeGraphQL.omit(output: true, input: true)
+  /// Relation to the share class. TYPESTRING.SKIP=true GQL.SKIP=true Read the class by shareClassId through the share-class reads; the relation is not on the GraphQL output and filters nothing; the service sets it on write.
+  /// @TypeGraphQL.omit(output: true, input: ["where", "orderBy"])
   shareClass ShareClass? @relation(fields: [shareClassId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   /// The holder account the record is booked to (AG-11). Null where none is recorded (every record before Wave 4); never guessed. TYPESTRING.SKIP=true
   holderAccountId String? @db.Uuid
 
-  /// Relation to the holder account. TYPESTRING.SKIP=true GQL.SKIP=true Read the account by holderAccountId through the holder-account reads; the relation is on neither the GraphQL output nor any input.
-  /// @TypeGraphQL.omit(output: true, input: true)
+  /// Relation to the holder account. TYPESTRING.SKIP=true GQL.SKIP=true Read the account by holderAccountId through the holder-account reads; the relation is not on the GraphQL output and filters nothing; the service sets it on write.
+  /// @TypeGraphQL.omit(output: true, input: ["where", "orderBy"])
   holderAccount HolderAccount? @relation(fields: [holderAccountId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   /// Type of capital transaction.
@@ -7785,6 +7797,14 @@ model MandateVersion {
 
   /// Back-relation: the Mandate for which this version is currently active, if any. TYPESTRING.SKIP=true GQL.SKIP=true
   activeFor Mandate? @relation("MandateActiveVersion")
+
+  /// The typed investment policy this version carries, for an office RISK_POLICY mandate (AG-15). TYPESTRING.SKIP=true GQL.SKIP=true Read through the root adaptic.<model>.* resolvers, which hold an office's policy and authority to its allocator roles and auditors; the back-relation is on neither the GraphQL output nor any input.
+  /// @TypeGraphQL.omit(output: true, input: true)
+  policyVersion PolicyVersion?
+
+  /// The approval-matrix rules this version carries, for an office APPROVAL_MATRIX mandate (AG-16). TYPESTRING.SKIP=true GQL.SKIP=true Read through the root adaptic.<model>.* resolvers, which hold an office's policy and authority to its allocator roles and auditors; the back-relation is on neither the GraphQL output nor any input.
+  /// @TypeGraphQL.omit(output: true, input: true)
+  approvalMatrixRules ApprovalMatrixRule[]
 
   /// Timestamp when the version was created. TYPESTRING.SKIP=true
   createdAt DateTime @default(now())
@@ -9013,7 +9033,7 @@ model FundTermsVersion {
   shareClassId String? @db.Uuid
 
   /// Relation to the class. TYPESTRING.SKIP=true GQL.SKIP=true Read the class by shareClassId through the share-class reads.
-  /// @TypeGraphQL.omit(output: true, input: true)
+  /// @TypeGraphQL.omit(output: true, input: ["where", "orderBy"])
   shareClass ShareClass? @relation(fields: [shareClassId, fundId], references: [id, fundId], onDelete: Cascade)
 
   /// Version within (fund, class), from 1.
@@ -9098,7 +9118,7 @@ model HolderAccount {
   shareClassId String? @db.Uuid
 
   /// Relation to the class. TYPESTRING.SKIP=true GQL.SKIP=true Read the class by shareClassId through the share-class reads.
-  /// @TypeGraphQL.omit(output: true, input: true)
+  /// @TypeGraphQL.omit(output: true, input: ["where", "orderBy"])
   shareClass ShareClass? @relation(fields: [shareClassId, fundId], references: [id, fundId], onDelete: NoAction, onUpdate: NoAction)
 
   /// The registrar's or transfer agent's reference for the account, when one is issued.
@@ -9131,4 +9151,194 @@ model HolderAccount {
   @@index([fundId])
   @@index([shareClassId])
   @@map(name: "holder_accounts")
+}
+
+// What an approval rule does when its approver lets the deadline pass (AG-16).
+enum ApprovalDeadlineAction {
+  /// The request lapses.
+  LAPSE
+
+  /// The request escalates to the backup.
+  ESCALATE
+}
+
+// The typed investment policy of one version of an allocator office's
+// RISK_POLICY mandate (AG-15). The content is fixed once written: a change
+// is a new MandateVersion with a new PolicyVersion, never an update (a
+// trigger refuses one). Percentages are 0..100; money is Decimal with its
+// currency; a value not set is null, never zero. Read by the office's
+// allocator roles and auditors; written by the service only.
+model PolicyVersion {
+  /// Unique identifier for the policy version. TYPESTRING.SKIP=true
+  id String @id @default(uuid()) @db.Uuid
+
+  /// The mandate version the policy is the content of; one policy per version. TYPESTRING.SKIP=true
+  mandateVersionId String @unique @db.Uuid
+
+  /// Relation to the mandate version. TYPESTRING.SKIP=true GQL.INCLUDE=['id','mandateId','versionLabel','versionSeq','status']
+  mandateVersion MandateVersion @relation(fields: [mandateVersionId], references: [id], onDelete: Cascade)
+
+  /// The allocator office; equal to the mandate's organisation (a trigger holds it). TYPESTRING.SKIP=true
+  officeId String @db.Uuid
+
+  /// Relation to the office. TYPESTRING.SKIP=true GQL.SKIP=true
+  /// @TypeGraphQL.omit(output: true, input: ["where", "orderBy"])
+  office Organization @relation(fields: [officeId], references: [id], onDelete: Cascade)
+
+  /// The policy's objectives, in order.
+  objectives String[] @default([])
+
+  /// Risk budget: the largest drawdown the office accepts, in percent. Null when not set.
+  maxDrawdownPct Decimal? @db.Decimal(30, 10)
+
+  /// Risk budget: the volatility target, in percent per year. Null when not set.
+  volTargetPct Decimal? @db.Decimal(30, 10)
+
+  /// Liquidity: the share of the portfolio that must stay liquid, in percent. Null when not set.
+  liquidityFloorPct Decimal? @db.Decimal(30, 10)
+
+  /// Liquidity: the horizons the floor is measured over (`T+5`, `30d`).
+  liquidityHorizons String[] @default([])
+
+  /// Symbols, sectors or issuers the policy excludes.
+  exclusions String[] @default([])
+
+  /// The amount above which a decision needs the principal. Null when not set.
+  principalThreshold Decimal? @db.Decimal(30, 10)
+
+  /// ISO 4217 currency of `principalThreshold`; set exactly when it is.
+  currency String? @db.VarChar(3)
+
+  /// The allocation ranges, one per asset class. TYPESTRING.SKIP=true GQL.EXCLUDE=['policyVersion']
+  allocationRanges PolicyAllocationRange[]
+
+  /// Timestamp when the policy version was recorded. TYPESTRING.SKIP=true
+  createdAt DateTime @default(now())
+
+  @@index([officeId])
+  @@map(name: "policy_versions")
+}
+
+// One asset class's allocation range in a policy version (AG-15): 0 <= min
+// <= target <= max <= 100. Fixed once written, like its policy version.
+model PolicyAllocationRange {
+  /// Unique identifier for the range. TYPESTRING.SKIP=true
+  id String @id @default(uuid()) @db.Uuid
+
+  /// The policy version. TYPESTRING.SKIP=true
+  policyVersionId String @db.Uuid
+
+  /// Relation to the policy version. TYPESTRING.SKIP=true GQL.SKIP=true
+  /// @TypeGraphQL.omit(output: true)
+  policyVersion PolicyVersion @relation(fields: [policyVersionId], references: [id], onDelete: Cascade)
+
+  /// The asset class (`equity`, `credit`, `cash`), unique within the version.
+  assetClass String @db.VarChar(64)
+
+  /// Lowest weight, in percent.
+  minPct Decimal @db.Decimal(30, 10)
+
+  /// Target weight, in percent.
+  targetPct Decimal @db.Decimal(30, 10)
+
+  /// Highest weight, in percent.
+  maxPct Decimal @db.Decimal(30, 10)
+
+  @@unique([policyVersionId, assetClass])
+  @@map(name: "policy_allocation_ranges")
+}
+
+// One rule of a version of an allocator office's APPROVAL_MATRIX mandate
+// (AG-16): who approves an action in an amount band, who backs them up, and
+// what happens at the deadline. Fixed once written: a change is a new
+// mandate version. Read by the office's allocator roles and auditors;
+// written by the service only.
+model ApprovalMatrixRule {
+  /// Unique identifier for the rule. TYPESTRING.SKIP=true
+  id String @id @default(uuid()) @db.Uuid
+
+  /// The mandate version the rule belongs to. TYPESTRING.SKIP=true
+  mandateVersionId String @db.Uuid
+
+  /// Relation to the mandate version. TYPESTRING.SKIP=true GQL.INCLUDE=['id','mandateId','versionLabel','versionSeq','status']
+  mandateVersion MandateVersion @relation(fields: [mandateVersionId], references: [id], onDelete: Cascade)
+
+  /// The allocator office; equal to the mandate's organisation (a trigger holds it). TYPESTRING.SKIP=true
+  officeId String @db.Uuid
+
+  /// Relation to the office. TYPESTRING.SKIP=true GQL.SKIP=true
+  /// @TypeGraphQL.omit(output: true, input: ["where", "orderBy"])
+  office Organization @relation(fields: [officeId], references: [id], onDelete: Cascade)
+
+  /// The action the rule governs (`commitment`, `redemption`, `transfer`).
+  action String @db.VarChar(100)
+
+  /// Lower bound of the amount band, inclusive. Null for no lower bound.
+  minAmount Decimal? @db.Decimal(30, 10)
+
+  /// Upper bound of the amount band, inclusive. Null for no upper bound.
+  maxAmount Decimal? @db.Decimal(30, 10)
+
+  /// ISO 4217 currency of the band; set exactly when a bound is.
+  currency String? @db.VarChar(3)
+
+  /// The office role that approves (`ALLOCATOR_PRINCIPAL`); this or `approverUserId` is set.
+  approverRole String? @db.VarChar(64)
+
+  /// The user who approves; this or `approverRole` is set. TYPESTRING.SKIP=true
+  approverUserId String? @db.Uuid
+
+  /// The user who approves when the approver is absent; never the approver. TYPESTRING.SKIP=true
+  backupUserId String? @db.Uuid
+
+  /// What happens when the deadline passes undecided.
+  onDeadline ApprovalDeadlineAction
+
+  /// Timestamp when the rule was recorded. TYPESTRING.SKIP=true
+  createdAt DateTime @default(now())
+
+  @@index([mandateVersionId])
+  @@index([officeId])
+  @@map(name: "approval_matrix_rules")
+}
+
+// An absence in an allocator office and its delegation (AG-16): from `from`
+// to `to` the user's authority passes to the delegate, up to `limit` when
+// one is set. Fixed once written: a change is a new absence. Read by the
+// office's allocator roles and auditors; written by the service only.
+model Absence {
+  /// Unique identifier for the absence. TYPESTRING.SKIP=true
+  id String @id @default(uuid()) @db.Uuid
+
+  /// The absent user. No foreign key: the record outlives that user's row. TYPESTRING.SKIP=true
+  userId String @db.Uuid
+
+  /// The office. TYPESTRING.SKIP=true
+  officeId String @db.Uuid
+
+  /// Relation to the office. TYPESTRING.SKIP=true GQL.SKIP=true
+  /// @TypeGraphQL.omit(output: true, input: ["where", "orderBy"])
+  office Organization @relation(fields: [officeId], references: [id], onDelete: Cascade)
+
+  /// The user the authority passes to; never the absent user. No foreign key. TYPESTRING.SKIP=true
+  delegateUserId String @db.Uuid
+
+  /// When the absence starts.
+  from DateTime
+
+  /// When the absence ends; after `from`.
+  to DateTime
+
+  /// The most the delegate may approve. Null for the absent user's full authority.
+  limit Decimal? @db.Decimal(30, 10)
+
+  /// ISO 4217 currency of `limit`; set exactly when it is.
+  currency String? @db.VarChar(3)
+
+  /// Timestamp when the absence was recorded. TYPESTRING.SKIP=true
+  createdAt DateTime @default(now())
+
+  @@index([officeId, from])
+  @@index([userId])
+  @@map(name: "absences")
 }

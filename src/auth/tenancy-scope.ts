@@ -149,6 +149,17 @@ export const FUND_RECORD_MODELS = ['ShareClass', 'FundTermsVersion'] as const;
 export const REGISTER_MODELS = ['HolderAccount'] as const;
 
 /**
+ * An allocator office's policy and authority, born in Wave 4 (AG-15,
+ * AG-16): the typed policy of a RISK_POLICY mandate version
+ * (`PolicyVersion`, `PolicyAllocationRange`), the rules of an
+ * APPROVAL_MATRIX one (`ApprovalMatrixRule`) and absences with their
+ * delegation (`Absence`). Read only by the office's allocator roles and
+ * auditors (`src/auth/office-governance-scope.ts`), in every mode; an
+ * unauthenticated read is refused; every generated write is the service's.
+ */
+export const OFFICE_GOVERNANCE_MODELS = ['PolicyVersion', 'PolicyAllocationRange', 'ApprovalMatrixRule', 'Absence'] as const;
+
+/**
  * Models scoped on READ only: the middleware classifies their read fields and
  * none of their writes.
  *
@@ -210,6 +221,7 @@ export const READ_SCOPED_MODELS = [
   ...REGISTER_MODELS,
   ...ORGANISATION_DECISION_MODELS,
   ...FUND_RECORD_MODELS,
+  ...OFFICE_GOVERNANCE_MODELS,
 ] as const;
 
 /**
@@ -351,6 +363,10 @@ const PLURAL_FIELD: Record<ScopedModel, string> = {
   ShareClass: 'shareClasses',
   HolderAccount: 'holderAccounts',
   FundTermsVersion: 'fundTermsVersions',
+  PolicyVersion: 'policyVersions',
+  PolicyAllocationRange: 'policyAllocationRanges',
+  ApprovalMatrixRule: 'approvalMatrixRules',
+  Absence: 'absences',
 };
 
 /** The read fields typegraphql-prisma generates for a model. */
@@ -738,13 +754,15 @@ function eq(value: string): { equals: string } {
  * @param ent - The caller's entitlement.
  * @param office - The caller's office scope, for the office-scoped models.
  * @param approvals - The caller's approval scope, for `Approval` and its decisions.
+ * @param governanceOfficeIds - The offices whose policy and authority the caller reads, for {@link OFFICE_GOVERNANCE_MODELS}.
  * @returns A Prisma `where` fragment.
  */
 export function buildScopeWhere(
   model: ScopedModel,
   ent: Entitlement,
   office: OfficeScope = NO_OFFICE_SCOPE,
-  approvals: ApprovalReadScope = NO_APPROVAL_SCOPE
+  approvals: ApprovalReadScope = NO_APPROVAL_SCOPE,
+  governanceOfficeIds: readonly string[] = []
 ): WhereFragment {
   const orgIds = [...ent.orgIds];
   const fundIds = [...ent.fundIds];
@@ -809,6 +827,12 @@ export function buildScopeWhere(
       return approvalReadWhere(approvals);
     case 'ApprovalDecision':
       return { approval: { is: approvalReadWhere(approvals) } };
+    case 'PolicyVersion':
+    case 'ApprovalMatrixRule':
+    case 'Absence':
+      return { officeId: { in: [...governanceOfficeIds] } };
+    case 'PolicyAllocationRange':
+      return { policyVersion: { is: { officeId: { in: [...governanceOfficeIds] } } } };
     case 'FundDealingState':
     case 'HolderFreeze':
     case 'ShareClass':
@@ -1122,6 +1146,10 @@ function singleDataInScope(
     case 'HolderFreeze':
     case 'ShareClass':
     case 'FundTermsVersion':
+    case 'PolicyVersion':
+    case 'PolicyAllocationRange':
+    case 'ApprovalMatrixRule':
+    case 'Absence':
       // Read-scoped only: no create is classified, and the mutation guard
       // holds every generated write of an access model, an entity, an
       // approval or a dealing record to the service.
@@ -1358,6 +1386,10 @@ function readAlreadyScoped(
     case 'HolderFreeze':
     case 'ShareClass':
     case 'FundTermsVersion':
+    case 'PolicyVersion':
+    case 'PolicyAllocationRange':
+    case 'ApprovalMatrixRule':
+    case 'Absence':
       // Always enforced: the scope is injected whatever this says.
       return false;
   }

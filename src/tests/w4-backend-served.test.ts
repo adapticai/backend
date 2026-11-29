@@ -22,6 +22,7 @@ interface Report {
     ids: Record<string, string>;
     item2: Record<string, string>;
     item3: Record<string, string>;
+    item4: Record<string, string>;
     accountFilterInputs: string[];
   };
 }
@@ -282,6 +283,62 @@ describe('Wave 4 backend on the served schema', () => {
     it("keeps writes the service's, and reads an existing holding with no account as null", () => {
       expect(step('userCreatesAccount').codes).toEqual(['FORBIDDEN']);
       expect(step('holdingAccountNull').data).toMatchObject({ holding: { holderAccountId: null } });
+    });
+  });
+
+  describe('item 4: office policy and authority (AG-15, AG-16)', () => {
+    const counts = (name: string): number[] => {
+      const data = step(name).data ?? {};
+      return ['policyVersions', 'policyAllocationRanges', 'approvalMatrixRules', 'absences'].map(
+        (root) => ((data[root] as unknown[] | undefined) ?? []).length
+      );
+    };
+
+    it("serves the office's policy, ranges, rules and absences to its allocator roles and auditors", () => {
+      for (const who of ['olga', 'lea', 'offaud', 'aud']) {
+        expect(step(`governance_${who}`).errors, who).toEqual([]);
+        expect(counts(`governance_${who}`), who).toEqual([1, 1, 1, 1]);
+      }
+      const [policy] = step('governance_olga').data?.policyVersions as Array<Record<string, unknown>>;
+      expect(policy).toMatchObject({
+        id: report.facts.item4.policy,
+        objectives: ['preserve capital'],
+        maxDrawdownPct: '12.5',
+        principalThreshold: '1000000',
+        currency: 'USD',
+        allocationRanges: [{ assetClass: 'equity', minPct: '30', targetPct: '45', maxPct: '60' }],
+      });
+    });
+
+    it("serves none to a plain member, the manager's members or another organisation", () => {
+      for (const who of ['mem', 'pm', 'outsider']) {
+        expect(step(`governance_${who}`).errors, who).toEqual([]);
+        expect(counts(`governance_${who}`), who).toEqual([0, 0, 0, 0]);
+      }
+    });
+
+    it('refuses an unauthenticated read', () => {
+      expect(step('governance_anonymous').codes).toContain('UNAUTHENTICATED');
+      expect(counts('governance_anonymous')).toEqual([0, 0, 0, 0]);
+    });
+
+    it("keeps writes the service's, and refuses even the service an update in place", () => {
+      expect(step('userCreatesAbsence').codes).toEqual(['FORBIDDEN']);
+      expect(step('serviceCreatesAbsence').errors).toEqual([]);
+      expect(step('serviceCreatesAbsence').data).toMatchObject({ createOneAbsence: { officeId: report.facts.item4.office } });
+      expect(step('serviceUpdatesPolicy').codes).toEqual(['BAD_USER_INPUT']);
+      expect(step('serviceUpdatesPolicy').served).toEqual([{ code: 'BAD_USER_INPUT', reason: 'office_policy_version_immutable' }]);
+    });
+  });
+
+  describe('the Wave 5 writers can set every new column through the generated writes', () => {
+    it('books a holding to a class and an account, and opens an account in a class', () => {
+      expect(step('serviceBooksHolding').errors).toEqual([]);
+      expect(step('serviceBooksHolding').data).toMatchObject({
+        updateOneHolding: { shareClassId: report.facts.item3.classA, holderAccountId: report.facts.item3.acc1 },
+      });
+      expect(step('serviceOpensClassAccount').errors).toEqual([]);
+      expect(step('serviceOpensClassAccount').data).toMatchObject({ createOneHolderAccount: { shareClassId: report.facts.item3.classA, status: 'PENDING' } });
     });
   });
 });
