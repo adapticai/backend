@@ -47,16 +47,27 @@ function statements(sql: string): string[] {
   return out;
 }
 
-/** Whether an index statement builds on a large table (`… ON "<table>"`). */
+/**
+ * A reference to a large table as PostgreSQL resolves it: quoted or bare
+ * (identifiers fold to lower case, so a bare `Holdings` names `holdings`),
+ * optionally `ONLY`, optionally schema-qualified with `public`.
+ */
+const largeTableRef = (table: string): string =>
+  `(ONLY\\s+)?("?public"?\\s*\\.\\s*)?"?${table}"?(?![\\w$])`;
+
+/** Whether an index statement builds on a large table (`… ON <table>`). */
 const indexesLargeTable = (statement: string): boolean =>
   LARGE_TABLES.some((table) =>
-    new RegExp(`\\bON\\s+(ONLY\\s+)?"${table}"`, 'i').test(statement)
+    new RegExp(`\\bON\\s+${largeTableRef(table)}`, 'i').test(statement)
   );
 
 /** Whether an ALTER TABLE statement alters a large table itself. */
 const altersLargeTable = (statement: string): boolean =>
   LARGE_TABLES.some((table) =>
-    new RegExp(`^ALTER\\s+TABLE\\s+(ONLY\\s+)?"${table}"`, 'i').test(statement)
+    new RegExp(
+      `^ALTER\\s+TABLE\\s+(IF\\s+EXISTS\\s+)?${largeTableRef(table)}`,
+      'i'
+    ).test(statement)
   );
 
 /**
@@ -81,7 +92,10 @@ export function migrationHazards(sql: string): string[] {
         hazards.push(`concurrent-index-not-alone: ${head(statement)}`);
     }
     if (altersLargeTable(statement)) {
-      if (/FOREIGN\s+KEY/i.test(statement) && !/NOT\s+VALID/i.test(statement)) {
+      if (
+        /(FOREIGN\s+KEY|\bREFERENCES\b)/i.test(statement) &&
+        !/NOT\s+VALID/i.test(statement)
+      ) {
         hazards.push(`foreign-key-validated-in-place: ${head(statement)}`);
       }
       if (/VALIDATE\s+CONSTRAINT/i.test(statement) && all.length > 1) {
@@ -138,6 +152,38 @@ describe('Wave 4 migration safety (D-W4-10)', () => {
       )
     ).toHaveLength(1);
     expect(
+      migrationHazards('CREATE INDEX "h_idx" ON holdings("shareClassId");')
+    ).toEqual([
+      'index-not-concurrent: CREATE INDEX "h_idx" ON holdings("shareClassId");',
+    ]);
+    expect(
+      migrationHazards(
+        'CREATE INDEX "h_idx" ON "public"."holdings"("shareClassId");'
+      )
+    ).toEqual([
+      'index-not-concurrent: CREATE INDEX "h_idx" ON "public"."holdings"("shareClassId");',
+    ]);
+    expect(
+      migrationHazards('CREATE INDEX h_idx ON ONLY public.Audit_Logs (x);')
+    ).toHaveLength(1);
+    expect(
+      migrationHazards(
+        'ALTER TABLE public.holdings ADD CONSTRAINT "h_fk" FOREIGN KEY ("x") REFERENCES "share_classes"("id");'
+      )
+    ).toHaveLength(1);
+    expect(
+      migrationHazards(
+        'ALTER TABLE IF EXISTS ONLY "public"."investor_transactions" ADD CONSTRAINT "t_fk" FOREIGN KEY ("x") REFERENCES "share_classes"("id");'
+      )
+    ).toHaveLength(1);
+    expect(
+      migrationHazards(
+        'ALTER TABLE "audit_logs" ADD COLUMN "zz" UUID REFERENCES "share_classes"("id");'
+      )
+    ).toEqual([
+      'foreign-key-validated-in-place: ALTER TABLE "audit_logs" ADD COLUMN "zz" UUID REFERENCES "share_classes"("id");',
+    ]);
+    expect(
       migrationHazards(
         'ALTER TABLE "audit_logs" ADD COLUMN "x" UUID;\nALTER TABLE "audit_logs" VALIDATE CONSTRAINT "a_fk";'
       )
@@ -159,6 +205,11 @@ describe('Wave 4 migration safety (D-W4-10)', () => {
     expect(
       migrationHazards(
         'ALTER TABLE "share_classes" ADD CONSTRAINT "s_fk" FOREIGN KEY ("h") REFERENCES "holdings"("id");'
+      )
+    ).toEqual([]);
+    expect(
+      migrationHazards(
+        'CREATE INDEX "hx_idx" ON holdings_archive("x");\nALTER TABLE "holdings_snapshots" ADD COLUMN "y" UUID REFERENCES "share_classes"("id");'
       )
     ).toEqual([]);
     expect(
